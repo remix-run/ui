@@ -14,16 +14,18 @@ const givenStyles = new WeakMap<
 
 // "a b", ["a", ["b", false]], { a: true } and the like, as class names.
 const classNames = (value: unknown) =>
-  [value].flat(Infinity).flatMap((name) => {
-    if (typeof name === "string") {
-      return name.split(/\s+/).filter(Boolean)
-    }
-    return name && typeof name === "object"
-      ? Object.keys(name).filter(
-          (key) => (name as Record<string, unknown>)[key]
-        )
-      : []
-  })
+  [value]
+    .flat(Infinity)
+    .flatMap((name) =>
+      typeof name === "string"
+        ? [name]
+        : name && typeof name === "object"
+          ? Object.keys(name).filter(
+              (key) => (name as Record<string, unknown>)[key]
+            )
+          : []
+    )
+    .flatMap((name) => name.split(/\s+/).filter(Boolean))
 
 // { color: "red", "--gap": "4px", marginTop: 0 } as declarations.
 // Numbers are pixels, as in React's `style`, apart from custom properties and

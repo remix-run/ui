@@ -131,3 +131,9 @@ test("a number in a given style is pixels, unless the property takes a plain num
   expect(el.style.zIndex).toBe("2")
   expect(el.style.getPropertyValue("--gap")).toBe("4")
 })
+
+test("a class object's key with several classes adds each of them", () => {
+  const el = element(`<div></div>`)
+  applyGiven(el, { class: { "px-2 py-1": true, hidden: false } }, "given")
+  expect([...el.classList]).toEqual(["px-2", "py-1"])
+})
