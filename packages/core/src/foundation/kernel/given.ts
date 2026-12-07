@@ -26,17 +26,21 @@ const classNames = (value: unknown) =>
   })
 
 // { color: "red", "--gap": "4px", marginTop: 0 } as declarations.
+// Numbers are pixels, as in React's `style`, apart from custom properties and
+// the properties that take a plain number.
+const unitless =
+  /^(?:--|(?:animation-iteration-count|aspect-ratio|column-count|columns|fill-opacity|flex|flex-grow|flex-shrink|font-weight|grid-(?:area|column|row)(?:-end|-start)?|line-clamp|line-height|opacity|order|orphans|scale|stroke-opacity|stroke-width|tab-size|widows|z-index|zoom)$)/
+
 const declarations = (style: object) =>
   Object.entries(style)
     .filter(([, value]) => value != null && value !== false)
-    .map(
-      ([property, value]) =>
-        `${
-          property.startsWith("--")
-            ? property
-            : property.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
-        }:${value}`
-    )
+    .map(([key, value]) => {
+      const property = key.startsWith("--")
+        ? key
+        : key.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
+      const px = typeof value === "number" && value && !unitless.test(property)
+      return `${property}:${value}${px ? "px" : ""}`
+    })
     .join(";")
 
 /**

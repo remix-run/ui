@@ -89,7 +89,16 @@ function givenProps(
       ...(byState.style && { style: (state: unknown) => at(state).style }),
     }
   })
-  return merge(result, {
+  // Its `ref` and `render` aren't the theme's to drop either.
+  const own = {
+    get ref() {
+      return props.ref
+    },
+    get render() {
+      return props.render
+    },
+  }
+  return merge(own, result, {
     get children() {
       return props.children
     },

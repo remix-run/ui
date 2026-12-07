@@ -305,7 +305,9 @@ function Connected({
   // Always in a scope of its own with a controller, so its element stays when
   // that controller's instance takes over from the nearest one.
   return controller ? (
-    <HandleScope handle={handle}>{children}</HandleScope>
+    <HandleScope handle={handle} connected>
+      {children}
+    </HandleScope>
   ) : (
     children
   )

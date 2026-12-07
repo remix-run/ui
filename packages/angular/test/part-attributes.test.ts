@@ -121,3 +121,31 @@ test("a trigger outside its root gets the attributes its root was given", async 
   const { host } = await mount(Outside)
   expect(host.querySelector("button")!.className).toBe("t-trigger")
 })
+
+@Component({
+  selector: "test-item",
+  imports: [TabsTab],
+  providers: [providePartAttributes(tabs, () => ({ class: "item" }))],
+  template: `<button uiTabsTab value="one">One</button>`,
+})
+class Item {}
+
+@Component({
+  selector: "test-between",
+  imports: [Item, Tabs, TabsList],
+  providers: [providePartAttributes(tabs, () => ({ class: "around" }))],
+  template: `
+    <div uiTabs defaultValue="one">
+      <div uiTabsList><test-item /></div>
+    </div>
+  `,
+})
+class Between {}
+
+test("a provider between the root and a part wins over the one around the root", async () => {
+  const { host } = await mount(Between)
+  expect(host.querySelector('[data-slot="tabs-tab"]')!.className).toBe("item")
+  expect(host.querySelector('[data-slot="tabs-list"]')!.className).toBe(
+    "around"
+  )
+})

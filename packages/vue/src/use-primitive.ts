@@ -258,6 +258,9 @@ let keyOf: ((primitive: Primitive) => InjectionKey<PartAttributes>) | undefined
 const startGiving = (next: typeof keyOf) => void (keyOf ??= next)
 const useGiven = (primitive: Primitive) =>
   keyOf ? inject(keyOf(primitive), null) : null
+// A part's `ref` wires it up, so a function that leaves it out keeps it.
+const keepRef = (user: Record<string, any>, given: Record<string, any>) =>
+  user.ref === undefined || "ref" in given ? given : { ...given, ref: user.ref }
 
 // "tab-icon" is "TabIcon".
 const pascal = (name: string) =>
@@ -454,7 +457,7 @@ function usePrimitive<P extends Primitive>(
       const part = instance.part(name, props)
       // Before the part takes its id, which the function may give.
       if (given) {
-        user = given(name, user)
+        user = keepRef(user, given(name, user))
       }
       takeOwnId(part, user.id)
       const attrs = partAttrs(part)
@@ -477,7 +480,7 @@ function usePrimitive<P extends Primitive>(
       return null
     }
     if (near) {
-      user = near(name, user)
+      user = keepRef(user, near(name, user))
     }
     takeOwnId(part, user.id)
     const attrs = partAttrs(part)

@@ -272,3 +272,26 @@ test("a trigger outside the provider takes what the provider around its root giv
     "themed-trigger mine"
   )
 })
+
+test("a function that returns only a class keeps a part's ref and render", () => {
+  let list: HTMLElement | undefined
+  mount(() => (
+    <PartAttributesProvider
+      primitive={tabs}
+      attributes={(slot) => ({ class: theme[slot] })}
+    >
+      <Tabs defaultValue="one">
+        <TabsList
+          ref={(el: HTMLElement) => (list = el)}
+          render={(props) => <section {...props} />}
+        >
+          <TabsTab value="one">One</TabsTab>
+        </TabsList>
+      </Tabs>
+    </PartAttributesProvider>
+  ))
+  const el = host!.querySelector('[data-slot="tabs-list"]')!
+  expect(el.localName).toBe("section")
+  expect(el.getAttribute("class")).toBe("tabs-list")
+  expect(list).toBe(el)
+})

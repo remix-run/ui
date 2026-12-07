@@ -305,16 +305,19 @@ function usePrimitive<P extends Primitive>(
     return handle
   }, [instance])
 
-  // What a provider around the root gives its parts, kept for a part outside
-  // it, like a trigger connected by a controller, with no provider of its own.
+  // What a provider around the root gives its parts, kept for the root's own
+  // part and a part outside it, like a trigger connected by a controller,
+  // which render again once it changes.
   const given = useGiven(primitive)
-  React.useLayoutEffect(() => {
-    if (!given) {
-      return
-    }
+  if (given) {
     givenAround.set(instance, given)
-    return () => void givenAround.delete(instance)
-  }, [instance, given])
+  } else {
+    givenAround.delete(instance)
+  }
+  React.useLayoutEffect(
+    () => outsiders.get(instance)?.forEach((rerender) => rerender()),
+    [instance, given]
+  )
 
   if (preview) {
     const previewing = extendHandle(stable, {})
@@ -1032,6 +1035,8 @@ type Scope = {
   handle: PrimitiveHandle<Primitive>
   around: Record<string, Record<string, unknown>>
   shown?: Record<string, object>
+  // Reached through a controller, so outside the root.
+  connected?: boolean
 }
 type Scopes = {
   context: React.Context<Scope | null>
@@ -1066,12 +1071,26 @@ type Giving = {
 }
 let giving: Giving | undefined
 const startGiving = (next: Giving) => void (giving ??= next)
-// The function a provider around each root gave, for a part outside it.
+// The function a provider around each root gave, for a part outside it, and
+// how to render those parts again.
 const givenAround = new WeakMap<object, PartAttributes>()
+const outsiders = new WeakMap<object, Set<() => void>>()
 
 // `use`, so it may start reading once the provider's module loads.
-function useGiven(primitive: Primitive) {
-  return giving ? React.use(giving.context(primitive)) : null
+function useGiven(primitive: Primitive, read = true) {
+  return giving && read ? React.use(giving.context(primitive)) : null
+}
+
+// A part's children, `ref` and `render` aren't the theme's to drop, so a
+// function that leaves them out keeps them.
+function keepOwn(props: Record<string, any>, given: Record<string, any>) {
+  const kept: Record<string, any> = {}
+  for (const key of ["children", "ref", "render"]) {
+    if (props[key] !== undefined) {
+      kept[key] = props[key]
+    }
+  }
+  return Object.assign(kept, given)
 }
 
 // `slotIn` for the elements the package writes inside a part that a theme
@@ -1082,7 +1101,8 @@ function useGivenSlotIn<P extends Primitive>(handle: PrimitiveHandle<P>) {
     name: S,
     props?: PropsOf<P, S>,
     user: Record<string, any> = {}
-  ) => slotIn(handle, name, props, given ? given(name, user) : user)
+  ) =>
+    slotIn(handle, name, props, given ? keepOwn(user, given(name, user)) : user)
 }
 
 /**
@@ -1091,14 +1111,19 @@ function useGivenSlotIn<P extends Primitive>(handle: PrimitiveHandle<P>) {
  */
 function HandleScope({
   handle,
+  connected,
   children,
 }: {
   handle: PrimitiveHandle<Primitive>
+  connected?: boolean
   children?: React.ReactNode
 }) {
   const { context } = scopeOf(handle.primitive)
   const owner = (stables.get(handle) ?? handle) as typeof handle
-  const scope = React.useMemo(() => ({ handle: owner, around: {} }), [owner])
+  const scope = React.useMemo(
+    () => ({ handle: owner, around: {}, connected }),
+    [owner, connected]
+  )
   return <context.Provider value={scope}>{children}</context.Provider>
 }
 
@@ -1191,7 +1216,30 @@ function usePart<
       `The ${primitive.name} ${slot} part must be used inside its root.`
     )
   }
-  const given = useGiven(primitive) ?? givenAround.get(owner.instance)
+  // Inside its root, a part takes the nearest provider above it, like one a
+  // toast's own component renders. The root's part and one connected through
+  // a controller, the root's.
+  const nested = scope?.handle === owner && !scope.connected
+  const given = useGiven(primitive, nested) ?? givenAround.get(owner.instance)
+  const [, rerender] = React.useReducer((count: number) => count + 1, 0)
+  React.useLayoutEffect(() => {
+    if (nested) {
+      return
+    }
+    // Only when it rendered with another function than the root's now.
+    const check = () => {
+      if (givenAround.get(owner.instance) !== given) {
+        rerender()
+      }
+    }
+    let all = outsiders.get(owner.instance)
+    if (!all) {
+      outsiders.set(owner.instance, (all = new Set()))
+    }
+    all.add(check)
+    check()
+    return () => void all.delete(check)
+  }, [nested, owner.instance, given])
   if (given) {
     props = giving!.props(given, slot, props) as typeof props
   }
@@ -1611,6 +1659,7 @@ export {
   mergeRefs,
   type GenericPartComponent,
   type PartAttributes,
+  keepOwn,
   startGiving,
   type PartComponent,
   type PartProps,

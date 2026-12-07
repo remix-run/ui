@@ -23,8 +23,9 @@ function givenFor(el: Element, primitive: Primitive) {
   return undefined
 }
 
-// Found from the root, so a part moved into a container keeps them, and written
-// again with the part's own, so a class a framework wrote over comes back.
+// Found from a part inside its root, and from the root for one moved into a
+// container or connected from outside. Written again with the part's own, so
+// a class a framework wrote over comes back.
 const giving = {
   give(
     owner: Element,
@@ -39,7 +40,10 @@ const giving = {
   ) {
     if (part.given !== calls) {
       part.given = calls
-      part.givenBy = givenFor(owner, primitive)
+      part.givenBy = givenFor(
+        owner.contains(part.el) ? part.el : owner,
+        primitive
+      )
     }
     applyGiven(part.el, part.givenBy?.(part.slot, {}) ?? {}, channel)
   },
@@ -56,7 +60,7 @@ const giving = {
 
 /**
  * Gives every part of a primitive whose root is inside `el`, or is `el`, its
- * attributes, like the classes of a theme. The nearest element given some
+ * attributes, like the classes of a theme. The element given some nearest a part
  * wins, and other primitives' parts are left alone. A part's own attributes
  * are on its element, so the function gets none, and what it returns joins
  * them. Returns a function that takes them back.

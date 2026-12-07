@@ -28,7 +28,7 @@ const giving = {
 /**
  * Gives the parts of every root of a primitive below the component that
  * provides it their attributes, like the classes of a theme, a trigger outside
- * the root too. The one nearest the root wins, and other primitives' parts are
+ * the root too. The one nearest a part wins, and other primitives' parts are
  * left alone. A part's own attributes are on its element, so the function gets
  * none, and what it returns joins them.
  * @example

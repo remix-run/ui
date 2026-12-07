@@ -1506,7 +1506,12 @@ function usePart<
       `The ${slot} part must be used inside its primitive's root.`
     )
   }
-  const given = useGiven(primitive) ?? givenAround.get(owner.instance)
+  // Inside its root, a part takes the nearest provider above it, like one a
+  // toast's own component renders. The root's part and one connected through
+  // a controller, the root's.
+  const given =
+    (owner === scope?.handle && useGiven(primitive)) ||
+    givenAround.get(owner.instance)
   if (given) {
     props = giving!.props(given, slot, props) as typeof props
   }

@@ -117,9 +117,9 @@ class AppTabs {}
 export { AppTabs }
 ```
 
-The function gets the part's slot, such as `"list"` or `"tab-icon"`. A part's own attributes are already on its element, so the function gets none of them, and what it returns joins them: here the second tab has its theme classes and `ms-auto`. A class it returns is added to the part's own and can't take one away. It runs again when a signal it reads changes.
+The function gets the part's slot, such as `"list"` or `"tab-icon"`. A part's own attributes are already on its element, so the function gets none of them, and what it returns joins them: here the second tab has its theme classes and `ms-auto`. A class it returns is added to the part's own and can't take one away. A number in a `style` object is in pixels, unless the property takes a plain number like `opacity`. It runs again when a signal it reads changes.
 
-It applies to the parts of every root of that primitive below your component, the root too, and the provider nearest the root wins. The parts of other primitives are left alone, so a `uiButton` inside a panel keeps its own. A trigger connected through a controller gets its attributes once its root has rendered.
+It applies to the parts of every root of that primitive below your component, the root too. The provider nearest a part wins, so a component between the root and its parts can give them their own. The parts of other primitives are left alone, so a `uiButton` inside a panel keeps its own. A trigger connected through a controller takes the one around its root, once that root has rendered.
 
 ## Compose a Popup
 

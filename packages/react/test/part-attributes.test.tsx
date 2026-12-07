@@ -224,3 +224,69 @@ test("a trigger outside the provider takes what the provider around its root giv
   )
   expect(host.querySelector("button")!.className).toBe("themed-trigger mine")
 })
+
+test("a trigger outside the provider follows a change to the function around its root", () => {
+  const controller = createDialogController()
+  function App({ size }: { size: string }) {
+    return (
+      <>
+        <DialogTrigger controller={controller}>Open</DialogTrigger>
+        <PartAttributesProvider
+          primitive={dialog}
+          attributes={(_slot, props) => ({ ...props, "data-size": size })}
+        >
+          <Dialog controller={controller}>
+            <DialogContent>Content</DialogContent>
+          </Dialog>
+        </PartAttributesProvider>
+      </>
+    )
+  }
+  const host = mount(<App size="sm" />)
+  expect(host.querySelector("button")!.getAttribute("data-size")).toBe("sm")
+  act(() => root!.render(<App size="lg" />))
+  expect(host.querySelector("button")!.getAttribute("data-size")).toBe("lg")
+})
+
+test("a trigger outside its root takes the root's function, not one around the trigger", () => {
+  const controller = createDialogController()
+  const host = mount(
+    <PartAttributesProvider
+      primitive={dialog}
+      attributes={(slot, props) => ({ ...props, "data-theme": "app" })}
+    >
+      <DialogTrigger controller={controller}>Open</DialogTrigger>
+      <PartAttributesProvider
+        primitive={dialog}
+        attributes={(slot, props) => ({ ...props, "data-theme": "section" })}
+      >
+        <Dialog controller={controller}>
+          <DialogContent>Content</DialogContent>
+        </Dialog>
+      </PartAttributesProvider>
+    </PartAttributesProvider>
+  )
+  expect(host.querySelector("button")!.getAttribute("data-theme")).toBe(
+    "section"
+  )
+})
+
+test("a function that returns only a class keeps a part's children, ref and render", () => {
+  const ref = React.createRef<HTMLDivElement>()
+  const host = mount(
+    <PartAttributesProvider
+      primitive={tabs}
+      attributes={(slot) => ({ className: theme[slot] })}
+    >
+      <Tabs defaultValue="one">
+        <TabsList ref={ref} render={(props) => <section {...props} />}>
+          <TabsTab value="one">One</TabsTab>
+        </TabsList>
+      </Tabs>
+    </PartAttributesProvider>
+  )
+  const list = host.querySelector('[data-slot="tabs-list"]')!
+  expect(list.localName).toBe("section")
+  expect(list.className).toBe("tabs-list")
+  expect(ref.current).toBe(list)
+})

@@ -2,7 +2,7 @@
 // it gives, so only a page that renders one ships that code.
 import type { PartAttributes, Primitive } from "@ui-sdk/core"
 import * as React from "react"
-import { startGiving } from "./use-primitive"
+import { keepOwn, startGiving } from "./use-primitive"
 
 const partAttributes = new WeakMap<
   Primitive,
@@ -60,21 +60,22 @@ function givenProps(
   slot: string,
   props: Record<string, any>
 ) {
+  const call = (next: Record<string, any>) => keepOwn(next, given(slot, next))
   const { className, style } = props
   const byState = {
     className: typeof className === "function",
     style: typeof style === "function",
   }
   if (!byState.className && !byState.style) {
-    return given(slot, props)
+    return call(props)
   }
   const at = (state: unknown) =>
-    given(slot, {
+    call({
       ...props,
       className: byState.className ? className(state) : className,
       style: byState.style ? style(state) : style,
     })
-  const result = given(slot, {
+  const result = call({
     ...props,
     ...(byState.className && { className: undefined }),
     ...(byState.style && { style: undefined }),

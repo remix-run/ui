@@ -198,3 +198,20 @@ test("an attribute the author wrote comes back after the parts rendered again", 
   take()
   expect(part("a", "tabs-list").getAttribute("data-size")).toBe("lg")
 })
+
+test("an element between the root and a part gives that part its own", async () => {
+  defineTabsElements()
+  document.body.innerHTML = `
+    <ui-tabs id="a" default-value="one">
+      <ui-tabs-list>
+        <span id="item"><ui-tabs-tab value="one"><button>One</button></ui-tabs-tab></span>
+      </ui-tabs-list>
+    </ui-tabs>`
+  providePartAttributes(document.body, tabs, () => ({ class: "around" }))
+  providePartAttributes(document.querySelector("#item")!, tabs, () => ({
+    class: "item",
+  }))
+  await wait()
+  expect(part("a", "tabs-tab").className).toBe("item")
+  expect(part("a", "tabs-list").className).toBe("around")
+})

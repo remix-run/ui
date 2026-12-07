@@ -15,6 +15,7 @@ import {
 import { Button } from "../src/button"
 import { Calendar, CalendarGrid } from "../src/calendar"
 import { providePartAttributes } from "../src/primitive"
+import { useHandle } from "../src/use-primitive"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../src/tabs"
 
 const theme: Record<string, string> = {
@@ -163,4 +164,22 @@ test("a call between the root and a part wins over the one around the root", asy
   expect(classOf("tabs-tab")).toBe("tab-one")
   expect(classOf("tabs-list")).toBe("around")
   expect(classOf("tabs-panel")).toBe("around")
+})
+
+test("a function that returns only a class keeps the ref the package gives a part", async () => {
+  const seen: unknown[] = []
+  const List = defineComponent({
+    setup() {
+      const handle = useHandle(tabs)
+      const ref = (el: unknown) => seen.push(el)
+      return () => h("div", handle.slot("list", {}, { ref }))
+    },
+  })
+  mount(
+    () => h(Tabs, { defaultValue: "one" }, () => [h(List)]),
+    () => providePartAttributes(tabs, (slot) => ({ class: theme[slot] }))
+  )
+  await nextTick()
+  expect(classOf("tabs-list")).toBe("tabs-list")
+  expect(seen).toContain(root!.querySelector('[data-slot="tabs-list"]'))
 })

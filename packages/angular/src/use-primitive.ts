@@ -224,6 +224,7 @@ function usePrimitive<P extends Primitive>(
     features.add(feature)
     instance?.use(feature)
   })
+  primitives.set(handle, primitive)
   const given = untracked(giving)?.find(primitive)
   if (given) {
     givenTo.set(handle, given)
@@ -234,6 +235,7 @@ function usePrimitive<P extends Primitive>(
 // The function a `providePartAttributes` around each root gave, which its
 // parts ask their owner for, so a trigger outside the root gets it too.
 const givenTo = new WeakMap<object, PartAttributes>()
+const primitives = new WeakMap<object, Primitive>()
 
 // How parts find and write what `providePartAttributes` gives, set by its
 // module, so a page that never calls it ships none of that code.
@@ -515,13 +517,19 @@ function bindPart<P extends Primitive, S extends SlotName<P>>(
     return current && selectedKeys(current)
   })
   const element = signal(template ? null : (host as HTMLElement))
+  // Inside its root, a part takes the nearest provider above it, like one a
+  // toast's own component provides. One outside takes its root's.
+  const first = outside ? undefined : untracked(ownerOf)
+  const primitive = first && primitives.get(first)
+  const near = primitive && untracked(giving)?.find(primitive)
   // A part outside its root may be made before the root's provider is loaded.
   if (outside || untracked(giving)) {
     effect(() => {
       const give = giving()
       const el = element()
       const owner = ownerOf()
-      const attributes = (owner && givenTo.get(owner)?.(slot, {})) ?? {}
+      const given = near || (owner && givenTo.get(owner))
+      const attributes = given ? given(slot, {}) : {}
       if (give && el) {
         untracked(() => give.apply(el, attributes, `${channel}:given`))
       }
@@ -908,6 +916,7 @@ function bindPart<P extends Primitive, S extends SlotName<P>>(
     const el = untracked(element)
     if (el?.isConnected) {
       releaseAttrs(el, channel)
+      untracked(giving)?.apply(el, {}, `${channel}:given`)
     }
   })
 

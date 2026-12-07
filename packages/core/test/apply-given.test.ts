@@ -115,3 +115,19 @@ test("a declaration the browser rewrites, like a hex color, still goes once it's
   applyGiven(el, {}, "given")
   expect(el.style.color).toBe("blue")
 })
+
+test("a number in a given style is pixels, unless the property takes a plain number", () => {
+  const el = element(`<div></div>`)
+  applyGiven(
+    el,
+    {
+      style: { width: 240, marginTop: 0, opacity: 0.5, zIndex: 2, "--gap": 4 },
+    },
+    "given"
+  )
+  expect(el.style.width).toBe("240px")
+  expect(el.style.marginTop).toBe("0px")
+  expect(el.style.opacity).toBe("0.5")
+  expect(el.style.zIndex).toBe("2")
+  expect(el.style.getPropertyValue("--gap")).toBe("4")
+})
