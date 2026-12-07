@@ -252,35 +252,12 @@ function scopeKey(primitive: Primitive) {
   return key
 }
 
-const partAttributes = new WeakMap<Primitive, InjectionKey<PartAttributes>>()
-function partAttributesKey(primitive: Primitive) {
-  let key = partAttributes.get(primitive)
-  if (!key) {
-    partAttributes.set(
-      primitive,
-      (key = Symbol(`${primitive.name}-attributes`))
-    )
-  }
-  return key
-}
-
-/**
- * Gives every part of the primitive's roots below the calling component its
- * attributes, like the classes of a theme, without a component around each
- * part. The nearest call wins, and other primitives' parts are left alone.
- * @example
- * providePartAttributes(tabs, (slot, attributes) => ({
- *   ...attributes,
- *   class: [theme[slot], attributes.class],
- * }))
- * @experimental
- */
-function providePartAttributes<P extends Primitive>(
-  primitive: P,
-  attributes: PartAttributes<P>
-) {
-  provide(partAttributesKey(primitive), attributes as PartAttributes)
-}
+// The key a `providePartAttributes` provides a primitive's function under,
+// set by its module, so a page that never calls it ships none of that code.
+let keyOf: ((primitive: Primitive) => InjectionKey<PartAttributes>) | undefined
+const startGiving = (next: typeof keyOf) => void (keyOf ??= next)
+const useGiven = (primitive: Primitive) =>
+  keyOf ? inject(keyOf(primitive), null) : null
 
 // "tab-icon" is "TabIcon".
 const pascal = (name: string) =>
@@ -399,7 +376,7 @@ function usePrimitive<P extends Primitive>(
 
   // From `providePartAttributes` around the root, for every element it
   // renders: its parts, and the ones the package writes inside them.
-  const given = inject(partAttributesKey(primitive), null)
+  const given = useGiven(primitive)
   const buildSlot = (
     part: Part,
     name: string,
@@ -1010,7 +987,7 @@ function usePart<P extends Primitive, S extends SlotName<P>>(
   // toast's own component provides. Outside, like a trigger, the root's.
   const near =
     (useScope(owner.primitive)?.handle === owner &&
-      inject(partAttributesKey(owner.primitive), null)) ||
+      useGiven(owner.primitive)) ||
     undefined
   const attrs = useAttrs()
   const slots = useSlots()
@@ -1070,7 +1047,7 @@ export {
   type PartSlots,
   type PrimitiveHandle,
   provideHandle,
-  providePartAttributes,
+  startGiving,
   provideProps,
   renderElement,
   type StateSlotFunctions,

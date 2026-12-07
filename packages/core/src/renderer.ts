@@ -89,9 +89,9 @@ export { writeFromScript } from "./foundation/forms/value"
 export { canceledAction, isPromise } from "./foundation/kernel/action"
 export { createListSnapshots } from "./foundation/kernel/controlled-lists"
 export { on } from "./foundation/kernel/events"
+export { applyGiven } from "./foundation/kernel/given"
 export {
   applyAttrs,
-  applyGiven,
   markAuthored,
   releaseAttrs,
 } from "./foundation/kernel/live"

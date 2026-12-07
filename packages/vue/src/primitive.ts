@@ -1,7 +1,7 @@
 // Helpers for building custom parts on the same primitives the components use.
 export { createParts, type Parts } from "./create-parts"
+export { providePartAttributes } from "./part-attributes"
 export {
-  providePartAttributes,
   usePart,
   usePrimitive,
   type PartAttributes,

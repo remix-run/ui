@@ -10,7 +10,6 @@ import type {
 } from "@ui-sdk/core"
 import {
   applyAttrs,
-  applyGiven,
   attachFormInternals,
   attrs as partAttrs,
   bind,
@@ -742,59 +741,21 @@ type Part = {
   observer?: MutationObserver
 }
 
-// The functions `providePartAttributes` gave, by the element around the roots,
-// a count of its calls, so each part asks again only after one, and what
+// How the parts of an owner get what `providePartAttributes` gives, set by its
+// module, so a page that never calls it ships none of that code. `givers`
 // gives the parts of each owner on the page theirs again.
-const givenAround = new WeakMap<Element, Map<Primitive, PartAttributes>>()
-let givenCalls = 0
+type Giving = {
+  give: (
+    owner: Element,
+    primitive: Primitive,
+    part: Part,
+    channel: string
+  ) => void
+  release: (part: Part, channel: string) => void
+}
+let giving: Giving | undefined
 const givers = new Set<() => void>()
-
-function givenFor(el: Element, primitive: Primitive) {
-  for (
-    let node: Element | null = el;
-    node;
-    node = node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null
-  ) {
-    const given = givenAround.get(node)?.get(primitive)
-    if (given) {
-      return given
-    }
-  }
-  return undefined
-}
-
-/**
- * Gives every part of a primitive whose root is inside `el`, or is `el`, its
- * attributes, like the classes of a theme. The nearest element given some
- * wins, and other primitives' parts are left alone. A part's own attributes
- * are on its element, so the function gets none, and what it returns joins
- * them. Returns a function that takes them back.
- * @example
- * providePartAttributes(document.body, tabs, (slot) => ({ class: theme[slot] }))
- * @experimental
- */
-function providePartAttributes<P extends Primitive>(
-  el: Element,
-  primitive: P,
-  attributes: PartAttributes<P>
-) {
-  let given = givenAround.get(el)
-  if (!given) {
-    givenAround.set(el, (given = new Map()))
-  }
-  given.set(primitive, attributes as PartAttributes)
-  const giveAgain = () => {
-    givenCalls++
-    givers.forEach((give) => give())
-  }
-  giveAgain()
-  return () => {
-    if (given.get(primitive) === attributes) {
-      given.delete(primitive)
-      giveAgain()
-    }
-  }
-}
+const startGiving = (next: Giving) => void (giving ??= next)
 
 function sameAttrs(
   a: Record<string, string | undefined> | undefined,
@@ -1543,7 +1504,7 @@ function defineRootElement<P extends Primitive>(
             // Where it landed, another element may give its parts theirs.
             part.given = undefined
           }
-          if (givenCalls) {
+          if (giving) {
             this.#giveAll()
           }
           // Options from its surroundings, like a disabled field around it, may differ where it landed.
@@ -1859,10 +1820,7 @@ function defineRootElement<P extends Primitive>(
         // nothing the owner wrote, except a src out of the page: Chrome never
         // collects a detached <img> whose src is removed.
         releaseAttrs(part.el, this.#channel, part.el.isConnected ? [] : ["src"])
-        if (part.given !== undefined) {
-          applyGiven(part.el, {}, `${this.#channel}:given`)
-          part.given = part.givenBy = undefined
-        }
+        giving?.release(part, `${this.#channel}:given`)
         part.record = undefined
         part.lastAttrs = undefined
         part.disconnect?.()
@@ -2046,15 +2004,7 @@ function defineRootElement<P extends Primitive>(
       // part moved into a container keeps them. Written again with the part's
       // own, so a class a framework wrote over comes back.
       #give(part: Part) {
-        if (part.given !== givenCalls) {
-          part.given = givenCalls
-          part.givenBy = givenFor(this, primitive)
-        }
-        applyGiven(
-          part.el,
-          part.givenBy?.(part.slot, {}) ?? {},
-          `${this.#channel}:given`
-        )
+        giving?.give(this, primitive, part, `${this.#channel}:given`)
       }
 
       #giveAll = () => {
@@ -2070,7 +2020,7 @@ function defineRootElement<P extends Primitive>(
         if (inner?.dataSlot) {
           attrs = { ...attrs, "data-slot": inner.dataSlot }
         }
-        if (givenCalls) {
+        if (giving) {
           this.#give(part)
         }
         if (sameAttrs(part.lastAttrs, attrs) && sameAuthored(part)) {
@@ -2816,12 +2766,13 @@ export {
   instanceOf,
   isPartOf,
   type Kinds,
-  providePartAttributes,
+  givers,
   ownButton,
   parseAttribute,
   type PartDisplay,
   partElement,
   partElements,
+  type Part,
   type PartOptions,
   type Parts,
   type PartTags,
@@ -2833,4 +2784,5 @@ export {
   whenGone,
   wrappedButton,
   wrappedChild,
+  startGiving,
 }

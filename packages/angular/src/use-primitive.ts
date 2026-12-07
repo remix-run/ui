@@ -11,7 +11,6 @@ import {
   ErrorHandler,
   inject,
   Injectable,
-  InjectionToken,
   NgZone,
   Sanitizer,
   SecurityContext,
@@ -35,7 +34,6 @@ import type {
 } from "@ui-sdk/core"
 import {
   applyAttrs,
-  applyGiven,
   attrs as partAttrs,
   bind,
   conditional,
@@ -226,7 +224,7 @@ function usePrimitive<P extends Primitive>(
     features.add(feature)
     instance?.use(feature)
   })
-  const given = inject(partAttributesOf(primitive), { optional: true })
+  const given = untracked(giving)?.find(primitive)
   if (given) {
     givenTo.set(handle, given)
   }
@@ -236,42 +234,19 @@ function usePrimitive<P extends Primitive>(
 // The function a `providePartAttributes` around each root gave, which its
 // parts ask their owner for, so a trigger outside the root gets it too.
 const givenTo = new WeakMap<object, PartAttributes>()
-// Whether any component provides one, so a page without one adds no effect to its parts.
-let provides = false
 
-const partAttributes = new WeakMap<Primitive, InjectionToken<PartAttributes>>()
-function partAttributesOf(primitive: Primitive) {
-  let token = partAttributes.get(primitive)
-  if (!token) {
-    partAttributes.set(
-      primitive,
-      (token = new InjectionToken<PartAttributes>(
-        `${primitive.name}-attributes`
-      ))
-    )
-  }
-  return token
+// How parts find and write what `providePartAttributes` gives, set by its
+// module, so a page that never calls it ships none of that code.
+type Giving = {
+  find: (primitive: Primitive) => PartAttributes | null
+  apply: (
+    el: HTMLElement,
+    attributes: Record<string, unknown>,
+    channel: string
+  ) => void
 }
-
-/**
- * Gives the parts of every root of a primitive below the component that
- * provides it their attributes, like the classes of a theme, a trigger outside
- * the root too. The one nearest the root wins, and other primitives' parts are
- * left alone. A part's own attributes are on its element, so the function gets
- * none, and what it returns joins them.
- * @example
- * providers: [
- *   providePartAttributes(tabs, (slot) => ({ class: theme[slot] })),
- * ]
- * @experimental
- */
-function providePartAttributes<P extends Primitive>(
-  primitive: P,
-  attributes: PartAttributes<P>
-) {
-  provides = true
-  return { provide: partAttributesOf(primitive), useValue: attributes }
-}
+const giving = signal<Giving | undefined>(undefined)
+const startGiving = (next: Giving) => untracked(giving) || giving.set(next)
 
 // The instance's whole state as a signal, for what no part's state carries,
 // like the items a data list renders.
@@ -541,13 +516,14 @@ function bindPart<P extends Primitive, S extends SlotName<P>>(
   })
   const element = signal(template ? null : (host as HTMLElement))
   // A part outside its root may be made before the root's provider is loaded.
-  if (provides || outside) {
+  if (outside || untracked(giving)) {
     effect(() => {
+      const give = giving()
       const el = element()
       const owner = ownerOf()
       const attributes = (owner && givenTo.get(owner)?.(slot, {})) ?? {}
-      if (el) {
-        untracked(() => applyGiven(el, attributes, `${channel}:given`))
+      if (give && el) {
+        untracked(() => give.apply(el, attributes, `${channel}:given`))
       }
     })
   }
@@ -1033,7 +1009,7 @@ export {
   type PartOptions,
   type PopupContainer,
   type PrimitiveHandle,
-  providePartAttributes,
+  startGiving,
   Renders,
   useFeature,
   useId,

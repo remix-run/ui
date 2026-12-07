@@ -3,11 +3,11 @@
 // stay client references through their own module, and `renderElement` stays
 // a function a Server Component can call.
 export { mergeProps, renderElement, type RenderProp } from "./render-element"
+export { PartAttributesProvider } from "./part-attributes"
 export {
   createParts,
   type GenericPartComponent,
   type PartComponent,
-  PartAttributesProvider,
   usePart,
   usePrimitive,
   type PartAttributes,

@@ -49,7 +49,6 @@ import {
   createSignal,
   createUniqueId,
   getOwner,
-  merge,
   omit,
   isHydrating,
   isStatic,
@@ -992,7 +991,7 @@ function usePrimitive<P extends Primitive>(
   trackers.set(instance, track)
   // Kept for a part outside the provider, like a trigger connected by a
   // controller, with no provider of its own.
-  const given = useContext(partAttributesOf(primitive))
+  const given = useGiven(primitive)
   if (given) {
     givenAround.set(instance, given)
   }
@@ -1018,9 +1017,9 @@ function usePrimitive<P extends Primitive>(
     slot(name, props = noProps as never, user = {}) {
       // The elements the package writes inside a part are given theirs too,
       // by the nearest provider, which may sit inside the root.
-      const near = useContext(partAttributesOf(primitive)) ?? given
+      const near = useGiven(primitive) ?? given
       if (near) {
-        user = givenProps(near, name, user)
+        user = giving!.props(near, name, user)
       }
       const [own, attrs] = slotParts(
         instance,
@@ -1313,90 +1312,22 @@ function scopeOf(primitive: Primitive) {
   return context
 }
 
-const partAttributes = new WeakMap<Primitive, Context<PartAttributes | null>>()
+// How parts find and apply what a `PartAttributesProvider` gives, set by its
+// module, so a page that never renders one ships none of that code.
+type Giving = {
+  context: (primitive: Primitive) => Context<PartAttributes | null>
+  props: (
+    given: PartAttributes,
+    slot: string,
+    props: Record<string, any>
+  ) => Record<string, any>
+}
+let giving: Giving | undefined
+const startGiving = (next: Giving) => void (giving ??= next)
+// The function a provider around each root gave, for a part outside it.
 const givenAround = new WeakMap<object, PartAttributes>()
-function partAttributesOf(primitive: Primitive) {
-  let context = partAttributes.get(primitive)
-  if (!context) {
-    partAttributes.set(
-      primitive,
-      (context = createContext<PartAttributes | null>(null))
-    )
-  }
-  return context
-}
-
-/**
- * Gives every part of a primitive inside it its props, like the classes of a
- * theme, without a component around each part. The nearest one wins, and
- * other primitives' parts are left alone. A part's children aren't among the
- * props the function gets: they stay as they are.
- * @example
- * <PartAttributesProvider
- *   primitive={tabs}
- *   attributes={(slot, props) => ({
- *     ...props,
- *     class: [theme[slot], props.class],
- *   })}
- * >
- *   <Tabs />
- * </PartAttributesProvider>
- * @experimental
- */
-function PartAttributesProvider<P extends Primitive>(props: {
-  primitive: P
-  attributes: PartAttributes<P>
-  children?: JSX.Element
-}) {
-  const Given = partAttributesOf(untrack(() => props.primitive))
-  const attributes = ((slot, given) =>
-    props.attributes(slot as never, given)) as PartAttributes
-  return provided(<Given value={attributes}>{props.children}</Given>)
-}
-
-// Its children stay out: reading them here would create them outside the
-// part, and again on every change. A class or a style given as a function of
-// state reaches the function resolved, for every state.
-function givenProps(
-  given: PartAttributes,
-  slot: string,
-  props: Record<string, any>
-) {
-  const rest = omit(props, "children")
-  const result = createMemo(() => {
-    const byState = {
-      class: typeof rest.class === "function",
-      style: typeof rest.style === "function",
-    }
-    if (!byState.class && !byState.style) {
-      return given(slot, rest)
-    }
-    const at = (state: unknown) =>
-      given(
-        slot,
-        merge(rest, {
-          class: byState.class ? rest.class(state) : rest.class,
-          style: byState.style ? rest.style(state) : rest.style,
-        })
-      )
-    return {
-      ...given(
-        slot,
-        merge(rest, {
-          ...(byState.class && { class: undefined }),
-          ...(byState.style && { style: undefined }),
-        })
-      ),
-      ...(byState.class && { class: (state: unknown) => at(state).class }),
-      ...(byState.style && { style: (state: unknown) => at(state).style }),
-    }
-  })
-  return merge(result, {
-    get children() {
-      return props.children
-    },
-  })
-}
+const useGiven = (primitive: Primitive) =>
+  giving ? useContext(giving.context(primitive)) : null
 
 // A parser function reads an attribute, which only custom elements have.
 const kindOf = (spec: PropSpec) =>
@@ -1575,10 +1506,9 @@ function usePart<
       `The ${slot} part must be used inside its primitive's root.`
     )
   }
-  const given =
-    useContext(partAttributesOf(primitive)) ?? givenAround.get(owner.instance)
+  const given = useGiven(primitive) ?? givenAround.get(owner.instance)
   if (given) {
-    props = givenProps(given, slot, props) as typeof props
+    props = giving!.props(given, slot, props) as typeof props
   }
   const slotProps = part as () => Record<string, unknown>
   const provides = providersOf(primitive).has(slot)
@@ -2001,7 +1931,6 @@ export {
   mayHaveProp,
   ownChildren,
   type PartAttributes,
-  PartAttributesProvider,
   type PartComponent,
   type PartProps,
   type Parts,
@@ -2013,6 +1942,7 @@ export {
   renderStatic,
   rootScope,
   sharesProps,
+  startGiving,
   toSolidProps,
   useAround,
   useHandle,

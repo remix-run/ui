@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, test } from "vitest"
-import { applyAttrs, applyGiven } from "../src/foundation/kernel/live"
+import { applyGiven } from "../src/foundation/kernel/given"
+import { applyAttrs } from "../src/foundation/kernel/live"
 
 function element(html: string) {
   const host = document.createElement("div")

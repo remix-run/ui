@@ -307,7 +307,7 @@ function usePrimitive<P extends Primitive>(
 
   // What a provider around the root gives its parts, kept for a part outside
   // it, like a trigger connected by a controller, with no provider of its own.
-  const given = React.useContext(partAttributesOf(primitive))
+  const given = useGiven(primitive)
   React.useLayoutEffect(() => {
     if (!given) {
       return
@@ -1054,95 +1054,30 @@ function scopeOf(primitive: Primitive) {
   return scope
 }
 
-const partAttributes = new WeakMap<
-  Primitive,
-  React.Context<PartAttributes | null>
->()
+// How parts find and apply what a `PartAttributesProvider` gives, set by its
+// module, so a page that never renders one ships none of that code.
+type Giving = {
+  context: (primitive: Primitive) => React.Context<PartAttributes | null>
+  props: (
+    given: PartAttributes,
+    slot: string,
+    props: Record<string, any>
+  ) => Record<string, any>
+}
+let giving: Giving | undefined
+const startGiving = (next: Giving) => void (giving ??= next)
+// The function a provider around each root gave, for a part outside it.
 const givenAround = new WeakMap<object, PartAttributes>()
-function partAttributesOf(primitive: Primitive) {
-  let context = partAttributes.get(primitive)
-  if (!context) {
-    partAttributes.set(
-      primitive,
-      (context = React.createContext<PartAttributes | null>(null))
-    )
-  }
-  return context
-}
 
-/**
- * Gives every part of a primitive inside it its props, like the class names
- * of a theme, without a component around each part. The nearest one wins, and
- * other primitives' parts are left alone.
- * @example
- * <PartAttributesProvider
- *   primitive={tabs}
- *   attributes={(slot, props) => ({
- *     ...props,
- *     className: [theme[slot], props.className].filter(Boolean).join(" "),
- *   })}
- * >
- *   <Tabs />
- * </PartAttributesProvider>
- * @experimental
- */
-function PartAttributesProvider<P extends Primitive>({
-  primitive,
-  attributes,
-  children,
-}: {
-  primitive: P
-  attributes: PartAttributes<P>
-  children?: React.ReactNode
-}) {
-  const Context = partAttributesOf(primitive)
-  return (
-    <Context.Provider value={attributes as PartAttributes}>
-      {children}
-    </Context.Provider>
-  )
-}
-
-// A part's props as the function around it returns them. It gets a class
-// name and a style resolved, so one given as a function of state reaches it
-// as the string or the object, for every state.
-function givenProps(
-  given: PartAttributes,
-  slot: string,
-  props: Record<string, any>
-) {
-  const { className, style } = props
-  const byState = {
-    className: typeof className === "function",
-    style: typeof style === "function",
-  }
-  if (!byState.className && !byState.style) {
-    return given(slot, props)
-  }
-  const at = (state: unknown) =>
-    given(slot, {
-      ...props,
-      className: byState.className ? className(state) : className,
-      style: byState.style ? style(state) : style,
-    })
-  const result = given(slot, {
-    ...props,
-    ...(byState.className && { className: undefined }),
-    ...(byState.style && { style: undefined }),
-  })
-  return {
-    ...result,
-    ...(byState.className && {
-      className: (state: unknown) => at(state).className,
-    }),
-    ...(byState.style && { style: (state: unknown) => at(state).style }),
-  }
+// `use`, so it may start reading once the provider's module loads.
+function useGiven(primitive: Primitive) {
+  return giving ? React.use(giving.context(primitive)) : null
 }
 
 // `slotIn` for the elements the package writes inside a part that a theme
 // styles too, like a calendar's week row.
 function useGivenSlotIn<P extends Primitive>(handle: PrimitiveHandle<P>) {
-  const given = React.useContext(partAttributesOf(handle.primitive))
+  const given = useGiven(handle.primitive)
   return <S extends SlotName<P>>(
     name: S,
     props?: PropsOf<P, S>,
@@ -1256,11 +1191,9 @@ function usePart<
       `The ${primitive.name} ${slot} part must be used inside its root.`
     )
   }
-  const given =
-    React.useContext(partAttributesOf(primitive)) ??
-    givenAround.get(owner.instance)
+  const given = useGiven(primitive) ?? givenAround.get(owner.instance)
   if (given) {
-    props = givenProps(given, slot, props) as typeof props
+    props = giving!.props(given, slot, props) as typeof props
   }
   const render = props.render
   // An instance a part renders with its handle, like a root's, reaches the parts inside it.
@@ -1678,7 +1611,7 @@ export {
   mergeRefs,
   type GenericPartComponent,
   type PartAttributes,
-  PartAttributesProvider,
+  startGiving,
   type PartComponent,
   type PartProps,
   type Parts,
