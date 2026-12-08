@@ -17,15 +17,27 @@ const frames = () => new Promise((resolve) => setTimeout(resolve, 50))
 // Gives the content an exit that lasts until the returned function runs.
 function exitPending(content: Element) {
   const computed = window.getComputedStyle
-  const fading = {
+  const fading: Record<PropertyKey, string> = {
     transitionDuration: "10s",
     transitionDelay: "0s",
     animationDuration: "0s",
     animationDelay: "0s",
   }
-  vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) =>
-    el === content ? (fading as CSSStyleDeclaration) : computed(el, pseudo)
-  )
+  vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+    const style = computed(el, pseudo)
+    if (el !== content) {
+      return style
+    }
+    return new Proxy(style, {
+      get: (target, key) => {
+        if (key in fading) {
+          return fading[key]
+        }
+        const value = Reflect.get(target, key)
+        return typeof value === "function" ? value.bind(target) : value
+      },
+    })
+  })
   let end = () => {}
   const finished = new Promise<void>((resolve) => (end = resolve))
   Object.assign(content, {
