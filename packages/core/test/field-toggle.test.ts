@@ -60,3 +60,20 @@ test("a toggle group in a field is its control: the label names it and focuses i
   await view.click(label)
   expect(document.activeElement).toBe(first)
 })
+
+test("a toggle beside an input leaves the field to the input", async () => {
+  const form = mount(
+    field,
+    {},
+    `<root><label>Search</label><div><button data-slot="toggle" aria-pressed="false" aria-label="Match case"></button><input /></div></root>`
+  )
+  mounts.push(form)
+  await form.settle()
+  const label = form.part("label")!
+  const input = form.root.querySelector("input")!
+  expect(input.id).not.toBe("")
+  expect(label.getAttribute("for")).toBe(input.id)
+  expect(
+    form.root.querySelector("button")!.hasAttribute("aria-labelledby")
+  ).toBe(false)
+})

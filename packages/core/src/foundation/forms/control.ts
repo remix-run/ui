@@ -2,10 +2,13 @@ import { isAuthored } from "../kernel/live"
 import { isDisabledElement } from "./form"
 
 // The element a label names and activates: a control of this package, or the
-// first native one. A radio or a toggle is the control of a label for it alone.
-// A label for its whole group finds the group first, since it comes first.
+// first native one. A radio is the control of a label for it alone. A label
+// for its whole group finds the group first, since it comes first in the page.
 const controlSelector =
-  '[data-slot="slider"],[data-slot="rating"],[data-slot="color-picker"],[data-slot="date-input"],[data-slot="time-input"],input:not([type="hidden"]):not([aria-hidden="true"]),select,textarea,[data-slot="checkbox-group"],[role="checkbox"],[role="switch"],[role="radiogroup"],[role="radio"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="textbox"],[role="listbox"],[data-slot="file-input-trigger"],[data-slot="combobox-trigger"],[data-slot="toggle-group"],[data-slot="toggle"]'
+  '[data-slot="slider"],[data-slot="rating"],[data-slot="color-picker"],[data-slot="date-input"],[data-slot="time-input"],input:not([type="hidden"]):not([aria-hidden="true"]),select,textarea,[data-slot="checkbox-group"],[role="checkbox"],[role="switch"],[role="radiogroup"],[role="radio"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="textbox"],[role="listbox"],[data-slot="file-input-trigger"],[data-slot="combobox-trigger"]'
+// A toggle is a field's control only when nothing else is, since one often
+// sits beside the input it acts on, like a group's "Match case" button.
+const toggleSelector = '[data-slot="toggle-group"],[data-slot="toggle"]'
 
 // A slider with several thumbs is a group the label names, ahead of its
 // thumbs. One thumb is the control itself. Checked here rather than with
@@ -15,7 +18,8 @@ const isSingleSlider = (el: HTMLElement) =>
   !el.querySelector('[data-slot="slider-thumb"][data-index="1"]')
 
 const isControl = (el: HTMLElement) =>
-  el.matches(controlSelector) && !isSingleSlider(el)
+  (el.matches(controlSelector) && !isSingleSlider(el)) ||
+  el.matches(toggleSelector)
 
 /**
  * The control at or inside `root` that a label names: `root` itself when it's
@@ -36,6 +40,9 @@ function findControl(
       return el
     }
   }
+  return Array.from(root.querySelectorAll<HTMLElement>(toggleSelector)).find(
+    accepts
+  )
 }
 
 // The name the author gave a control, which a label around it yields to, not
