@@ -635,7 +635,7 @@ function comboboxApiBody(
     if (store.get().composingFrom === null) {
       emptyBeforeComposition = !store.get().query.trim()
     }
-    const composing = composingInput(store, event, filterQuery)
+    const composing = composingInput(store, event, () => listView().query)
     if (
       !setQuery(text, {
         reason: "input-change",
