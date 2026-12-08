@@ -52,7 +52,7 @@ import {
   usePlaceContent,
   usePlacedContent,
 } from "./children"
-import { controlRender, useFieldControl } from "./field-context"
+import { controlRender, FieldContext, useFieldControl } from "./field-context"
 import { markSegments, textToMark } from "./list-text"
 import {
   renderPopup,
@@ -237,7 +237,14 @@ function ComboboxContent({
     children: body,
     render: viewport,
   })
-  return element && renderPopup(element, target)
+  // A field around the combobox doesn't reach into its popup: an input there searches the list.
+  return (
+    element && (
+      <FieldContext.Provider value={null}>
+        {renderPopup(element, target)}
+      </FieldContext.Provider>
+    )
+  )
 }
 
 /**

@@ -139,7 +139,8 @@ function applyAttrs(el: HTMLElement, attrs: Attrs, channel = "render") {
 /**
  * Lets go of an element, like a part leaving its owner: removes what `channel`
  * added, and puts back what it found there, like an author's `disabled`, even
- * where it wrote the same value. What it wrote of `keep` stays, still its own.
+ * where it wrote the same value, or the other half of a state its first write
+ * took off. What it wrote of `keep` stays, still its own.
  */
 function releaseAttrs(el: HTMLElement, channel: string, keep: string[] = []) {
   const written = applied.get(el)?.[channel]
@@ -168,15 +169,38 @@ function markAuthored(el: HTMLElement, name: string) {
   }
 }
 
+/** Whether `el` has `name` set by its author, not to a value a channel wrote. */
+function isAuthored(el: HTMLElement, name: string) {
+  const current = el.getAttribute(name)
+  if (current === null) {
+    return false
+  }
+  for (const written of Object.values(applied.get(el) ?? {})) {
+    if (written.get(name) === current) {
+      return false
+    }
+  }
+  return true
+}
+
 function writeAttrs(
   el: HTMLElement,
   attrs: Attrs,
   channel: string,
-  release: boolean
+  release: boolean,
+  firstWrite?: (
+    el: HTMLElement,
+    attrs: Attrs,
+    channel: string,
+    channels?: Record<string, Map<string, string>>
+  ) => void
 ) {
   const outer = writing
   writing = el
   try {
+    if (firstWrite && !applied.get(el)?.[channel]) {
+      firstWrite(el, attrs, channel, applied.get(el))
+    }
     writeChannel(el, attrs, channel, release)
   } finally {
     writing = outer
@@ -403,8 +427,13 @@ function writeAgain(
     delete channels[channel]
   }
   if (release) {
-    // What it keeps writing is still over what it found there.
     const originals = found.get(el)?.[channel]
+    for (const [name, value] of originals ?? []) {
+      if (!previous?.has(name) && !el.hasAttribute(name)) {
+        el.setAttribute(name, value)
+      }
+    }
+    // What it keeps writing is still over what it found there.
     for (const name of originals ? [...originals.keys()] : []) {
       if (!written.has(name)) {
         originals!.delete(name)
@@ -493,9 +522,12 @@ export {
   applyAttrs,
   direct,
   type Direct,
+  isAuthored,
+  keepFound,
   live,
   type Live,
   markAuthored,
   releaseAttrs,
   styleDeclarations,
+  writeAttrs,
 }
