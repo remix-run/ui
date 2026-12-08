@@ -53,7 +53,7 @@ import type { ToastButtonState, ToastItem, ToastRegionOptions } from "./toast"
 import { log } from "../../foundation/kernel/change"
 import { inputSource } from "../../foundation/kernel/input-source"
 import { elements } from "../../foundation/kernel/elements"
-import { isFocusFromKeyboard, sourceOf } from "../../foundation/kernel/modality"
+import { sourceOf } from "../../foundation/kernel/modality"
 
 const findItem = (items: readonly ToastItem[], id: string) =>
   items.find((item) => item.toast.id === id)
@@ -290,7 +290,6 @@ function toastRegionApiBody(
 
   function finish(toastId: string) {
     exits.delete(toastId)
-    releasePointer(toastId)
     const { items } = store.get()
     if (items.some((item) => item.leaving && item.toast.id === toastId)) {
       store.set({
@@ -302,6 +301,7 @@ function toastRegionApiBody(
     if (!findItem(store.get().items, toastId)) {
       dropButtons(toastId)
     }
+    releasePointer(toastId)
   }
 
   // Starts and cancels exit animations as toasts leave and come back.
@@ -541,11 +541,10 @@ function toastRegionApiBody(
           }
           // A press focuses the button it lands on, which would hold the
           // stack open until a press somewhere else.
+          const source = sourceOf()
           const focused =
             inside &&
-            (enteredByShortcut ||
-              isFocusFromKeyboard() ||
-              sourceOf() === "virtual")
+            (enteredByShortcut || source === "keyboard" || source === "virtual")
           store.set({ focused })
           if (focused) {
             pause("focus-in")

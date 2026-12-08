@@ -2,6 +2,7 @@
 import { afterEach, expect, test } from "vitest"
 import { toastRegion } from "../src/components/toast/toast"
 import { createToaster } from "../src/components/toast/toaster"
+import { restoreFocus } from "../src/foundation/kernel/modality"
 import { attrs, bind } from "../src/foundation/kernel/part"
 import { createOverlays } from "../src/page/overlays/overlays"
 
@@ -92,5 +93,16 @@ test("the region's shortcut expands the stack after a pointer press", async () =
   await settle()
   close.dispatchEvent(mouse("pointerdown"))
   expect(region.api.focus()).toBe(true)
+  expect(expanded()).toBe(true)
+})
+
+test("keyboard focus coming back from a popup expands the stack", async () => {
+  const { show, expanded } = mountRegion()
+  const { close } = show("Saved")
+  const opener = document.body.appendChild(document.createElement("button"))
+  await settle()
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
+  opener.focus()
+  restoreFocus(close)
   expect(expanded()).toBe(true)
 })
