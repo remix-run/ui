@@ -2,10 +2,10 @@ import { isAuthored } from "../kernel/live"
 import { isDisabledElement } from "./form"
 
 // The element a label names and activates: a control of this package, or the
-// first native one. A radio is the control of a label for it alone. A label
-// for its whole group finds the group first, since it comes first in the page.
+// first native one. A radio or a toggle is the control of a label for it alone.
+// A label for its whole group finds the group first, since it comes first.
 const controlSelector =
-  '[data-slot="slider"],[data-slot="rating"],[data-slot="color-picker"],[data-slot="date-input"],[data-slot="time-input"],input:not([type="hidden"]):not([aria-hidden="true"]),select,textarea,[data-slot="checkbox-group"],[role="checkbox"],[role="switch"],[role="radiogroup"],[role="radio"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="textbox"],[role="listbox"],[data-slot="file-input-trigger"],[data-slot="combobox-trigger"]'
+  '[data-slot="slider"],[data-slot="rating"],[data-slot="color-picker"],[data-slot="date-input"],[data-slot="time-input"],input:not([type="hidden"]):not([aria-hidden="true"]),select,textarea,[data-slot="checkbox-group"],[role="checkbox"],[role="switch"],[role="radiogroup"],[role="radio"],[role="combobox"],[role="slider"],[role="spinbutton"],[role="textbox"],[role="listbox"],[data-slot="file-input-trigger"],[data-slot="combobox-trigger"],[data-slot="toggle-group"],[data-slot="toggle"]'
 
 // A slider with several thumbs is a group the label names, ahead of its
 // thumbs. One thumb is the control itself. Checked here rather than with
