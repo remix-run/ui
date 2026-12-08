@@ -43,6 +43,16 @@ test("a toggle in a field is its control: the label names and presses it", async
   expect(view.state.pressed).toBe(true)
 })
 
+test("a toggle rendered as a span still toggles when its field's label is pressed", async () => {
+  const view = mount(toggle, {}, `<root as="span">On</root>`)
+  mounts.push(view)
+  const { label } = inField(view)
+  await view.settle()
+  expect(view.part("root")!.getAttribute("role")).toBe("button")
+  await view.click(label)
+  expect(view.state.pressed).toBe(true)
+})
+
 test("a toggle group in a field is its control: the label names it and focuses its first toggle", async () => {
   const view = mount(
     toggleGroup,

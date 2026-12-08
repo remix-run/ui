@@ -67,11 +67,10 @@ function activateControl(control: HTMLElement, event?: Event) {
     role === "radio" ||
     (control instanceof HTMLInputElement &&
       (control.type === "checkbox" || control.type === "radio"))
-  // A native label clicks a plain button it names, like a FileInputTrigger's.
-  // A popup's trigger only focuses, like a select's.
+  // A native label clicks a plain button it names, like a FileInputTrigger's,
+  // or a Toggle rendered as a span. A popup's trigger only focuses.
   const plainButton =
-    control instanceof HTMLButtonElement &&
-    !role &&
+    ((control instanceof HTMLButtonElement && !role) || role === "button") &&
     !control.hasAttribute("aria-expanded")
   if (checkable || plainButton || role === "radiogroup") {
     // A native label moves focus to a checkbox or radio it presses.
