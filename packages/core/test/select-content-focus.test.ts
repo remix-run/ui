@@ -59,6 +59,19 @@ test("initialFocus picks what a key open focuses instead of the selected item", 
   expect(document.activeElement).toBe(view.part("content"))
 })
 
+test("an item initialFocus picks is the one Enter chooses", async () => {
+  const view = mountSelect(
+    `<item value="apple" data-first="">Apple</item><item value="banana">Banana</item>`,
+    `initial-focus="[data-first]"`
+  )
+  await openWithKey(view)
+  expect(document.activeElement?.textContent).toBe("Apple")
+  await view.keys("Enter")
+  await view.settle()
+  expect(view.state.open).toBe(false)
+  expect(view.api.getValue()).toBe("apple")
+})
+
 test(`initialFocus "none" leaves focus on the trigger`, async () => {
   const view = mountSelect(items, `initial-focus="none"`)
   await openWithKey(view)

@@ -270,13 +270,23 @@ function selectApiBody(
           ? list[0]
           : (selected ?? list[0])
     pendingFocus = "selected"
-    if (target) {
-      listbox.highlight(target.key, { focus: false })
-    }
     const setting = kit.internal.contentProps().initialFocus ?? "auto"
     const content = contentElement()
-    if (setting !== "auto" && content) {
-      return initialFocusTarget(content, setting)
+    const chosen =
+      setting === "auto" || !content
+        ? null
+        : initialFocusTarget(content, setting)
+    // Enter chooses the highlighted item, so the highlight follows an item
+    // `initialFocus` picks.
+    const focusedItem =
+      chosen &&
+      list.find((entry) => listbox.element(entry.key)?.contains(chosen))
+    const highlighted = focusedItem ?? target
+    if (highlighted) {
+      listbox.highlight(highlighted.key, { focus: false })
+    }
+    if (chosen !== null) {
+      return chosen
     }
     if (searching()) {
       return (
