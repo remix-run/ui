@@ -110,6 +110,7 @@ test("new text scrolls its first match into view where the filtered list shows i
       .map((label) => `<item value="${label}">${label}</item>`)
       .join("")}</list></root>`
   )
+  await view.settle()
   const list = view.part("list")!
   const items = labels.map((label) => view.part("item", label)!)
   // The items the page lays out, which a framework renders after the text changes.
