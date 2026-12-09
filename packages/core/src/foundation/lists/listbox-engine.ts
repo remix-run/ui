@@ -93,6 +93,31 @@ const isGroup = <T>(entry: ListData<T>[number]): entry is ListGroup<T> =>
 const isSeparator = <T>(entry: ListData<T>[number]): entry is ListSeparator =>
   typeof entry === "object" && "type" in entry && entry.type === "separator"
 
+// The first `limit` items of data, with the groups and separators between them.
+function capData<T>(data: ListData<T>, limit: number) {
+  const result: ListData<T> = []
+  let left = limit
+  for (const entry of data) {
+    if (left <= 0) {
+      break
+    }
+    if (isGroup(entry)) {
+      const items = entry.items.slice(0, left)
+      left -= items.length
+      result.push(
+        items.length === entry.items.length ? entry : { ...entry, items }
+      )
+    } else {
+      result.push(entry)
+      left -= isSeparator(entry) ? 0 : 1
+    }
+  }
+  while (result.length && isSeparator(result[result.length - 1])) {
+    result.pop()
+  }
+  return result.length === data.length ? data : result
+}
+
 // Every item in data, in order, with the group it's in.
 function flattenData<T>(data: ListData<T>, toKey: (value: unknown) => string) {
   const entries: ListEntry[] = []
@@ -265,6 +290,8 @@ function createListboxEngine(
     query: () => string
     // Whether data items are sorted by how well they match, best first.
     rank?: () => boolean
+    // How many data items show at most, after filtering.
+    limit?: () => number | undefined
     loop: () => boolean
     // Whether keys pass over disabled items, like a native select.
     skipDisabled?: boolean
@@ -317,6 +344,7 @@ function createListboxEngine(
         query: string
         filter: unknown
         rank: boolean
+        limit: number | undefined
         list: ListData<unknown>
         flat: ListEntry[]
         keys?: Set<string>
@@ -442,18 +470,23 @@ function createListboxEngine(
     const query = config.query()
     const filter = config.filter()
     const rank = config.rank?.() ?? false
+    const limit = config.limit?.()
     if (
       visibleMemo?.data !== source.data ||
       visibleMemo.query !== query ||
       visibleMemo.filter !== filter ||
-      visibleMemo.rank !== rank
+      visibleMemo.rank !== rank ||
+      visibleMemo.limit !== limit
     ) {
-      const list = filtering.data(source.data, query, filter, { rank })
+      const filtered = filtering.data(source.data, query, filter, { rank })
+      const list =
+        limit === undefined ? filtered : capData(filtered, Math.max(0, limit))
       visibleMemo = {
         data: source.data,
         query,
         filter,
         rank,
+        limit,
         list,
         flat: list === source.data ? source.flat : flatten(list),
       }
@@ -464,7 +497,10 @@ function createListboxEngine(
   // The data items that match a query, when there is one. Parts the app
   // renders for the others hide, like the ones a data list leaves out.
   function matchingKeys() {
-    const visible = config.query().trim() ? visibleData() : undefined
+    const visible =
+      config.query().trim() || config.limit?.() !== undefined
+        ? visibleData()
+        : undefined
     return (
       visible && (visible.keys ??= new Set(visible.flat.map(({ key }) => key)))
     )
@@ -1206,6 +1242,7 @@ function createListboxEngine(
       config.emptyItems?.(),
       config.showEmpty?.(),
       config.rank?.(),
+      config.limit?.(),
     ],
     // The keys of the items that match and can be chosen, in one group or in
     // all, leaving out pinned entries. For selecting all of them at once.

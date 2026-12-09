@@ -43,6 +43,14 @@ describe("matching", () => {
     expect(visible()).toEqual(["Alice", "Alan"])
   })
 
+  test("limit caps the items that match", () => {
+    const { editor, visible } = setup([{ char: "@", items: people, limit: 2 }])
+    editor.type("@")
+    expect(visible()).toEqual(["Alice", "Alan"])
+    editor.type("b")
+    expect(visible()).toEqual(["Bob"])
+  })
+
   test("an edit that isn't the user's never opens the menu", () => {
     const { editor, state } = setup([{ char: "@", items: people }])
     editor.type("@al", { user: false })
