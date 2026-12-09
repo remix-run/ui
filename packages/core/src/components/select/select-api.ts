@@ -10,6 +10,7 @@ import {
   createPopup,
   type PopupState,
 } from "../../foundation/popups/create-popup"
+import { initialFocusTarget } from "../../foundation/popups/popup-features"
 import { selectPreset } from "../../foundation/popups/popup-presets"
 import { revealInList, type ListData } from "../../foundation/lists/listbox"
 import {
@@ -249,9 +250,12 @@ function selectApiBody(
     }
   }
 
+  const chosenFocus = () =>
+    (kit.internal.contentProps().initialFocus ?? "auto") !== "auto"
+
   // Where focus goes once the list opens: the selected item, or the first or
   // last that can be chosen. With a search field, focus goes there and the
-  // item is only highlighted.
+  // item is only highlighted. The content's `initialFocus` overrides both.
   function initialFocus() {
     const list = listbox
       .entries()
@@ -268,6 +272,11 @@ function selectApiBody(
     pendingFocus = "selected"
     if (target) {
       listbox.highlight(target.key, { focus: false })
+    }
+    const setting = kit.internal.contentProps().initialFocus ?? "auto"
+    const content = contentElement()
+    if (setting !== "auto" && content) {
+      return initialFocusTarget(content, setting)
     }
     if (searching()) {
       return (
@@ -448,6 +457,7 @@ function selectApiBody(
       choose,
       prepare,
       initialFocus,
+      chosenFocus,
       searchElement,
       filterQuery,
       matchQuery: filterQuery,

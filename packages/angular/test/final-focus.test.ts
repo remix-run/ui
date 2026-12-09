@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogTrigger } from "../src/dialog"
 import { Drawer, DrawerContent, DrawerTrigger } from "../src/drawer"
 import { Menu, MenuContent, MenuTrigger } from "../src/menu"
 import { Popover, PopoverContent, PopoverTrigger } from "../src/popover"
+import { Select, SelectContent, SelectTrigger } from "../src/select"
 import { mount } from "./mount"
 
 // jsdom has no ResizeObserver, which a drawer's sheet watches.
@@ -29,6 +30,9 @@ globalThis.ResizeObserver ??= class {
     Menu,
     MenuTrigger,
     MenuContent,
+    Select,
+    SelectTrigger,
+    SelectContent,
   ],
   template: `
     <ng-container uiPopover [(open)]="popover">
@@ -88,6 +92,21 @@ globalThis.ResizeObserver ??= class {
         <button id="menu-close" (click)="menu.set(false)">Close</button>
       </div>
     </ng-container>
+    <ng-container uiSelect [(open)]="select">
+      <button uiSelectTrigger id="select-trigger">Open</button>
+      <div
+        *uiSelectContent="{ finalFocus: handoff() ? 'none' : 'trigger' }"
+        id="select-content"
+      >
+        <button
+          id="select-handoff"
+          (click)="handoff.set(true); select.set(false)"
+        >
+          Hand off
+        </button>
+        <button id="select-close" (click)="select.set(false)">Close</button>
+      </div>
+    </ng-container>
   `,
 })
 class Page {
@@ -96,6 +115,7 @@ class Page {
   readonly dialog = signal(false)
   readonly drawer = signal(false)
   readonly menu = signal(false)
+  readonly select = signal(false)
 }
 
 @Component({
@@ -133,7 +153,7 @@ class Wrapped {
   readonly open = signal(false)
 }
 
-const names = ["popover", "dialog", "drawer", "menu"] as const
+const names = ["popover", "dialog", "drawer", "menu", "select"] as const
 
 async function close(name: (typeof names)[number], button: string) {
   const { instance, settle } = await mount(Page)
