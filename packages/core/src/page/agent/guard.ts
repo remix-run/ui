@@ -11,4 +11,17 @@ const guardedActions = new WeakMap<
   ) => ReturnType<ReturnType<typeof createAgent>["act"]>
 >()
 
-export { guardedActions }
+// The bridge opening a closed tab or section to look behind it, which it closes again after.
+let looking = false
+const withLook = <T>(run: () => T) => {
+  const outer = looking
+  looking = true
+  try {
+    return run()
+  } finally {
+    looking = outer
+  }
+}
+const isLooking = () => looking
+
+export { guardedActions, isLooking, withLook }
