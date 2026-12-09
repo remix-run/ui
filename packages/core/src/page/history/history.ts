@@ -161,7 +161,7 @@ function createHistory(
       return
     }
     // The bridge looking behind a closed tab or section puts it back after.
-    if (isLooking()) {
+    if (isLooking(observed.ref)) {
       return
     }
     const id = idOf(observed)

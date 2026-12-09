@@ -2032,7 +2032,7 @@ function createAgent(
           : "value" in now && !differs(value, now.value)
     }
     if (look) {
-      withLook(() => asAgent(go))
+      withLook(ref, () => asAgent(go))
     } else {
       asAgent(go)
     }
@@ -2049,7 +2049,7 @@ function createAgent(
       return
     }
     return async () => {
-      withLook(() => asAgent(back))
+      withLook(ref, () => asAgent(back))
       await frames()
       // The same wait going back, or the next place would go back to this one.
       for (

@@ -350,14 +350,14 @@ test("a seek during a person's uncommitted edit isn't recorded, and keeps the en
   expect(history.position()).toBe(1)
 })
 
-test("a step behind a closed tab records the tab it selects, not the tabs it looked behind", async () => {
+// Tabs whose Notifications panel holds a "Weekly digest" switch, mounted while it's selected.
+function mountSettings(onSelect?: (value: string) => void) {
   const agent = createAgent()
   const history = createHistory(agent)
   const root = document.body.appendChild(document.createElement("div"))
   const list = root.appendChild(document.createElement("div"))
   list.setAttribute("aria-label", "Settings")
   let leave: (() => void) | undefined
-  // A panel mounts while its tab is selected, as an adapter renders it.
   const show = (value: string) => {
     leave?.()
     const panel = root.appendChild(document.createElement("div"))
@@ -380,7 +380,10 @@ test("a step behind a closed tab records the tab it selects, not the tabs it loo
   const settings = tabs({
     id: "settings",
     defaultValue: "general",
-    onValueChange: (value) => show(value as string),
+    onValueChange: (value) => {
+      show(value as string)
+      onSelect?.(value as string)
+    },
   })
   cleanups.push(
     ...["General", "Members", "Notifications"].map((text) => {
@@ -402,14 +405,44 @@ test("a step behind a closed tab records the tab it selects, not the tabs it loo
     history.destroy
   )
   show("general")
-  const outcome = await agent.act({
-    steps: [{ ref: "Weekly digest", action: "setChecked", args: [false] }],
-  })
-  expect(outcome.ok).toBe(true)
+  return { agent, history }
+}
+
+const turnOffDigest = {
+  steps: [{ ref: "Weekly digest", action: "setChecked", args: [false] }],
+}
+
+test("a step behind a closed tab records the tab it selects, not the tabs it looked behind", async () => {
+  const { agent, history } = mountSettings()
+  expect((await agent.act(turnOffDigest)).ok).toBe(true)
   expect(
     history.entries().map(({ key, previous, value }) => [key, previous, value])
   ).toEqual([
     ["value", "general", "notifications"],
     ["checked", true, false],
+  ])
+})
+
+test("what a tab's change callback edits while the bridge looks behind it is recorded", async () => {
+  const viewed = input({ id: "viewed", defaultValue: "general" })
+  const el = document.body.appendChild(document.createElement("input"))
+  el.setAttribute("aria-label", "Last viewed")
+  cleanups.push(bind(viewed.part("root"), el), () => viewed.destroy())
+  const { agent, history } = mountSettings((value) =>
+    viewed.api.setValue(value)
+  )
+  expect((await agent.act(turnOffDigest)).ok).toBe(true)
+  const of = (label: string) =>
+    history
+      .entries()
+      .filter((entry) => entry.label === label)
+      .map(({ value }) => value)
+  expect(of("Settings")).toEqual(["notifications"])
+  expect(of("Last viewed")).toEqual([
+    "members",
+    "general",
+    "notifications",
+    "general",
+    "notifications",
   ])
 })
