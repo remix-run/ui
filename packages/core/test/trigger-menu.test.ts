@@ -51,6 +51,21 @@ describe("matching", () => {
     expect(visible()).toEqual(["Bob"])
   })
 
+  test("limit caps items inside groups too", () => {
+    const { editor, visible } = setup([
+      {
+        char: "@",
+        limit: 3,
+        items: [
+          { type: "group", label: "Team", items: people.slice(0, 2) },
+          { type: "group", label: "Guests", items: people.slice(1) },
+        ],
+      },
+    ])
+    editor.type("@")
+    expect(visible()).toEqual(["Alice", "Alan", "Alan"])
+  })
+
   test("an edit that isn't the user's never opens the menu", () => {
     const { editor, state } = setup([{ char: "@", items: people }])
     editor.type("@al", { user: false })

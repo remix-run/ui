@@ -97,25 +97,29 @@ const isSeparator = <T>(entry: ListData<T>[number]): entry is ListSeparator =>
 function capData<T>(data: ListData<T>, limit: number) {
   const result: ListData<T> = []
   let left = limit
+  let cut = false
   for (const entry of data) {
     if (left <= 0) {
+      cut = true
       break
     }
     if (isGroup(entry)) {
       const items = entry.items.slice(0, left)
       left -= items.length
-      result.push(
-        items.length === entry.items.length ? entry : { ...entry, items }
-      )
+      cut ||= items.length < entry.items.length
+      result.push(cut ? { ...entry, items } : entry)
     } else {
       result.push(entry)
       left -= isSeparator(entry) ? 0 : 1
     }
   }
+  if (!cut) {
+    return data
+  }
   while (result.length && isSeparator(result[result.length - 1])) {
     result.pop()
   }
-  return result.length === data.length ? data : result
+  return result
 }
 
 // Every item in data, in order, with the group it's in.
