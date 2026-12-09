@@ -706,14 +706,36 @@ function resizableApiBody(
         keys = undefined
         complete(start, "step-key", event ?? last)
       },
-      // A double-click.
+      // A double-click collapses or expands a collapsible panel next to the
+      // handle. Without one, it puts the handle back where the layout started.
       toggle(key: string, event?: KeyboardEvent | MouseEvent) {
         const handle = handleIndex(key)
         if (handle === null || handleDisabled(key)) {
           return
         }
         refresh()
-        toggle(handle, event)
+        const { constraints, ids } = store.get()
+        if (toggleTarget(constraints, handle) !== null) {
+          return toggle(handle, event)
+        }
+        const { defaultLayout } = options()
+        const start =
+          defaultLayout?.length === ids.length
+            ? fitLayout(defaultLayout, constraints)
+            : initialLayout(constraints)
+        const layout = current()
+        commitNow(
+          resizeAt(
+            layout,
+            constraints,
+            handle,
+            start[handle] - layout[handle],
+            1,
+            locked()
+          ),
+          "handle-reset",
+          event
+        )
       },
       // What a handle's separator says. The same object until it changes.
       handleValue: (key: string) => store.get().handleValues[key] ?? null,
