@@ -169,7 +169,8 @@ async function close(name: (typeof names)[number], button: string) {
   pressed.focus()
   pressed.click()
   await settle()
-  expect(document.querySelector(`#${name}-content`)).toBeNull()
+  // A select keeps its closed list in the page, hidden, so its items can name the value.
+  expect(document.querySelector(`#${name}-content:not([hidden])`)).toBeNull()
   return document.querySelector(`#${name}-trigger`)
 }
 
