@@ -681,9 +681,8 @@ function createListboxEngine(
     if (config.keepInView?.() === false) {
       return
     }
-    if (rerendering) {
-      const view = el.ownerDocument.defaultView ?? window
-      frame ||= view.requestAnimationFrame(() => {
+    if (rerendering && typeof requestAnimationFrame === "function") {
+      frame ||= requestAnimationFrame(() => {
         frame = 0
         const key = store.get().highlighted
         const current = key === null ? undefined : registry.get(key)?.el
