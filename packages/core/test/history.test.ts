@@ -350,7 +350,7 @@ test("a seek during a person's uncommitted edit isn't recorded, and keeps the en
   expect(history.position()).toBe(1)
 })
 
-// Tabs whose Notifications panel holds a "Weekly digest" switch, mounted while it's selected.
+// Tabs whose Notifications panel holds a "Weekly digest" checkbox, mounted while it's selected.
 function mountSettings(onSelect?: (value: string) => void) {
   const agent = createAgent()
   const history = createHistory(agent)
@@ -358,6 +358,7 @@ function mountSettings(onSelect?: (value: string) => void) {
   const list = root.appendChild(document.createElement("div"))
   list.setAttribute("aria-label", "Settings")
   let leave: (() => void) | undefined
+  let digest: ReturnType<typeof checkbox> | undefined
   const show = (value: string) => {
     leave?.()
     const panel = root.appendChild(document.createElement("div"))
@@ -367,10 +368,11 @@ function mountSettings(onSelect?: (value: string) => void) {
     }
     const offs: (() => void)[] = []
     if (value === "notifications") {
-      const digest = checkbox({ id: "digest", defaultChecked: true })
+      const instance = checkbox({ id: "digest", defaultChecked: true })
       const el = panel.appendChild(document.createElement("button"))
       el.setAttribute("aria-label", "Weekly digest")
-      offs.push(bind(digest.part("root"), el), () => digest.destroy())
+      digest = instance
+      offs.push(bind(instance.part("root"), el), () => instance.destroy())
     }
     leave = () => {
       offs.forEach((off) => off())
@@ -405,7 +407,7 @@ function mountSettings(onSelect?: (value: string) => void) {
     history.destroy
   )
   show("general")
-  return { agent, history }
+  return { agent, history, settings, digest: () => digest?.get().checked }
 }
 
 const turnOffDigest = {
@@ -445,4 +447,21 @@ test("what a tab's change callback edits while the bridge looks behind it is rec
     "general",
     "notifications",
   ])
+})
+
+test("seeking back over a step behind a tab puts the control back before the tab", async () => {
+  const { agent, settings, history, digest } = mountSettings()
+  expect((await agent.act(turnOffDigest)).ok).toBe(true)
+  expect(await history.seek(0)).toEqual([])
+  expect(settings.get().value).toBe("general")
+  expect(await history.seek(history.entries().length)).toEqual([])
+  expect(settings.get().value).toBe("notifications")
+  expect(digest()).toBe(false)
+})
+
+test("undoing a step behind a tab puts the control back before the tab", async () => {
+  const { agent, settings, history } = mountSettings()
+  expect((await agent.act(turnOffDigest)).ok).toBe(true)
+  expect(await history.undoSource("agent")).toEqual([])
+  expect(settings.get().value).toBe("general")
 })

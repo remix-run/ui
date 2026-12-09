@@ -6,7 +6,7 @@ import {
 import { watchFieldsets } from "../../foundation/forms/form"
 import { createController } from "../../foundation/kernel/controller"
 import type { ChangeOptions } from "../../foundation/kernel/details"
-import { isComposing } from "../../foundation/kernel/events"
+import { isComposing, on } from "../../foundation/kernel/events"
 import { definePrimitive } from "../../foundation/kernel/primitive"
 import type {
   Named,
@@ -169,6 +169,7 @@ const inputPrimitive = /* @__PURE__ */ definePrimitive({
   },
   state: (options: InputOptions) => initialText(options),
   live: ["value"],
+  formField: true,
   sync: syncText,
   api: (context) => textFieldApi(context, createChange(context), "root"),
   slots: (slot) => ({
@@ -249,6 +250,7 @@ const textareaPrimitive = /* @__PURE__ */ definePrimitive({
     autoResize: !!options.autoResize,
   }),
   live: ["value"],
+  formField: true,
   sync: (options) => ({
     ...syncText(options),
     autoResize: !!options.autoResize,
@@ -426,7 +428,7 @@ const inputGroupPrimitive = /* @__PURE__ */ definePrimitive({
         let cleanups: (() => void)[] = []
         let active = true
         const update = () => {
-          if (!field) {
+          if (!field || !active) {
             return
           }
           store.set({
@@ -454,7 +456,13 @@ const inputGroupPrimitive = /* @__PURE__ */ definePrimitive({
           const observer = new MutationObserver(update)
           observer.observe(field, { attributeFilter: ["disabled", "readonly"] })
           cleanups = [
-            watchValue(field, update),
+            // Typing reaches the group as the event bubbles, after the field
+            // took it in, or in a task if the app stopped it. Sooner, a
+            // framework renders in between and writes the field's old value back.
+            watchValue(field, (source) =>
+              source === "input" ? setTimeout(update) : update()
+            ),
+            on(el, "input", update),
             watchFieldsets(field, (disabled) => {
               fieldsetDisabled = disabled
               update()
@@ -464,7 +472,11 @@ const inputGroupPrimitive = /* @__PURE__ */ definePrimitive({
           update()
         }
         find()
-        queueMicrotask(find)
+        // A group that isn't in the page yet finds no field until it is,
+        // which no mutation inside it shows.
+        if (!field) {
+          queueMicrotask(find)
+        }
         const children = new MutationObserver(find)
         children.observe(el, { childList: true, subtree: true })
         return () => {

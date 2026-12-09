@@ -44,7 +44,7 @@ import { isRTL } from "../../foundation/platform/env"
 import { prefersReducedMotion } from "../../foundation/platform/platform"
 import { bindTabStop, releaseTabStop } from "../../foundation/focus/tabbable"
 import { sheetPhysics } from "../../foundation/motion/physics"
-import { on } from "../../foundation/kernel/events"
+import { on, onDocument } from "../../foundation/kernel/events"
 import type { PrimitiveContext } from "../../foundation/kernel/primitive-types"
 import { createChange } from "../../foundation/kernel/input-source"
 import { elements } from "../../foundation/kernel/elements"
@@ -110,10 +110,8 @@ const physics = {
   rubberBandDimension: null,
 }
 
-function onVisibilityChange(doc: Document, listener: () => void) {
-  doc.addEventListener("visibilitychange", listener)
-  return () => doc.removeEventListener("visibilitychange", listener)
-}
+const onVisibilityChange = (doc: Document, listener: () => void) =>
+  onDocument(doc, "visibilitychange", listener)
 
 function snapType(
   state: Pick<State, "orientation" | "dragFree">,
@@ -344,6 +342,28 @@ function carouselApiBody(
     // keeps the slides where they are, so the page lines up only now.
     loop.recenter()
     followPage({ animate: false })
+    writePageHeight()
+  }
+
+  // `--carousel-page-height` on the root, the tallest slide on the current
+  // page, so a viewport can follow it. Slides must not stretch to the row.
+  let writtenHeight = -1
+  function writePageHeight() {
+    const root = element("root")
+    const page = layout[store.get().page - 1]
+    if (!root || !page) {
+      return
+    }
+    const height = Math.max(
+      0,
+      ...page.slides.map((slide) => items[slide]?.offsetHeight ?? 0)
+    )
+    // Slides that haven't laid out yet, like on a server or in a hidden tab, have no height to give.
+    if (height === 0 || height === writtenHeight) {
+      return
+    }
+    writtenHeight = height
+    root.style.setProperty("--carousel-page-height", `${height}px`)
   }
 
   // Works out the pages from a measured layout, and keeps the current page in view.
@@ -775,13 +795,16 @@ function carouselApiBody(
         releaseTabStop(viewport)
       }
       element("root")?.style.removeProperty("--carousel-progress")
+      element("root")?.style.removeProperty("--carousel-page-height")
       writtenProgress = -1
+      writtenHeight = -1
     }
     if (state.interval !== before.interval) {
       writeInterval()
     }
     if (state.page !== before.page) {
       autoplay.restart()
+      writePageHeight()
       // A controlled page can arrive while an adapter hands over props, so a turn measures later, which follows the page.
       if (turned()) {
         queueMeasure()
