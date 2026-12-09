@@ -286,7 +286,7 @@ function toggleApiBody(
     setPressed: (pressed: boolean, details?: ToggleChangeOptions) =>
       !isDisabled(store.get()) && write(pressed, details),
     toggle: (details?: ToggleChangeOptions) =>
-      api.setPressed(store.get().mixed || !store.get().pressed, details),
+      api.setPressed(!store.get().pressed, details),
     focus: () => element("root")?.focus(),
     internal: {
       // A page's own write, like the web element's `pressed` property. It

@@ -152,7 +152,7 @@ const star = createToggleController()
 
 ## Mixed
 
-Pass `mixed` when the toggle is only partly true, like Bold over a selection that's partly bold. It reads as `aria-pressed="mixed"` and has `data-mixed`. Keep `pressed` false while it's set: a press asks for `true`, and you clear `mixed` when you hear it.
+Pass `mixed` when the toggle is only partly true, like Bold over a selection that's partly bold. It reads as `aria-pressed="mixed"` and has `data-mixed`. Keep the `v-model` value false while it's set: a press asks for `true`, and you clear `mixed` when you hear it.
 
 ## Controlled Group
 

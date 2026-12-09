@@ -265,6 +265,21 @@ describe("toggle", () => {
     })
   })
 
+  test("a press on a toggle that's both pressed and mixed still reports a change", () => {
+    const onPressedChange = vi.fn()
+    const instance = toggle({
+      id: "t",
+      pressed: true,
+      mixed: true,
+      onPressedChange,
+    })
+    instance.api.toggle({ reason: "press" })
+    expect(onPressedChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "press" })
+    )
+  })
+
   test("a canceled change keeps it as it was", () => {
     const instance = toggle({
       id: "t",
