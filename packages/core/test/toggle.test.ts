@@ -242,6 +242,29 @@ describe("toggle", () => {
     })
   })
 
+  test("a mixed toggle says so, and a press asks for pressed", () => {
+    const onPressedChange = vi.fn()
+    const instance = toggle({ id: "t", mixed: true, onPressedChange })
+    expect(partAttrs(instance.part("root"))).toMatchObject({
+      "aria-pressed": "mixed",
+      "data-mixed": "",
+    })
+    expect(partState(instance.part("root"))).toMatchObject({
+      pressed: false,
+      mixed: true,
+    })
+    instance.api.toggle({ reason: "press" })
+    expect(onPressedChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "press" })
+    )
+    instance.setOptions({ id: "t", mixed: false, onPressedChange })
+    expect(partAttrs(instance.part("root"))).toMatchObject({
+      "aria-pressed": "true",
+      "data-mixed": undefined,
+    })
+  })
+
   test("a canceled change keeps it as it was", () => {
     const instance = toggle({
       id: "t",

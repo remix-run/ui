@@ -90,6 +90,13 @@ type ToggleOptions = {
   /** Identifies the toggle inside a group, whose value lists the pressed toggles' values. Defaults to a generated id. */
   value?: string
   /**
+   * Shows the toggle as partly pressed, with `aria-pressed="mixed"`, like Bold
+   * over text that's only partly bold. Keep `pressed` false while it's set: a
+   * press asks for `true`, and you clear `mixed` when you hear it.
+   * @defaultValue false
+   */
+  mixed?: boolean
+  /**
    * Stops presses. Alone, the toggle is natively disabled, unless
    * `focusableWhenDisabled` is set. Inside a group or a toolbar, it stays
    * focusable with `aria-disabled`, so arrow keys still reach it.
@@ -125,6 +132,8 @@ type ToggleInternalOptions = ToggleOptions & {
 type ToggleState = {
   /** Whether it's pressed. Inside a group, it follows the group's value. */
   pressed: boolean
+  /** Whether it shows as partly pressed. */
+  mixed: boolean
   /** Whether it's disabled, by itself, its group or a fieldset around it. */
   disabled: boolean
 }
@@ -143,6 +152,7 @@ type ToggleIconState = ItemIconState
 
 type State = {
   pressed: boolean
+  mixed: boolean
   disabled: boolean
   // Disabled by a fieldset around it.
   formDisabled: boolean
@@ -201,6 +211,7 @@ function toggleState(options: ToggleInternalOptions & { id: string }): State {
   const scope = scopeOf(options)
   const own = {
     pressed: options.pressed ?? options.defaultPressed ?? false,
+    mixed: !!options.mixed,
     disabled,
     formDisabled: false,
     focusableWhenDisabled: !!options.focusableWhenDisabled,
@@ -275,7 +286,7 @@ function toggleApiBody(
     setPressed: (pressed: boolean, details?: ToggleChangeOptions) =>
       !isDisabled(store.get()) && write(pressed, details),
     toggle: (details?: ToggleChangeOptions) =>
-      api.setPressed(!store.get().pressed, details),
+      api.setPressed(store.get().mixed || !store.get().pressed, details),
     focus: () => element("root")?.focus(),
     internal: {
       // A page's own write, like the web element's `pressed` property. It
@@ -353,6 +364,7 @@ const togglePrimitive = /* @__PURE__ */ definePrimitive({
     defaultPressed: "boolean",
     onPressedChange: "callback",
     value: "string",
+    mixed: "boolean",
     disabled: "boolean",
     focusableWhenDisabled: "boolean",
     controller: "value",
@@ -373,6 +385,7 @@ const togglePrimitive = /* @__PURE__ */ definePrimitive({
           options.toolbar?.(),
           options.groupValue
         ),
+        mixed: !!options.mixed,
         disabled: !!options.disabled,
       }
     }
@@ -380,11 +393,13 @@ const togglePrimitive = /* @__PURE__ */ definePrimitive({
     if (toolbar) {
       return {
         ...fromToolbar(toolbar),
+        mixed: !!options.mixed,
         disabled: !!options.disabled,
         ...(options.pressed === undefined ? {} : { pressed: options.pressed }),
       }
     }
     return {
+      mixed: !!options.mixed,
       disabled: !!options.disabled,
       focusableWhenDisabled: !!options.focusableWhenDisabled,
       ...(options.pressed === undefined ? {} : { pressed: options.pressed }),
@@ -397,6 +412,7 @@ const togglePrimitive = /* @__PURE__ */ definePrimitive({
       focus: "tab-stop",
       state: (state) => ({
         pressed: state.pressed,
+        mixed: state.mixed,
         disabled: isDisabled(state),
       }),
       attrs: (state) => ({
@@ -407,8 +423,9 @@ const togglePrimitive = /* @__PURE__ */ definePrimitive({
           focusable: state.focusableWhenDisabled,
           tabindex: state.roving ? (state.tabStop ? "0" : "-1") : undefined,
         }),
-        "aria-pressed": String(state.pressed),
+        "aria-pressed": state.mixed ? "mixed" : String(state.pressed),
         "data-pressed": state.pressed ? "" : undefined,
+        "data-mixed": state.mixed ? "" : undefined,
         "data-disabled": isDisabled(state) ? "" : undefined,
         "data-orientation": state.orientation,
       }),

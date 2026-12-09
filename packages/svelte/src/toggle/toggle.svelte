@@ -28,6 +28,7 @@ A button that stays pressed. Inside a ToggleGroup, the group decides whether it'
     pressed = $bindable(),
     defaultPressed,
     value,
+    mixed,
     disabled,
     focusableWhenDisabled,
     controller,
@@ -41,6 +42,8 @@ A button that stays pressed. Inside a ToggleGroup, the group decides whether it'
     defaultPressed?: boolean
     /** Identifies the toggle inside a group, whose value lists the pressed toggles' values. Defaults to a generated id. */
     value?: string
+    /** Shows the toggle as partly pressed, with `aria-pressed="mixed"`. Keep `pressed` false while it's set: a press asks for `true`, and you clear `mixed` when you hear it. */
+    mixed?: boolean
     /** Stops presses. Alone, the toggle is natively disabled, unless `focusableWhenDisabled` is set. Inside a group or a toolbar, it stays focusable with `aria-disabled`, so arrow keys still reach it. */
     disabled?: boolean
     /** Keeps a disabled toggle in the tab order with `aria-disabled` instead of the native attribute. Toggles in a group or a toolbar always are. */
@@ -63,6 +66,7 @@ A button that stays pressed. Inside a ToggleGroup, the group decides whether it'
     },
     defaultPressed,
     value,
+    mixed,
     disabled,
     focusableWhenDisabled,
     group: group ? () => group.api : undefined,
