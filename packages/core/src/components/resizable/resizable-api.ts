@@ -336,6 +336,8 @@ function resizableApiBody(
     return true
   }
 
+  // The layout this set of panels started with, which a double-click puts back.
+  let started: readonly number[] | undefined
   // Where a new set of panels starts: the controlled layout, the saved one,
   // the sizes panels that stay had, `defaultLayout`, or each panel's default.
   function startLayout(ids: string[], constraints: PanelConstraints[]) {
@@ -396,6 +398,7 @@ function resizableApiBody(
     const layout = idsChanged
       ? startLayout(ids, constraints)
       : fitLayout(state.layout, constraints)
+    started = layout
     requested = undefined
     store.set({ ids, constraints, layout })
   }
@@ -718,10 +721,9 @@ function resizableApiBody(
         if (toggleTarget(constraints, handle) !== null) {
           return toggle(handle, event)
         }
-        const { defaultLayout } = options()
         const start =
-          defaultLayout?.length === ids.length
-            ? fitLayout(defaultLayout, constraints)
+          started?.length === ids.length
+            ? fitLayout(started, constraints)
             : initialLayout(constraints)
         const layout = current()
         commitNow(
