@@ -29,6 +29,7 @@ const frameworks = [
   "angular",
   "angular-data",
   "angular-ssr",
+  "remix",
 ]
 
 // CI runs on 2-core Linux runners, so it uses one worker per core and retries timing
@@ -127,7 +128,7 @@ export default defineConfig<{ playground: boolean }>({
       testMatch: portalSpecs,
       testIgnore: [kitchenSinks, countGates, ...specsThatSkip(framework)],
     })),
-    ...["react", "vue", "web", "svelte", "solid", "angular"].map(
+    ...["react", "vue", "web", "svelte", "solid", "angular", "remix"].map(
       (framework) => ({
         name: `${framework}-sheet`,
         use: {
