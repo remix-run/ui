@@ -121,6 +121,15 @@ function sameProps(a: Record<string, unknown>, b: Record<string, unknown>) {
   return count === 0
 }
 
+function hasCleanAttrs(rawAttrs: Attrs) {
+  for (const k in rawAttrs) {
+    if (rawAttrs[k] === undefined || k === "class" || k === "style") {
+      return false
+    }
+  }
+  return true
+}
+
 function hasOtherHostProps(hostProps: ElementProps) {
   for (const k in hostProps) {
     if (k !== "class" && k !== "className" && k !== "mix" && k !== "key") {
@@ -222,13 +231,13 @@ type ValueOf<Props> = "value" extends keyof Props
   ? Exclude<Props["value"], undefined>
   : never
 
-type ValueShorthand<Props> = ValueOf<Props> extends string | number
-  ? ValueOf<Props>
-  : string | number
+type ValueShorthand<Props> =
+  ValueOf<Props> extends string | number ? ValueOf<Props> : string | number
 
-type ShorthandArgs<Props> = {} extends Omit<Props, "value">
-  ? [value: ValueShorthand<Props>, props?: Omit<Props, "value">]
-  : [value: ValueShorthand<Props>, props: Omit<Props, "value">]
+type ShorthandArgs<Props> =
+  {} extends Omit<Props, "value">
+    ? [value: ValueShorthand<Props>, props?: Omit<Props, "value">]
+    : [value: ValueShorthand<Props>, props: Omit<Props, "value">]
 
 type SlotMixin<Props> = [ValueOf<Props>] extends [never]
   ? {} extends Props
@@ -284,9 +293,8 @@ type HasOpen<P extends Primitive> = TypesOf<P>["state"] extends {
   ? true
   : false
 
-type OpenField<P extends Primitive> = HasOpen<P> extends true
-  ? { readonly open: boolean }
-  : {}
+type OpenField<P extends Primitive> =
+  HasOpen<P> extends true ? { readonly open: boolean } : {}
 
 type PrimitiveBehavior<P extends Primitive> = SlotLookups<P> &
   OpenField<P> & {
@@ -297,15 +305,13 @@ type PrimitiveBehavior<P extends Primitive> = SlotLookups<P> &
     on: (scope: LifecycleScope, callbacks: BehaviorCallbacks) => () => void
   }
 
-type PrimitiveFactory<P extends Primitive> = {} extends OptionsOf<P>
-  ? (
-      scope: LifecycleScope,
-      options?: CreateOptions<P>
-    ) => PrimitiveBehavior<P>
-  : (
-      scope: LifecycleScope,
-      options: CreateOptions<P>
-    ) => PrimitiveBehavior<P>
+type PrimitiveFactory<P extends Primitive> =
+  {} extends OptionsOf<P>
+    ? (
+        scope: LifecycleScope,
+        options?: CreateOptions<P>
+      ) => PrimitiveBehavior<P>
+    : (scope: LifecycleScope, options: CreateOptions<P>) => PrimitiveBehavior<P>
 
 type FactoryConfig = {
   features?: readonly Feature[]
@@ -505,7 +511,12 @@ function createSlotRuntime(
   let cached: SlotCache | undefined
   let dirty = true
   let pending:
-    | { attrs: Attrs; version: number; part: Part; props: Record<string, unknown> }
+    | {
+        attrs: Attrs
+        version: number
+        part: Part
+        props: Record<string, unknown>
+      }
     | undefined
   let unsubscribe: (() => void) | undefined
   let boundNode: HTMLElement | undefined
@@ -549,13 +560,29 @@ function createSlotRuntime(
           return
         }
         lastVersion = version
-        const nextAttrs = partAttrs(part, currentSlotProps)
-        if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(part))) {
+        const applyUpdate = () => {
+          const nextAttrs = partAttrs(part, currentSlotProps)
+          if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(part))) {
+            return
+          }
+          dirty = true
+          pending = {
+            attrs: nextAttrs,
+            version: renderVersion(instance),
+            part,
+            props: currentSlotProps,
+          }
+          void handle.update()
+        }
+        if (!isPresent(part, currentSlotProps)) {
+          queueMicrotask(() => {
+            if (boundNode?.isConnected && currentPart === part) {
+              applyUpdate()
+            }
+          })
           return
         }
-        dirty = true
-        pending = { attrs: nextAttrs, version, part, props: currentSlotProps }
-        void handle.update()
+        applyUpdate()
       },
       slotProps
     )
@@ -577,7 +604,10 @@ function createSlotRuntime(
       }
       lastVersion = version
       const nextAttrs = partAttrs(currentPart, currentSlotProps)
-      if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(currentPart))) {
+      if (
+        lastAttrs &&
+        sameAttrs(nextAttrs, lastAttrs, directNames(currentPart))
+      ) {
         if (cached) {
           dirty = false
         }
@@ -668,7 +698,7 @@ function createSlotRuntime(
 
     const otherHostProps = hasOtherHostProps(hostProps)
     const resultProps =
-      !otherHostProps && !("class" in rawAttrs) && !("style" in rawAttrs)
+      !otherHostProps && hasCleanAttrs(rawAttrs)
         ? rawAttrs
         : buildSlotProps(rawAttrs, hostProps, hasHostId, otherHostProps)
 
@@ -705,8 +735,7 @@ function createBoundSlotMixin(
 
 function createRootMixin<P extends Primitive>(primitive: P) {
   const rootSchema = schemaOf(primitive).slots.root as
-    | Record<string, unknown>
-    | undefined
+    Record<string, unknown> | undefined
   const rawMixin = createMixin<
     HTMLElement,
     [options: Record<string, unknown>],
@@ -716,16 +745,25 @@ function createRootMixin<P extends Primitive>(primitive: P) {
     let instance: PrimitiveInstance | undefined
     let lastOptions: Record<string, unknown> | undefined
     let updatingOptions = false
-    const render = createSlotRuntime(handle, "root", rootSchema, undefined, () => {
-      instance?.destroy()
-      instance = lastOptions = undefined
-    })
+    const render = createSlotRuntime(
+      handle,
+      "root",
+      rootSchema,
+      undefined,
+      () => {
+        instance?.destroy()
+        instance = lastOptions = undefined
+      }
+    )
 
     return (options, hostProps) => {
       if (!instance) {
         lastOptions = { ...options }
         instance = primitive({ ...options, id: ownId })
-      } else if (!updatingOptions && (!lastOptions || !sameProps(lastOptions, options))) {
+      } else if (
+        !updatingOptions &&
+        (!lastOptions || !sameProps(lastOptions, options))
+      ) {
         lastOptions = { ...options }
         updatingOptions = true
         try {
@@ -822,6 +860,7 @@ function defineSlotMembers(
   feature?: Feature
 ) {
   const name = camel(slotName)
+  const needsId = slotSchema?.id === "id"
   const needsKey = slotSchema?.value === "key"
   const skipDefaultRead = slotSchema
     ? slotSchema.text === "string" ||
@@ -834,8 +873,24 @@ function defineSlotMembers(
     configurable: true,
     get(this: object) {
       const instance = mixInstances.get(this)!
-      const fn = (a?: unknown, b?: unknown) =>
-        rawMixin(instance, normalizeSlotProps(a, b))
+      const fn = (a?: unknown, b?: unknown) => {
+        const props = normalizeSlotProps(a, b)
+        if (!needsId || props.id !== undefined || props.value !== undefined) {
+          useFeature(instance, feature)
+          ;(
+            instance.part as (
+              slot: string,
+              props?: Record<string, unknown>,
+              rendering?: boolean
+            ) => Part
+          )(
+            slotName,
+            resolveKeyProps(instance, props, false, needsKey, ""),
+            true
+          )
+        }
+        return rawMixin(instance, props)
+      }
       Object.defineProperty(this, name, {
         value: fn,
         enumerable: true,
@@ -1046,7 +1101,10 @@ function createPrimitiveFactory<P extends Primitive>(
 
   let openChecked = false
 
-  const factory = (scope: LifecycleScope, options?: Record<string, unknown>) => {
+  const factory = (
+    scope: LifecycleScope,
+    options?: Record<string, unknown>
+  ) => {
     const id = nextScopeId(scope)
     let onChange: (() => void) | undefined
     let onPresent: (() => void) | undefined
