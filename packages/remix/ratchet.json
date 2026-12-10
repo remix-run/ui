@@ -1,0 +1,2311 @@
+{
+  "summary": {
+    "implemented": 119,
+    "pending": 285,
+    "total": 404,
+    "percent": 29.5,
+    "sections": {
+      "subpaths": {
+        "implemented": 68,
+        "pending": 0,
+        "total": 68,
+        "percent": 100
+      },
+      "helpers": {
+        "implemented": 1,
+        "pending": 3,
+        "total": 4,
+        "percent": 25
+      },
+      "fixtures.base": {
+        "implemented": 44,
+        "pending": 31,
+        "total": 75,
+        "percent": 58.7
+      },
+      "fixtures.data": {
+        "implemented": 0,
+        "pending": 8,
+        "total": 8,
+        "percent": 0
+      },
+      "fixtures.ssr": {
+        "implemented": 0,
+        "pending": 50,
+        "total": 50,
+        "percent": 0
+      },
+      "fixtures.perf": {
+        "implemented": 0,
+        "pending": 21,
+        "total": 21,
+        "percent": 0
+      },
+      "fixtures.render": {
+        "implemented": 0,
+        "pending": 26,
+        "total": 26,
+        "percent": 0
+      },
+      "fixtures.kitchenSink": {
+        "implemented": 0,
+        "pending": 32,
+        "total": 32,
+        "percent": 0
+      },
+      "examples": {
+        "implemented": 0,
+        "pending": 54,
+        "total": 54,
+        "percent": 0
+      },
+      "docs": {
+        "implemented": 0,
+        "pending": 55,
+        "total": 55,
+        "percent": 0
+      },
+      "integration": {
+        "implemented": 6,
+        "pending": 5,
+        "total": 11,
+        "percent": 54.5
+      }
+    }
+  },
+  "locations": {
+    "package": "packages/remix",
+    "runtime": "packages/remix/src/use-primitive.tsx",
+    "bindings": "packages/remix/src/",
+    "tests": "packages/remix/test/",
+    "perfBench": "packages/remix/perf/",
+    "fixtures": "apps/playground/src/fixtures/<name>/remix.tsx",
+    "examples": "examples/components/<name>/remix/",
+    "docs": "apps/docs/content/docs/remix/components/<name>.mdx",
+    "ratchet": "packages/remix/ratchet.json",
+    "checker": "scripts/check-remix-ratchet.mjs"
+  },
+  "sections": {
+    "subpaths": {
+      "implemented": [
+        {
+          "id": "./accordion",
+          "kind": "component",
+          "path": "packages/remix/src/accordion.ts",
+          "core": "packages/core/src/components/accordion/accordion.ts",
+          "reference": "packages/react/src/accordion.tsx"
+        },
+        {
+          "id": "./agent",
+          "kind": "page",
+          "path": "packages/remix/src/agent.ts",
+          "core": "packages/core/src/page/agent/agent.ts",
+          "reference": "packages/react/src/agent.ts"
+        },
+        {
+          "id": "./alert-dialog",
+          "kind": "component",
+          "path": "packages/remix/src/alert-dialog.ts",
+          "core": "packages/core/src/components/dialog/alert-dialog.ts",
+          "reference": "packages/react/src/alert-dialog.tsx"
+        },
+        {
+          "id": "./async-options",
+          "kind": "utility",
+          "path": "packages/remix/src/async-options.ts",
+          "core": "packages/core/src/foundation/lists/async-options.ts",
+          "reference": "packages/react/src/async-options.ts"
+        },
+        {
+          "id": "./autocomplete",
+          "kind": "component",
+          "path": "packages/remix/src/autocomplete.ts",
+          "core": "packages/core/src/components/autocomplete/autocomplete.ts",
+          "reference": "packages/react/src/autocomplete.tsx"
+        },
+        {
+          "id": "./avatar",
+          "kind": "component",
+          "path": "packages/remix/src/avatar.ts",
+          "core": "packages/core/src/components/avatar/avatar.ts",
+          "reference": "packages/react/src/avatar.tsx"
+        },
+        {
+          "id": "./button",
+          "kind": "component",
+          "path": "packages/remix/src/button.ts",
+          "core": "packages/core/src/components/button/button.ts",
+          "reference": "packages/react/src/button.tsx"
+        },
+        {
+          "id": "./calendar",
+          "kind": "component",
+          "path": "packages/remix/src/calendar.ts",
+          "core": "packages/core/src/components/calendar/calendar.ts",
+          "reference": "packages/react/src/calendar.tsx"
+        },
+        {
+          "id": "./carousel",
+          "kind": "component",
+          "path": "packages/remix/src/carousel.ts",
+          "core": "packages/core/src/components/carousel/carousel.ts",
+          "reference": "packages/react/src/carousel.tsx"
+        },
+        {
+          "id": "./checkbox",
+          "kind": "component",
+          "path": "packages/remix/src/checkbox.ts",
+          "core": "packages/core/src/components/checkbox/checkbox.ts",
+          "reference": "packages/react/src/checkbox.tsx"
+        },
+        {
+          "id": "./collapsible",
+          "kind": "component",
+          "path": "packages/remix/src/collapsible.ts",
+          "core": "packages/core/src/components/collapsible/collapsible.ts",
+          "reference": "packages/react/src/collapsible.tsx"
+        },
+        {
+          "id": "./color",
+          "kind": "utility",
+          "path": "packages/remix/src/color.ts",
+          "core": "packages/core/src/foundation/color/color.ts",
+          "reference": "packages/react/src/color.ts"
+        },
+        {
+          "id": "./color-picker",
+          "kind": "component",
+          "path": "packages/remix/src/color-picker.ts",
+          "core": "packages/core/src/components/color-picker/color-picker.ts",
+          "reference": "packages/react/src/color-picker.tsx"
+        },
+        {
+          "id": "./combobox",
+          "kind": "component",
+          "path": "packages/remix/src/combobox.ts",
+          "core": "packages/core/src/components/combobox/combobox.ts",
+          "reference": "packages/react/src/combobox.tsx"
+        },
+        {
+          "id": "./command",
+          "kind": "component",
+          "path": "packages/remix/src/command.ts",
+          "core": "packages/core/src/components/command/command.ts",
+          "reference": "packages/react/src/command.tsx"
+        },
+        {
+          "id": "./date",
+          "kind": "utility",
+          "path": "packages/remix/src/date.ts",
+          "core": "packages/core/src/foundation/date/date.ts",
+          "reference": "packages/react/src/date.ts"
+        },
+        {
+          "id": "./date-input",
+          "kind": "component",
+          "path": "packages/remix/src/date-input.ts",
+          "core": "packages/core/src/components/date-input/date-input.ts",
+          "reference": "packages/react/src/date-input.tsx"
+        },
+        {
+          "id": "./date-picker",
+          "kind": "component",
+          "path": "packages/remix/src/date-picker.ts",
+          "core": "packages/core/src/components/date-picker/date-picker.ts",
+          "reference": "packages/react/src/date-picker.tsx"
+        },
+        {
+          "id": "./dialog",
+          "kind": "component",
+          "path": "packages/remix/src/dialog.ts",
+          "core": "packages/core/src/components/dialog/dialog.ts",
+          "reference": "packages/react/src/dialog.tsx"
+        },
+        {
+          "id": "./drawer",
+          "kind": "component",
+          "path": "packages/remix/src/drawer.ts",
+          "core": "packages/core/src/components/drawer/drawer.ts",
+          "reference": "packages/react/src/drawer.tsx"
+        },
+        {
+          "id": "./field",
+          "kind": "component",
+          "path": "packages/remix/src/field.ts",
+          "core": "packages/core/src/components/field/field.ts",
+          "reference": "packages/react/src/field.tsx"
+        },
+        {
+          "id": "./file-input",
+          "kind": "component",
+          "path": "packages/remix/src/file-input.ts",
+          "core": "packages/core/src/components/file-input/file-input.ts",
+          "reference": "packages/react/src/file-input.tsx"
+        },
+        {
+          "id": "./gesture",
+          "kind": "utility",
+          "path": "packages/remix/src/gesture.ts",
+          "core": "packages/core/src/foundation/motion/gesture.ts",
+          "reference": "packages/react/src/gesture.ts"
+        },
+        {
+          "id": "./history",
+          "kind": "page",
+          "path": "packages/remix/src/history.ts",
+          "core": "packages/core/src/page/history/history.ts",
+          "reference": "packages/react/src/history.ts"
+        },
+        {
+          "id": "./hover-card",
+          "kind": "component",
+          "path": "packages/remix/src/hover-card.ts",
+          "core": "packages/core/src/components/hover-card/hover-card.ts",
+          "reference": "packages/react/src/hover-card.tsx"
+        },
+        {
+          "id": "./image",
+          "kind": "utility",
+          "path": "packages/remix/src/image.ts",
+          "core": "packages/core/src/foundation/image/image.ts",
+          "reference": "packages/react/src/image.ts"
+        },
+        {
+          "id": "./image-cropper",
+          "kind": "component",
+          "path": "packages/remix/src/image-cropper.ts",
+          "core": "packages/core/src/components/image-cropper/image-cropper.ts",
+          "reference": "packages/react/src/image-cropper.tsx"
+        },
+        {
+          "id": "./input",
+          "kind": "component",
+          "path": "packages/remix/src/input.ts",
+          "core": "packages/core/src/components/input/input.ts",
+          "reference": "packages/react/src/input.tsx"
+        },
+        {
+          "id": "./label",
+          "kind": "component",
+          "path": "packages/remix/src/label.ts",
+          "core": "packages/core/src/components/label/label.ts",
+          "reference": "packages/react/src/label.tsx"
+        },
+        {
+          "id": "./listbox",
+          "kind": "component",
+          "path": "packages/remix/src/listbox.ts",
+          "core": "packages/core/src/components/listbox/listbox-root.ts",
+          "reference": "packages/react/src/listbox.tsx"
+        },
+        {
+          "id": "./menu",
+          "kind": "component",
+          "path": "packages/remix/src/menu.ts",
+          "core": "packages/core/src/components/menu/menu.ts",
+          "reference": "packages/react/src/menu.tsx"
+        },
+        {
+          "id": "./menubar",
+          "kind": "component",
+          "path": "packages/remix/src/menubar.ts",
+          "core": "packages/core/src/components/menubar/menubar.ts",
+          "reference": "packages/react/src/menubar.tsx"
+        },
+        {
+          "id": "./meter",
+          "kind": "component",
+          "path": "packages/remix/src/meter.ts",
+          "core": "packages/core/src/components/meter/meter.ts",
+          "reference": "packages/react/src/meter.tsx"
+        },
+        {
+          "id": "./navigation-menu",
+          "kind": "component",
+          "path": "packages/remix/src/navigation-menu.ts",
+          "core": "packages/core/src/components/navigation-menu/navigation-menu.ts",
+          "reference": "packages/react/src/navigation-menu.tsx"
+        },
+        {
+          "id": "./number",
+          "kind": "utility",
+          "path": "packages/remix/src/number.ts",
+          "core": "packages/core/src/foundation/number/number.ts",
+          "reference": "packages/react/src/number.ts"
+        },
+        {
+          "id": "./number-input",
+          "kind": "component",
+          "path": "packages/remix/src/number-input.ts",
+          "core": "packages/core/src/components/number-input/number-input.ts",
+          "reference": "packages/react/src/number-input.tsx"
+        },
+        {
+          "id": "./observe",
+          "kind": "page",
+          "path": "packages/remix/src/observe.ts",
+          "core": "packages/core/src/page/observe/observe.ts",
+          "reference": "packages/react/src/observe.ts"
+        },
+        {
+          "id": "./otp-input",
+          "kind": "component",
+          "path": "packages/remix/src/otp-input.ts",
+          "core": "packages/core/src/components/otp-input/otp-input.ts",
+          "reference": "packages/react/src/otp-input.tsx"
+        },
+        {
+          "id": "./overlays",
+          "kind": "page",
+          "path": "packages/remix/src/overlays.ts",
+          "core": "packages/core/src/page/overlays/overlays.ts",
+          "reference": "packages/react/src/overlays.tsx"
+        },
+        {
+          "id": "./pagination",
+          "kind": "component",
+          "path": "packages/remix/src/pagination.ts",
+          "core": "packages/core/src/components/pagination/pagination.ts",
+          "reference": "packages/react/src/pagination.tsx"
+        },
+        {
+          "id": "./password-input",
+          "kind": "component",
+          "path": "packages/remix/src/password-input.ts",
+          "core": "packages/core/src/components/password-input/password-input.ts",
+          "reference": "packages/react/src/password-input.tsx"
+        },
+        {
+          "id": "./popover",
+          "kind": "component",
+          "path": "packages/remix/src/popover.ts",
+          "core": "packages/core/src/components/popover/popover.ts",
+          "reference": "packages/react/src/popover.tsx"
+        },
+        {
+          "id": "./preferences",
+          "kind": "adapter",
+          "path": "packages/remix/src/preferences.tsx",
+          "core": null,
+          "reference": "packages/react/src/preferences.tsx"
+        },
+        {
+          "id": "./primitive",
+          "kind": "adapter",
+          "path": "packages/remix/src/primitive.ts",
+          "core": null,
+          "reference": "packages/react/src/primitive.ts"
+        },
+        {
+          "id": "./progress",
+          "kind": "component",
+          "path": "packages/remix/src/progress.ts",
+          "core": "packages/core/src/components/progress/progress.ts",
+          "reference": "packages/react/src/progress.tsx"
+        },
+        {
+          "id": "./radio",
+          "kind": "component",
+          "path": "packages/remix/src/radio.ts",
+          "core": "packages/core/src/components/radio/radio.ts",
+          "reference": "packages/react/src/radio.tsx"
+        },
+        {
+          "id": "./rating",
+          "kind": "component",
+          "path": "packages/remix/src/rating.ts",
+          "core": "packages/core/src/components/rating/rating.ts",
+          "reference": "packages/react/src/rating.tsx"
+        },
+        {
+          "id": "./resizable",
+          "kind": "component",
+          "path": "packages/remix/src/resizable.ts",
+          "core": "packages/core/src/components/resizable/resizable.ts",
+          "reference": "packages/react/src/resizable.tsx"
+        },
+        {
+          "id": "./scroll-area",
+          "kind": "component",
+          "path": "packages/remix/src/scroll-area.ts",
+          "core": "packages/core/src/components/scroll-area/scroll-area.ts",
+          "reference": "packages/react/src/scroll-area.tsx"
+        },
+        {
+          "id": "./segmented-control",
+          "kind": "component",
+          "path": "packages/remix/src/segmented-control.ts",
+          "core": "packages/core/src/components/segmented-control/segmented-control.ts",
+          "reference": "packages/react/src/segmented-control.tsx"
+        },
+        {
+          "id": "./select",
+          "kind": "component",
+          "path": "packages/remix/src/select.ts",
+          "core": "packages/core/src/components/select/select.ts",
+          "reference": "packages/react/src/select.tsx"
+        },
+        {
+          "id": "./separator",
+          "kind": "component",
+          "path": "packages/remix/src/separator.ts",
+          "core": "packages/core/src/components/separator/separator.ts",
+          "reference": "packages/react/src/separator.tsx"
+        },
+        {
+          "id": "./shortcuts",
+          "kind": "page",
+          "path": "packages/remix/src/shortcuts.ts",
+          "core": "packages/core/src/page/shortcuts/shortcuts.ts",
+          "reference": "packages/react/src/shortcuts.ts"
+        },
+        {
+          "id": "./slider",
+          "kind": "component",
+          "path": "packages/remix/src/slider.ts",
+          "core": "packages/core/src/components/slider/slider.ts",
+          "reference": "packages/react/src/slider.tsx"
+        },
+        {
+          "id": "./switch",
+          "kind": "component",
+          "path": "packages/remix/src/switch.ts",
+          "core": "packages/core/src/components/switch/switch.ts",
+          "reference": "packages/react/src/switch.tsx"
+        },
+        {
+          "id": "./tabs",
+          "kind": "component",
+          "path": "packages/remix/src/tabs.ts",
+          "core": "packages/core/src/components/tabs/tabs.ts",
+          "reference": "packages/react/src/tabs.tsx"
+        },
+        {
+          "id": "./text-match",
+          "kind": "utility",
+          "path": "packages/remix/src/text-match.ts",
+          "core": "packages/core/src/foundation/text/text-match.ts",
+          "reference": "packages/react/src/text-match.ts"
+        },
+        {
+          "id": "./textarea",
+          "kind": "component",
+          "path": "packages/remix/src/textarea.ts",
+          "core": null,
+          "reference": "packages/react/src/textarea.tsx"
+        },
+        {
+          "id": "./time-input",
+          "kind": "component",
+          "path": "packages/remix/src/time-input.ts",
+          "core": "packages/core/src/components/date-input/time-input.ts",
+          "reference": "packages/react/src/time-input.tsx"
+        },
+        {
+          "id": "./timeline",
+          "kind": "component",
+          "path": "packages/remix/src/timeline.ts",
+          "core": "packages/core/src/components/timeline/timeline.ts",
+          "reference": "packages/react/src/timeline.tsx"
+        },
+        {
+          "id": "./toast",
+          "kind": "component",
+          "path": "packages/remix/src/toast.ts",
+          "core": "packages/core/src/components/toast/toast.ts",
+          "reference": "packages/react/src/toast.tsx"
+        },
+        {
+          "id": "./toggle",
+          "kind": "component",
+          "path": "packages/remix/src/toggle.ts",
+          "core": "packages/core/src/components/toggle/toggle.ts",
+          "reference": "packages/react/src/toggle.tsx"
+        },
+        {
+          "id": "./token-input",
+          "kind": "component",
+          "path": "packages/remix/src/token-input.ts",
+          "core": "packages/core/src/components/token-input/token-input.ts",
+          "reference": "packages/react/src/token-input.tsx"
+        },
+        {
+          "id": "./toolbar",
+          "kind": "component",
+          "path": "packages/remix/src/toolbar.ts",
+          "core": "packages/core/src/components/toolbar/toolbar.ts",
+          "reference": "packages/react/src/toolbar.tsx"
+        },
+        {
+          "id": "./tooltip",
+          "kind": "component",
+          "path": "packages/remix/src/tooltip.ts",
+          "core": "packages/core/src/components/tooltip/tooltip.ts",
+          "reference": "packages/react/src/tooltip.tsx"
+        },
+        {
+          "id": "./tree",
+          "kind": "component",
+          "path": "packages/remix/src/tree.ts",
+          "core": "packages/core/src/components/tree/tree.ts",
+          "reference": "packages/react/src/tree.tsx"
+        },
+        {
+          "id": "./trigger-menu",
+          "kind": "component",
+          "path": "packages/remix/src/trigger-menu.ts",
+          "core": "packages/core/src/components/trigger-menu/trigger-menu.ts",
+          "reference": "packages/react/src/trigger-menu.tsx"
+        },
+        {
+          "id": "./waterfall",
+          "kind": "component",
+          "path": "packages/remix/src/waterfall.ts",
+          "core": "packages/core/src/components/waterfall/waterfall.ts",
+          "reference": "packages/react/src/waterfall.tsx"
+        }
+      ],
+      "pending": []
+    },
+    "helpers": {
+      "implemented": [
+        {
+          "id": "preferences",
+          "path": "packages/remix/src/preferences.tsx",
+          "reference": "packages/react/src/preferences.tsx",
+          "description": "Remix <Preferences> component with SSR script and attribute sync"
+        }
+      ],
+      "pending": [
+        {
+          "id": "overlays",
+          "currentPath": "packages/remix/src/overlays.ts",
+          "expectedPath": "packages/remix/src/overlays.tsx",
+          "reference": "packages/react/src/overlays.tsx",
+          "description": "Remix <OverlayHost> component for global toast() and confirm()"
+        },
+        {
+          "id": "shortcuts",
+          "currentPath": "packages/remix/src/shortcuts.ts",
+          "expectedPath": "packages/remix/src/shortcuts.ts",
+          "reference": "packages/react/src/shortcuts.ts",
+          "description": "Handle-scoped shortcut helper that auto-unregisters on handle.signal"
+        },
+        {
+          "id": "async-options",
+          "currentPath": "packages/remix/src/async-options.ts",
+          "expectedPath": "packages/remix/src/async-options.ts",
+          "reference": "packages/react/src/async-options.ts",
+          "description": "Handle-scoped async options helper that subscribes and cancels on handle.signal"
+        }
+      ]
+    },
+    "fixtures.base": {
+      "implemented": [
+        {
+          "id": "accordion",
+          "path": "apps/playground/src/fixtures/accordion/remix.tsx",
+          "reference": "apps/playground/src/fixtures/accordion/react.tsx"
+        },
+        {
+          "id": "autocomplete",
+          "path": "apps/playground/src/fixtures/autocomplete/remix.tsx",
+          "reference": "apps/playground/src/fixtures/autocomplete/react.tsx"
+        },
+        {
+          "id": "avatar",
+          "path": "apps/playground/src/fixtures/avatar/remix.tsx",
+          "reference": "apps/playground/src/fixtures/avatar/react.tsx"
+        },
+        {
+          "id": "calendar",
+          "path": "apps/playground/src/fixtures/calendar/remix.tsx",
+          "reference": "apps/playground/src/fixtures/calendar/react.tsx"
+        },
+        {
+          "id": "carousel",
+          "path": "apps/playground/src/fixtures/carousel/remix.tsx",
+          "reference": "apps/playground/src/fixtures/carousel/react.tsx"
+        },
+        {
+          "id": "collapsible",
+          "path": "apps/playground/src/fixtures/collapsible/remix.tsx",
+          "reference": "apps/playground/src/fixtures/collapsible/react.tsx"
+        },
+        {
+          "id": "color-picker",
+          "path": "apps/playground/src/fixtures/color-picker/remix.tsx",
+          "reference": "apps/playground/src/fixtures/color-picker/react.tsx"
+        },
+        {
+          "id": "combobox",
+          "path": "apps/playground/src/fixtures/combobox/remix.tsx",
+          "reference": "apps/playground/src/fixtures/combobox/react.tsx"
+        },
+        {
+          "id": "command",
+          "path": "apps/playground/src/fixtures/command/remix.tsx",
+          "reference": "apps/playground/src/fixtures/command/react.tsx"
+        },
+        {
+          "id": "date-input",
+          "path": "apps/playground/src/fixtures/date-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/date-input/react.tsx"
+        },
+        {
+          "id": "date-picker",
+          "path": "apps/playground/src/fixtures/date-picker/remix.tsx",
+          "reference": "apps/playground/src/fixtures/date-picker/react.tsx"
+        },
+        {
+          "id": "dialog",
+          "path": "apps/playground/src/fixtures/dialog/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog/react.tsx"
+        },
+        {
+          "id": "drawer",
+          "path": "apps/playground/src/fixtures/drawer/remix.tsx",
+          "reference": "apps/playground/src/fixtures/drawer/react.tsx"
+        },
+        {
+          "id": "file-input",
+          "path": "apps/playground/src/fixtures/file-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/file-input/react.tsx"
+        },
+        {
+          "id": "forms",
+          "path": "apps/playground/src/fixtures/forms/remix.tsx",
+          "reference": "apps/playground/src/fixtures/forms/react.tsx"
+        },
+        {
+          "id": "hover-card",
+          "path": "apps/playground/src/fixtures/hover-card/remix.tsx",
+          "reference": "apps/playground/src/fixtures/hover-card/react.tsx"
+        },
+        {
+          "id": "leaks",
+          "path": "apps/playground/src/fixtures/leaks/remix.tsx",
+          "reference": "apps/playground/src/fixtures/leaks/react.tsx"
+        },
+        {
+          "id": "listbox",
+          "path": "apps/playground/src/fixtures/listbox/remix.tsx",
+          "reference": "apps/playground/src/fixtures/listbox/react.tsx"
+        },
+        {
+          "id": "menu",
+          "path": "apps/playground/src/fixtures/menu/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu/react.tsx"
+        },
+        {
+          "id": "menubar",
+          "path": "apps/playground/src/fixtures/menubar/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menubar/react.tsx"
+        },
+        {
+          "id": "meter",
+          "path": "apps/playground/src/fixtures/meter/remix.tsx",
+          "reference": "apps/playground/src/fixtures/meter/react.tsx"
+        },
+        {
+          "id": "navigation-menu",
+          "path": "apps/playground/src/fixtures/navigation-menu/remix.tsx",
+          "reference": "apps/playground/src/fixtures/navigation-menu/react.tsx"
+        },
+        {
+          "id": "number-input",
+          "path": "apps/playground/src/fixtures/number-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/number-input/react.tsx"
+        },
+        {
+          "id": "otp-input",
+          "path": "apps/playground/src/fixtures/otp-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/otp-input/react.tsx"
+        },
+        {
+          "id": "pagination",
+          "path": "apps/playground/src/fixtures/pagination/remix.tsx",
+          "reference": "apps/playground/src/fixtures/pagination/react.tsx"
+        },
+        {
+          "id": "password-input",
+          "path": "apps/playground/src/fixtures/password-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/password-input/react.tsx"
+        },
+        {
+          "id": "popover",
+          "path": "apps/playground/src/fixtures/popover/remix.tsx",
+          "reference": "apps/playground/src/fixtures/popover/react.tsx"
+        },
+        {
+          "id": "progress",
+          "path": "apps/playground/src/fixtures/progress/remix.tsx",
+          "reference": "apps/playground/src/fixtures/progress/react.tsx"
+        },
+        {
+          "id": "rating",
+          "path": "apps/playground/src/fixtures/rating/remix.tsx",
+          "reference": "apps/playground/src/fixtures/rating/react.tsx"
+        },
+        {
+          "id": "resizable",
+          "path": "apps/playground/src/fixtures/resizable/remix.tsx",
+          "reference": "apps/playground/src/fixtures/resizable/react.tsx"
+        },
+        {
+          "id": "scroll-area",
+          "path": "apps/playground/src/fixtures/scroll-area/remix.tsx",
+          "reference": "apps/playground/src/fixtures/scroll-area/react.tsx"
+        },
+        {
+          "id": "segmented-control",
+          "path": "apps/playground/src/fixtures/segmented-control/remix.tsx",
+          "reference": "apps/playground/src/fixtures/segmented-control/react.tsx"
+        },
+        {
+          "id": "select",
+          "path": "apps/playground/src/fixtures/select/remix.tsx",
+          "reference": "apps/playground/src/fixtures/select/react.tsx"
+        },
+        {
+          "id": "slider",
+          "path": "apps/playground/src/fixtures/slider/remix.tsx",
+          "reference": "apps/playground/src/fixtures/slider/react.tsx"
+        },
+        {
+          "id": "tabs",
+          "path": "apps/playground/src/fixtures/tabs/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tabs/react.tsx"
+        },
+        {
+          "id": "timeline",
+          "path": "apps/playground/src/fixtures/timeline/remix.tsx",
+          "reference": "apps/playground/src/fixtures/timeline/react.tsx"
+        },
+        {
+          "id": "toast",
+          "path": "apps/playground/src/fixtures/toast/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toast/react.tsx"
+        },
+        {
+          "id": "toggle",
+          "path": "apps/playground/src/fixtures/toggle/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toggle/react.tsx"
+        },
+        {
+          "id": "token-input",
+          "path": "apps/playground/src/fixtures/token-input/remix.tsx",
+          "reference": "apps/playground/src/fixtures/token-input/react.tsx"
+        },
+        {
+          "id": "toolbar",
+          "path": "apps/playground/src/fixtures/toolbar/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toolbar/react.tsx"
+        },
+        {
+          "id": "tooltip",
+          "path": "apps/playground/src/fixtures/tooltip/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tooltip/react.tsx"
+        },
+        {
+          "id": "tree",
+          "path": "apps/playground/src/fixtures/tree/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tree/react.tsx"
+        },
+        {
+          "id": "trigger-menu",
+          "path": "apps/playground/src/fixtures/trigger-menu/remix.tsx",
+          "reference": "apps/playground/src/fixtures/trigger-menu/react.tsx"
+        },
+        {
+          "id": "waterfall",
+          "path": "apps/playground/src/fixtures/waterfall/remix.tsx",
+          "reference": "apps/playground/src/fixtures/waterfall/react.tsx"
+        }
+      ],
+      "pending": [
+        {
+          "id": "agent-reach",
+          "expectedPath": "apps/playground/src/fixtures/agent-reach/remix.tsx",
+          "reference": "apps/playground/src/fixtures/agent-reach/react.tsx"
+        },
+        {
+          "id": "alignment",
+          "expectedPath": "apps/playground/src/fixtures/alignment/remix.tsx",
+          "reference": "apps/playground/src/fixtures/alignment/react.tsx"
+        },
+        {
+          "id": "cached-page",
+          "expectedPath": "apps/playground/src/fixtures/cached-page/remix.tsx",
+          "reference": "apps/playground/src/fixtures/cached-page/react.tsx"
+        },
+        {
+          "id": "combobox-virtual",
+          "expectedPath": "apps/playground/src/fixtures/combobox-virtual/remix.tsx",
+          "reference": "apps/playground/src/fixtures/combobox-virtual/react.tsx"
+        },
+        {
+          "id": "command-virtual",
+          "expectedPath": "apps/playground/src/fixtures/command-virtual/remix.tsx",
+          "reference": "apps/playground/src/fixtures/command-virtual/react.tsx"
+        },
+        {
+          "id": "date-picker-field",
+          "expectedPath": "apps/playground/src/fixtures/date-picker-field/remix.tsx",
+          "reference": "apps/playground/src/fixtures/date-picker-field/react.tsx"
+        },
+        {
+          "id": "dialog-nested-menu",
+          "expectedPath": "apps/playground/src/fixtures/dialog-nested-menu/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-nested-menu/react.tsx"
+        },
+        {
+          "id": "dialog-nested-sheet",
+          "expectedPath": "apps/playground/src/fixtures/dialog-nested-sheet/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-nested-sheet/react.tsx"
+        },
+        {
+          "id": "dialog-patterns",
+          "expectedPath": "apps/playground/src/fixtures/dialog-patterns/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-patterns/react.tsx"
+        },
+        {
+          "id": "dialog-viewport",
+          "expectedPath": "apps/playground/src/fixtures/dialog-viewport/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-viewport/react.tsx"
+        },
+        {
+          "id": "field-choice-card",
+          "expectedPath": "apps/playground/src/fixtures/field-choice-card/remix.tsx",
+          "reference": "apps/playground/src/fixtures/field-choice-card/react.tsx"
+        },
+        {
+          "id": "field-popup",
+          "expectedPath": "apps/playground/src/fixtures/field-popup/remix.tsx",
+          "reference": "apps/playground/src/fixtures/field-popup/react.tsx"
+        },
+        {
+          "id": "field-radios",
+          "expectedPath": "apps/playground/src/fixtures/field-radios/remix.tsx",
+          "reference": "apps/playground/src/fixtures/field-radios/react.tsx"
+        },
+        {
+          "id": "form",
+          "expectedPath": "apps/playground/src/fixtures/form/remix.tsx",
+          "reference": "apps/playground/src/fixtures/form/react.tsx"
+        },
+        {
+          "id": "hover-popups",
+          "expectedPath": "apps/playground/src/fixtures/hover-popups/remix.tsx",
+          "reference": "apps/playground/src/fixtures/hover-popups/react.tsx"
+        },
+        {
+          "id": "image-cropper",
+          "expectedPath": "apps/playground/src/fixtures/image-cropper/remix.tsx",
+          "reference": "apps/playground/src/fixtures/image-cropper/react.tsx"
+        },
+        {
+          "id": "input-group-state",
+          "expectedPath": "apps/playground/src/fixtures/input-group-state/remix.tsx",
+          "reference": "apps/playground/src/fixtures/input-group-state/react.tsx"
+        },
+        {
+          "id": "item-icons",
+          "expectedPath": "apps/playground/src/fixtures/item-icons/remix.tsx",
+          "reference": "apps/playground/src/fixtures/item-icons/react.tsx"
+        },
+        {
+          "id": "label",
+          "expectedPath": "apps/playground/src/fixtures/label/remix.tsx",
+          "reference": "apps/playground/src/fixtures/label/react.tsx"
+        },
+        {
+          "id": "listbox-picker",
+          "expectedPath": "apps/playground/src/fixtures/listbox-picker/remix.tsx",
+          "reference": "apps/playground/src/fixtures/listbox-picker/react.tsx"
+        },
+        {
+          "id": "menu-arrow",
+          "expectedPath": "apps/playground/src/fixtures/menu-arrow/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-arrow/react.tsx"
+        },
+        {
+          "id": "menu-cases",
+          "expectedPath": "apps/playground/src/fixtures/menu-cases/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-cases/react.tsx"
+        },
+        {
+          "id": "menu-groups",
+          "expectedPath": "apps/playground/src/fixtures/menu-groups/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-groups/react.tsx"
+        },
+        {
+          "id": "menu-unmount",
+          "expectedPath": "apps/playground/src/fixtures/menu-unmount/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-unmount/react.tsx"
+        },
+        {
+          "id": "navigation-menu-bound",
+          "expectedPath": "apps/playground/src/fixtures/navigation-menu-bound/remix.tsx",
+          "reference": "apps/playground/src/fixtures/navigation-menu-bound/react.tsx"
+        },
+        {
+          "id": "number-input-scrub",
+          "expectedPath": "apps/playground/src/fixtures/number-input-scrub/remix.tsx",
+          "reference": "apps/playground/src/fixtures/number-input-scrub/react.tsx"
+        },
+        {
+          "id": "popup-payloads",
+          "expectedPath": "apps/playground/src/fixtures/popup-payloads/remix.tsx",
+          "reference": "apps/playground/src/fixtures/popup-payloads/react.tsx"
+        },
+        {
+          "id": "styled-content",
+          "expectedPath": "apps/playground/src/fixtures/styled-content/remix.tsx",
+          "reference": "apps/playground/src/fixtures/styled-content/react.tsx"
+        },
+        {
+          "id": "toast-progress",
+          "expectedPath": "apps/playground/src/fixtures/toast-progress/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toast-progress/react.tsx"
+        },
+        {
+          "id": "tree-links",
+          "expectedPath": "apps/playground/src/fixtures/tree-links/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tree-links/react.tsx"
+        },
+        {
+          "id": "wrapped-content",
+          "expectedPath": "apps/playground/src/fixtures/wrapped-content/remix.tsx",
+          "reference": "apps/playground/src/fixtures/wrapped-content/react.tsx"
+        }
+      ]
+    },
+    "fixtures.data": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "autocomplete",
+          "expectedPath": "apps/playground/src/fixtures/autocomplete/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/autocomplete/react-data.tsx"
+        },
+        {
+          "id": "combobox",
+          "expectedPath": "apps/playground/src/fixtures/combobox/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/combobox/react-data.tsx"
+        },
+        {
+          "id": "command",
+          "expectedPath": "apps/playground/src/fixtures/command/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/command/react-data.tsx"
+        },
+        {
+          "id": "listbox",
+          "expectedPath": "apps/playground/src/fixtures/listbox/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/listbox/react-data.tsx"
+        },
+        {
+          "id": "menu",
+          "expectedPath": "apps/playground/src/fixtures/menu/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/menu/react-data.tsx"
+        },
+        {
+          "id": "menu-cases",
+          "expectedPath": "apps/playground/src/fixtures/menu-cases/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/menu-cases/react-data.tsx"
+        },
+        {
+          "id": "select",
+          "expectedPath": "apps/playground/src/fixtures/select/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/select/react-data.tsx"
+        },
+        {
+          "id": "tree",
+          "expectedPath": "apps/playground/src/fixtures/tree/remix-data.tsx",
+          "reference": "apps/playground/src/fixtures/tree/react-data.tsx"
+        }
+      ]
+    },
+    "fixtures.ssr": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordion",
+          "expectedPath": "apps/playground/src/fixtures/accordion/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/accordion/react-ssr.tsx"
+        },
+        {
+          "id": "autocomplete",
+          "expectedPath": "apps/playground/src/fixtures/autocomplete/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/autocomplete/react-ssr.tsx"
+        },
+        {
+          "id": "avatar",
+          "expectedPath": "apps/playground/src/fixtures/avatar/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/avatar/react-ssr.tsx"
+        },
+        {
+          "id": "calendar",
+          "expectedPath": "apps/playground/src/fixtures/calendar/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/calendar/react-ssr.tsx"
+        },
+        {
+          "id": "carousel",
+          "expectedPath": "apps/playground/src/fixtures/carousel/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/carousel/react-ssr.tsx"
+        },
+        {
+          "id": "collapsible",
+          "expectedPath": "apps/playground/src/fixtures/collapsible/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/collapsible/react-ssr.tsx"
+        },
+        {
+          "id": "color-picker",
+          "expectedPath": "apps/playground/src/fixtures/color-picker/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/color-picker/react-ssr.tsx"
+        },
+        {
+          "id": "combobox",
+          "expectedPath": "apps/playground/src/fixtures/combobox/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/combobox/react-ssr.tsx"
+        },
+        {
+          "id": "command",
+          "expectedPath": "apps/playground/src/fixtures/command/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/command/react-ssr.tsx"
+        },
+        {
+          "id": "date-input",
+          "expectedPath": "apps/playground/src/fixtures/date-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/date-input/react-ssr.tsx"
+        },
+        {
+          "id": "date-picker",
+          "expectedPath": "apps/playground/src/fixtures/date-picker/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/date-picker/react-ssr.tsx"
+        },
+        {
+          "id": "dialog",
+          "expectedPath": "apps/playground/src/fixtures/dialog/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/dialog/react-ssr.tsx"
+        },
+        {
+          "id": "dialog-viewport",
+          "expectedPath": "apps/playground/src/fixtures/dialog-viewport/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-viewport/react-ssr.tsx"
+        },
+        {
+          "id": "drawer",
+          "expectedPath": "apps/playground/src/fixtures/drawer/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/drawer/react-ssr.tsx"
+        },
+        {
+          "id": "field-radios",
+          "expectedPath": "apps/playground/src/fixtures/field-radios/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/field-radios/react-ssr.tsx"
+        },
+        {
+          "id": "file-input",
+          "expectedPath": "apps/playground/src/fixtures/file-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/file-input/react-ssr.tsx"
+        },
+        {
+          "id": "form",
+          "expectedPath": "apps/playground/src/fixtures/form/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/form/react-ssr.tsx"
+        },
+        {
+          "id": "forms",
+          "expectedPath": "apps/playground/src/fixtures/forms/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/forms/react-ssr.tsx"
+        },
+        {
+          "id": "hover-card",
+          "expectedPath": "apps/playground/src/fixtures/hover-card/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/hover-card/react-ssr.tsx"
+        },
+        {
+          "id": "image-cropper",
+          "expectedPath": "apps/playground/src/fixtures/image-cropper/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/image-cropper/react-ssr.tsx"
+        },
+        {
+          "id": "item-icons",
+          "expectedPath": "apps/playground/src/fixtures/item-icons/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/item-icons/react-ssr.tsx"
+        },
+        {
+          "id": "label",
+          "expectedPath": "apps/playground/src/fixtures/label/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/label/react-ssr.tsx"
+        },
+        {
+          "id": "listbox",
+          "expectedPath": "apps/playground/src/fixtures/listbox/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/listbox/react-ssr.tsx"
+        },
+        {
+          "id": "menu",
+          "expectedPath": "apps/playground/src/fixtures/menu/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/menu/react-ssr.tsx"
+        },
+        {
+          "id": "menubar",
+          "expectedPath": "apps/playground/src/fixtures/menubar/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/menubar/react-ssr.tsx"
+        },
+        {
+          "id": "meter",
+          "expectedPath": "apps/playground/src/fixtures/meter/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/meter/react-ssr.tsx"
+        },
+        {
+          "id": "navigation-menu",
+          "expectedPath": "apps/playground/src/fixtures/navigation-menu/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/navigation-menu/react-ssr.tsx"
+        },
+        {
+          "id": "number-input",
+          "expectedPath": "apps/playground/src/fixtures/number-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/number-input/react-ssr.tsx"
+        },
+        {
+          "id": "otp-input",
+          "expectedPath": "apps/playground/src/fixtures/otp-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/otp-input/react-ssr.tsx"
+        },
+        {
+          "id": "pagination",
+          "expectedPath": "apps/playground/src/fixtures/pagination/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/pagination/react-ssr.tsx"
+        },
+        {
+          "id": "password-input",
+          "expectedPath": "apps/playground/src/fixtures/password-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/password-input/react-ssr.tsx"
+        },
+        {
+          "id": "popover",
+          "expectedPath": "apps/playground/src/fixtures/popover/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/popover/react-ssr.tsx"
+        },
+        {
+          "id": "progress",
+          "expectedPath": "apps/playground/src/fixtures/progress/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/progress/react-ssr.tsx"
+        },
+        {
+          "id": "rating",
+          "expectedPath": "apps/playground/src/fixtures/rating/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/rating/react-ssr.tsx"
+        },
+        {
+          "id": "resizable",
+          "expectedPath": "apps/playground/src/fixtures/resizable/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/resizable/react-ssr.tsx"
+        },
+        {
+          "id": "scroll-area",
+          "expectedPath": "apps/playground/src/fixtures/scroll-area/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/scroll-area/react-ssr.tsx"
+        },
+        {
+          "id": "segmented-control",
+          "expectedPath": "apps/playground/src/fixtures/segmented-control/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/segmented-control/react-ssr.tsx"
+        },
+        {
+          "id": "select",
+          "expectedPath": "apps/playground/src/fixtures/select/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/select/react-ssr.tsx"
+        },
+        {
+          "id": "slider",
+          "expectedPath": "apps/playground/src/fixtures/slider/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/slider/react-ssr.tsx"
+        },
+        {
+          "id": "styled-content",
+          "expectedPath": "apps/playground/src/fixtures/styled-content/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/styled-content/react-ssr.tsx"
+        },
+        {
+          "id": "tabs",
+          "expectedPath": "apps/playground/src/fixtures/tabs/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/tabs/react-ssr.tsx"
+        },
+        {
+          "id": "timeline",
+          "expectedPath": "apps/playground/src/fixtures/timeline/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/timeline/react-ssr.tsx"
+        },
+        {
+          "id": "toast",
+          "expectedPath": "apps/playground/src/fixtures/toast/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/toast/react-ssr.tsx"
+        },
+        {
+          "id": "toggle",
+          "expectedPath": "apps/playground/src/fixtures/toggle/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/toggle/react-ssr.tsx"
+        },
+        {
+          "id": "token-input",
+          "expectedPath": "apps/playground/src/fixtures/token-input/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/token-input/react-ssr.tsx"
+        },
+        {
+          "id": "toolbar",
+          "expectedPath": "apps/playground/src/fixtures/toolbar/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/toolbar/react-ssr.tsx"
+        },
+        {
+          "id": "tooltip",
+          "expectedPath": "apps/playground/src/fixtures/tooltip/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/tooltip/react-ssr.tsx"
+        },
+        {
+          "id": "tree",
+          "expectedPath": "apps/playground/src/fixtures/tree/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/tree/react-ssr.tsx"
+        },
+        {
+          "id": "trigger-menu",
+          "expectedPath": "apps/playground/src/fixtures/trigger-menu/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/trigger-menu/react-ssr.tsx"
+        },
+        {
+          "id": "waterfall",
+          "expectedPath": "apps/playground/src/fixtures/waterfall/remix-ssr.tsx",
+          "reference": "apps/playground/src/fixtures/waterfall/react-ssr.tsx"
+        }
+      ]
+    },
+    "fixtures.perf": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordions-perf",
+          "expectedPath": "apps/playground/src/fixtures/accordions-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/accordions-perf/react.tsx"
+        },
+        {
+          "id": "collapsibles-perf",
+          "expectedPath": "apps/playground/src/fixtures/collapsibles-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/collapsibles-perf/react.tsx"
+        },
+        {
+          "id": "combobox-perf",
+          "expectedPath": "apps/playground/src/fixtures/combobox-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/combobox-perf/react.tsx"
+        },
+        {
+          "id": "dialog-perf",
+          "expectedPath": "apps/playground/src/fixtures/dialog-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-perf/react.tsx"
+        },
+        {
+          "id": "drawer-perf",
+          "expectedPath": "apps/playground/src/fixtures/drawer-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/drawer-perf/react.tsx"
+        },
+        {
+          "id": "menu-perf",
+          "expectedPath": "apps/playground/src/fixtures/menu-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-perf/react.tsx"
+        },
+        {
+          "id": "popover-perf",
+          "expectedPath": "apps/playground/src/fixtures/popover-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/popover-perf/react.tsx"
+        },
+        {
+          "id": "resizable-perf",
+          "expectedPath": "apps/playground/src/fixtures/resizable-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/resizable-perf/react.tsx"
+        },
+        {
+          "id": "rows-perf",
+          "expectedPath": "apps/playground/src/fixtures/rows-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/rows-perf/react.tsx"
+        },
+        {
+          "id": "scroll-area-perf",
+          "expectedPath": "apps/playground/src/fixtures/scroll-area-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/scroll-area-perf/react.tsx"
+        },
+        {
+          "id": "select-perf",
+          "expectedPath": "apps/playground/src/fixtures/select-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/select-perf/react.tsx"
+        },
+        {
+          "id": "slider-perf",
+          "expectedPath": "apps/playground/src/fixtures/slider-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/slider-perf/react.tsx"
+        },
+        {
+          "id": "sliders-perf",
+          "expectedPath": "apps/playground/src/fixtures/sliders-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/sliders-perf/react.tsx"
+        },
+        {
+          "id": "slot-state-perf",
+          "expectedPath": "apps/playground/src/fixtures/slot-state-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/slot-state-perf/react.tsx"
+        },
+        {
+          "id": "tab-lists-perf",
+          "expectedPath": "apps/playground/src/fixtures/tab-lists-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tab-lists-perf/react.tsx"
+        },
+        {
+          "id": "tabs-perf",
+          "expectedPath": "apps/playground/src/fixtures/tabs-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tabs-perf/react.tsx"
+        },
+        {
+          "id": "timeline-perf",
+          "expectedPath": "apps/playground/src/fixtures/timeline-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/timeline-perf/react.tsx"
+        },
+        {
+          "id": "toolbar-perf",
+          "expectedPath": "apps/playground/src/fixtures/toolbar-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toolbar-perf/react.tsx"
+        },
+        {
+          "id": "tooltips-perf",
+          "expectedPath": "apps/playground/src/fixtures/tooltips-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tooltips-perf/react.tsx"
+        },
+        {
+          "id": "trees-perf",
+          "expectedPath": "apps/playground/src/fixtures/trees-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/trees-perf/react.tsx"
+        },
+        {
+          "id": "waterfall-perf",
+          "expectedPath": "apps/playground/src/fixtures/waterfall-perf/remix.tsx",
+          "reference": "apps/playground/src/fixtures/waterfall-perf/react.tsx"
+        }
+      ]
+    },
+    "fixtures.render": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordion-render",
+          "expectedPath": "apps/playground/src/fixtures/accordion-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/accordion-render/react.tsx"
+        },
+        {
+          "id": "autocomplete-render",
+          "expectedPath": "apps/playground/src/fixtures/autocomplete-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/autocomplete-render/react.tsx"
+        },
+        {
+          "id": "carousel-render",
+          "expectedPath": "apps/playground/src/fixtures/carousel-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/carousel-render/react.tsx"
+        },
+        {
+          "id": "collapsible-render",
+          "expectedPath": "apps/playground/src/fixtures/collapsible-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/collapsible-render/react.tsx"
+        },
+        {
+          "id": "combobox-render",
+          "expectedPath": "apps/playground/src/fixtures/combobox-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/combobox-render/react.tsx"
+        },
+        {
+          "id": "command-render",
+          "expectedPath": "apps/playground/src/fixtures/command-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/command-render/react.tsx"
+        },
+        {
+          "id": "dialog-render",
+          "expectedPath": "apps/playground/src/fixtures/dialog-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-render/react.tsx"
+        },
+        {
+          "id": "form-render",
+          "expectedPath": "apps/playground/src/fixtures/form-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/form-render/react.tsx"
+        },
+        {
+          "id": "forms-render",
+          "expectedPath": "apps/playground/src/fixtures/forms-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/forms-render/react.tsx"
+        },
+        {
+          "id": "hover-card-render",
+          "expectedPath": "apps/playground/src/fixtures/hover-card-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/hover-card-render/react.tsx"
+        },
+        {
+          "id": "listbox-render",
+          "expectedPath": "apps/playground/src/fixtures/listbox-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/listbox-render/react.tsx"
+        },
+        {
+          "id": "menu-render",
+          "expectedPath": "apps/playground/src/fixtures/menu-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-render/react.tsx"
+        },
+        {
+          "id": "meter-render",
+          "expectedPath": "apps/playground/src/fixtures/meter-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/meter-render/react.tsx"
+        },
+        {
+          "id": "navigation-menu-render",
+          "expectedPath": "apps/playground/src/fixtures/navigation-menu-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/navigation-menu-render/react.tsx"
+        },
+        {
+          "id": "pagination-render",
+          "expectedPath": "apps/playground/src/fixtures/pagination-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/pagination-render/react.tsx"
+        },
+        {
+          "id": "password-input-render",
+          "expectedPath": "apps/playground/src/fixtures/password-input-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/password-input-render/react.tsx"
+        },
+        {
+          "id": "popover-render",
+          "expectedPath": "apps/playground/src/fixtures/popover-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/popover-render/react.tsx"
+        },
+        {
+          "id": "progress-render",
+          "expectedPath": "apps/playground/src/fixtures/progress-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/progress-render/react.tsx"
+        },
+        {
+          "id": "resizable-render",
+          "expectedPath": "apps/playground/src/fixtures/resizable-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/resizable-render/react.tsx"
+        },
+        {
+          "id": "scroll-area-render",
+          "expectedPath": "apps/playground/src/fixtures/scroll-area-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/scroll-area-render/react.tsx"
+        },
+        {
+          "id": "select-render",
+          "expectedPath": "apps/playground/src/fixtures/select-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/select-render/react.tsx"
+        },
+        {
+          "id": "slider-render",
+          "expectedPath": "apps/playground/src/fixtures/slider-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/slider-render/react.tsx"
+        },
+        {
+          "id": "tabs-render",
+          "expectedPath": "apps/playground/src/fixtures/tabs-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tabs-render/react.tsx"
+        },
+        {
+          "id": "toggle-render",
+          "expectedPath": "apps/playground/src/fixtures/toggle-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toggle-render/react.tsx"
+        },
+        {
+          "id": "toolbar-render",
+          "expectedPath": "apps/playground/src/fixtures/toolbar-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toolbar-render/react.tsx"
+        },
+        {
+          "id": "tooltip-render",
+          "expectedPath": "apps/playground/src/fixtures/tooltip-render/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tooltip-render/react.tsx"
+        }
+      ]
+    },
+    "fixtures.kitchenSink": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordion-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/accordion-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/accordion-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "autocomplete-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/autocomplete-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/autocomplete-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "avatar-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/avatar-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/avatar-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "carousel-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/carousel-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/carousel-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "collapsible-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/collapsible-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/collapsible-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "combobox-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/combobox-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/combobox-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "command-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/command-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/command-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "dialog-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/dialog-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/dialog-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "drawer-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/drawer-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/drawer-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "file-input-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/file-input-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/file-input-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "form-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/form-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/form-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "forms-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/forms-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/forms-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "hover-card-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/hover-card-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/hover-card-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "listbox-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/listbox-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/listbox-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "menu-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/menu-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menu-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "menubar-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/menubar-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/menubar-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "navigation-menu-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/navigation-menu-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/navigation-menu-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "number-input-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/number-input-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/number-input-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "otp-input-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/otp-input-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/otp-input-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "pagination-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/pagination-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/pagination-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "password-input-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/password-input-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/password-input-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "popover-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/popover-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/popover-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "progress-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/progress-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/progress-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "resizable-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/resizable-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/resizable-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "scroll-area-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/scroll-area-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/scroll-area-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "select-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/select-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/select-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "slider-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/slider-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/slider-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "timeline-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/timeline-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/timeline-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "toast-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/toast-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toast-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "toggle-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/toggle-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/toggle-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "tooltip-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/tooltip-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/tooltip-kitchen-sink/react.tsx"
+        },
+        {
+          "id": "waterfall-kitchen-sink",
+          "expectedPath": "apps/playground/src/fixtures/waterfall-kitchen-sink/remix.tsx",
+          "reference": "apps/playground/src/fixtures/waterfall-kitchen-sink/react.tsx"
+        }
+      ]
+    },
+    "examples": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordion",
+          "expectedPath": "examples/components/accordion/remix",
+          "reference": "examples/components/accordion/react"
+        },
+        {
+          "id": "alert-dialog",
+          "expectedPath": "examples/components/alert-dialog/remix",
+          "reference": "examples/components/alert-dialog/react"
+        },
+        {
+          "id": "autocomplete",
+          "expectedPath": "examples/components/autocomplete/remix",
+          "reference": "examples/components/autocomplete/react"
+        },
+        {
+          "id": "avatar",
+          "expectedPath": "examples/components/avatar/remix",
+          "reference": "examples/components/avatar/react"
+        },
+        {
+          "id": "button",
+          "expectedPath": "examples/components/button/remix",
+          "reference": "examples/components/button/react"
+        },
+        {
+          "id": "calendar",
+          "expectedPath": "examples/components/calendar/remix",
+          "reference": "examples/components/calendar/react"
+        },
+        {
+          "id": "carousel",
+          "expectedPath": "examples/components/carousel/remix",
+          "reference": "examples/components/carousel/react"
+        },
+        {
+          "id": "checkbox",
+          "expectedPath": "examples/components/checkbox/remix",
+          "reference": "examples/components/checkbox/react"
+        },
+        {
+          "id": "collapsible",
+          "expectedPath": "examples/components/collapsible/remix",
+          "reference": "examples/components/collapsible/react"
+        },
+        {
+          "id": "color-picker",
+          "expectedPath": "examples/components/color-picker/remix",
+          "reference": "examples/components/color-picker/react"
+        },
+        {
+          "id": "combobox",
+          "expectedPath": "examples/components/combobox/remix",
+          "reference": "examples/components/combobox/react"
+        },
+        {
+          "id": "command",
+          "expectedPath": "examples/components/command/remix",
+          "reference": "examples/components/command/react"
+        },
+        {
+          "id": "date-input",
+          "expectedPath": "examples/components/date-input/remix",
+          "reference": "examples/components/date-input/react"
+        },
+        {
+          "id": "date-picker",
+          "expectedPath": "examples/components/date-picker/remix",
+          "reference": "examples/components/date-picker/react"
+        },
+        {
+          "id": "dialog",
+          "expectedPath": "examples/components/dialog/remix",
+          "reference": "examples/components/dialog/react"
+        },
+        {
+          "id": "drawer",
+          "expectedPath": "examples/components/drawer/remix",
+          "reference": "examples/components/drawer/react"
+        },
+        {
+          "id": "field",
+          "expectedPath": "examples/components/field/remix",
+          "reference": "examples/components/field/react"
+        },
+        {
+          "id": "file-input",
+          "expectedPath": "examples/components/file-input/remix",
+          "reference": "examples/components/file-input/react"
+        },
+        {
+          "id": "hover-card",
+          "expectedPath": "examples/components/hover-card/remix",
+          "reference": "examples/components/hover-card/react"
+        },
+        {
+          "id": "image-cropper",
+          "expectedPath": "examples/components/image-cropper/remix",
+          "reference": "examples/components/image-cropper/react"
+        },
+        {
+          "id": "input",
+          "expectedPath": "examples/components/input/remix",
+          "reference": "examples/components/input/react"
+        },
+        {
+          "id": "label",
+          "expectedPath": "examples/components/label/remix",
+          "reference": "examples/components/label/react"
+        },
+        {
+          "id": "listbox",
+          "expectedPath": "examples/components/listbox/remix",
+          "reference": "examples/components/listbox/react"
+        },
+        {
+          "id": "menu",
+          "expectedPath": "examples/components/menu/remix",
+          "reference": "examples/components/menu/react"
+        },
+        {
+          "id": "menubar",
+          "expectedPath": "examples/components/menubar/remix",
+          "reference": "examples/components/menubar/react"
+        },
+        {
+          "id": "meter",
+          "expectedPath": "examples/components/meter/remix",
+          "reference": "examples/components/meter/react"
+        },
+        {
+          "id": "navigation-menu",
+          "expectedPath": "examples/components/navigation-menu/remix",
+          "reference": "examples/components/navigation-menu/react"
+        },
+        {
+          "id": "number-input",
+          "expectedPath": "examples/components/number-input/remix",
+          "reference": "examples/components/number-input/react"
+        },
+        {
+          "id": "otp-input",
+          "expectedPath": "examples/components/otp-input/remix",
+          "reference": "examples/components/otp-input/react"
+        },
+        {
+          "id": "pagination",
+          "expectedPath": "examples/components/pagination/remix",
+          "reference": "examples/components/pagination/react"
+        },
+        {
+          "id": "password-input",
+          "expectedPath": "examples/components/password-input/remix",
+          "reference": "examples/components/password-input/react"
+        },
+        {
+          "id": "popover",
+          "expectedPath": "examples/components/popover/remix",
+          "reference": "examples/components/popover/react"
+        },
+        {
+          "id": "preferences",
+          "expectedPath": "examples/components/preferences/remix",
+          "reference": "examples/components/preferences/react"
+        },
+        {
+          "id": "progress",
+          "expectedPath": "examples/components/progress/remix",
+          "reference": "examples/components/progress/react"
+        },
+        {
+          "id": "radio",
+          "expectedPath": "examples/components/radio/remix",
+          "reference": "examples/components/radio/react"
+        },
+        {
+          "id": "rating",
+          "expectedPath": "examples/components/rating/remix",
+          "reference": "examples/components/rating/react"
+        },
+        {
+          "id": "resizable",
+          "expectedPath": "examples/components/resizable/remix",
+          "reference": "examples/components/resizable/react"
+        },
+        {
+          "id": "scroll-area",
+          "expectedPath": "examples/components/scroll-area/remix",
+          "reference": "examples/components/scroll-area/react"
+        },
+        {
+          "id": "segmented-control",
+          "expectedPath": "examples/components/segmented-control/remix",
+          "reference": "examples/components/segmented-control/react"
+        },
+        {
+          "id": "select",
+          "expectedPath": "examples/components/select/remix",
+          "reference": "examples/components/select/react"
+        },
+        {
+          "id": "separator",
+          "expectedPath": "examples/components/separator/remix",
+          "reference": "examples/components/separator/react"
+        },
+        {
+          "id": "slider",
+          "expectedPath": "examples/components/slider/remix",
+          "reference": "examples/components/slider/react"
+        },
+        {
+          "id": "switch",
+          "expectedPath": "examples/components/switch/remix",
+          "reference": "examples/components/switch/react"
+        },
+        {
+          "id": "tabs",
+          "expectedPath": "examples/components/tabs/remix",
+          "reference": "examples/components/tabs/react"
+        },
+        {
+          "id": "textarea",
+          "expectedPath": "examples/components/textarea/remix",
+          "reference": "examples/components/textarea/react"
+        },
+        {
+          "id": "timeline",
+          "expectedPath": "examples/components/timeline/remix",
+          "reference": "examples/components/timeline/react"
+        },
+        {
+          "id": "toast",
+          "expectedPath": "examples/components/toast/remix",
+          "reference": "examples/components/toast/react"
+        },
+        {
+          "id": "toggle",
+          "expectedPath": "examples/components/toggle/remix",
+          "reference": "examples/components/toggle/react"
+        },
+        {
+          "id": "token-input",
+          "expectedPath": "examples/components/token-input/remix",
+          "reference": "examples/components/token-input/react"
+        },
+        {
+          "id": "toolbar",
+          "expectedPath": "examples/components/toolbar/remix",
+          "reference": "examples/components/toolbar/react"
+        },
+        {
+          "id": "tooltip",
+          "expectedPath": "examples/components/tooltip/remix",
+          "reference": "examples/components/tooltip/react"
+        },
+        {
+          "id": "tree",
+          "expectedPath": "examples/components/tree/remix",
+          "reference": "examples/components/tree/react"
+        },
+        {
+          "id": "trigger-menu",
+          "expectedPath": "examples/components/trigger-menu/remix",
+          "reference": "examples/components/trigger-menu/react"
+        },
+        {
+          "id": "waterfall",
+          "expectedPath": "examples/components/waterfall/remix",
+          "reference": "examples/components/waterfall/react"
+        }
+      ]
+    },
+    "docs": {
+      "implemented": [],
+      "pending": [
+        {
+          "id": "accordion",
+          "expectedPath": "apps/docs/content/docs/remix/components/accordion.mdx",
+          "reference": "apps/docs/content/docs/react/components/accordion.mdx"
+        },
+        {
+          "id": "alert-dialog",
+          "expectedPath": "apps/docs/content/docs/remix/components/alert-dialog.mdx",
+          "reference": "apps/docs/content/docs/react/components/alert-dialog.mdx"
+        },
+        {
+          "id": "autocomplete",
+          "expectedPath": "apps/docs/content/docs/remix/components/autocomplete.mdx",
+          "reference": "apps/docs/content/docs/react/components/autocomplete.mdx"
+        },
+        {
+          "id": "avatar",
+          "expectedPath": "apps/docs/content/docs/remix/components/avatar.mdx",
+          "reference": "apps/docs/content/docs/react/components/avatar.mdx"
+        },
+        {
+          "id": "button",
+          "expectedPath": "apps/docs/content/docs/remix/components/button.mdx",
+          "reference": "apps/docs/content/docs/react/components/button.mdx"
+        },
+        {
+          "id": "calendar",
+          "expectedPath": "apps/docs/content/docs/remix/components/calendar.mdx",
+          "reference": "apps/docs/content/docs/react/components/calendar.mdx"
+        },
+        {
+          "id": "carousel",
+          "expectedPath": "apps/docs/content/docs/remix/components/carousel.mdx",
+          "reference": "apps/docs/content/docs/react/components/carousel.mdx"
+        },
+        {
+          "id": "checkbox",
+          "expectedPath": "apps/docs/content/docs/remix/components/checkbox.mdx",
+          "reference": "apps/docs/content/docs/react/components/checkbox.mdx"
+        },
+        {
+          "id": "collapsible",
+          "expectedPath": "apps/docs/content/docs/remix/components/collapsible.mdx",
+          "reference": "apps/docs/content/docs/react/components/collapsible.mdx"
+        },
+        {
+          "id": "color-picker",
+          "expectedPath": "apps/docs/content/docs/remix/components/color-picker.mdx",
+          "reference": "apps/docs/content/docs/react/components/color-picker.mdx"
+        },
+        {
+          "id": "combobox",
+          "expectedPath": "apps/docs/content/docs/remix/components/combobox.mdx",
+          "reference": "apps/docs/content/docs/react/components/combobox.mdx"
+        },
+        {
+          "id": "command",
+          "expectedPath": "apps/docs/content/docs/remix/components/command.mdx",
+          "reference": "apps/docs/content/docs/react/components/command.mdx"
+        },
+        {
+          "id": "date-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/date-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/date-input.mdx"
+        },
+        {
+          "id": "date-picker",
+          "expectedPath": "apps/docs/content/docs/remix/components/date-picker.mdx",
+          "reference": "apps/docs/content/docs/react/components/date-picker.mdx"
+        },
+        {
+          "id": "dialog",
+          "expectedPath": "apps/docs/content/docs/remix/components/dialog.mdx",
+          "reference": "apps/docs/content/docs/react/components/dialog.mdx"
+        },
+        {
+          "id": "drawer",
+          "expectedPath": "apps/docs/content/docs/remix/components/drawer.mdx",
+          "reference": "apps/docs/content/docs/react/components/drawer.mdx"
+        },
+        {
+          "id": "field",
+          "expectedPath": "apps/docs/content/docs/remix/components/field.mdx",
+          "reference": "apps/docs/content/docs/react/components/field.mdx"
+        },
+        {
+          "id": "file-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/file-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/file-input.mdx"
+        },
+        {
+          "id": "hover-card",
+          "expectedPath": "apps/docs/content/docs/remix/components/hover-card.mdx",
+          "reference": "apps/docs/content/docs/react/components/hover-card.mdx"
+        },
+        {
+          "id": "image-cropper",
+          "expectedPath": "apps/docs/content/docs/remix/components/image-cropper.mdx",
+          "reference": "apps/docs/content/docs/react/components/image-cropper.mdx"
+        },
+        {
+          "id": "input",
+          "expectedPath": "apps/docs/content/docs/remix/components/input.mdx",
+          "reference": "apps/docs/content/docs/react/components/input.mdx"
+        },
+        {
+          "id": "label",
+          "expectedPath": "apps/docs/content/docs/remix/components/label.mdx",
+          "reference": "apps/docs/content/docs/react/components/label.mdx"
+        },
+        {
+          "id": "listbox",
+          "expectedPath": "apps/docs/content/docs/remix/components/listbox.mdx",
+          "reference": "apps/docs/content/docs/react/components/listbox.mdx"
+        },
+        {
+          "id": "menu",
+          "expectedPath": "apps/docs/content/docs/remix/components/menu.mdx",
+          "reference": "apps/docs/content/docs/react/components/menu.mdx"
+        },
+        {
+          "id": "menubar",
+          "expectedPath": "apps/docs/content/docs/remix/components/menubar.mdx",
+          "reference": "apps/docs/content/docs/react/components/menubar.mdx"
+        },
+        {
+          "id": "meter",
+          "expectedPath": "apps/docs/content/docs/remix/components/meter.mdx",
+          "reference": "apps/docs/content/docs/react/components/meter.mdx"
+        },
+        {
+          "id": "navigation-menu",
+          "expectedPath": "apps/docs/content/docs/remix/components/navigation-menu.mdx",
+          "reference": "apps/docs/content/docs/react/components/navigation-menu.mdx"
+        },
+        {
+          "id": "number-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/number-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/number-input.mdx"
+        },
+        {
+          "id": "otp-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/otp-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/otp-input.mdx"
+        },
+        {
+          "id": "pagination",
+          "expectedPath": "apps/docs/content/docs/remix/components/pagination.mdx",
+          "reference": "apps/docs/content/docs/react/components/pagination.mdx"
+        },
+        {
+          "id": "password-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/password-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/password-input.mdx"
+        },
+        {
+          "id": "popover",
+          "expectedPath": "apps/docs/content/docs/remix/components/popover.mdx",
+          "reference": "apps/docs/content/docs/react/components/popover.mdx"
+        },
+        {
+          "id": "preferences",
+          "expectedPath": "apps/docs/content/docs/remix/components/preferences.mdx",
+          "reference": "apps/docs/content/docs/react/components/preferences.mdx"
+        },
+        {
+          "id": "progress",
+          "expectedPath": "apps/docs/content/docs/remix/components/progress.mdx",
+          "reference": "apps/docs/content/docs/react/components/progress.mdx"
+        },
+        {
+          "id": "radio",
+          "expectedPath": "apps/docs/content/docs/remix/components/radio.mdx",
+          "reference": "apps/docs/content/docs/react/components/radio.mdx"
+        },
+        {
+          "id": "rating",
+          "expectedPath": "apps/docs/content/docs/remix/components/rating.mdx",
+          "reference": "apps/docs/content/docs/react/components/rating.mdx"
+        },
+        {
+          "id": "resizable",
+          "expectedPath": "apps/docs/content/docs/remix/components/resizable.mdx",
+          "reference": "apps/docs/content/docs/react/components/resizable.mdx"
+        },
+        {
+          "id": "scroll-area",
+          "expectedPath": "apps/docs/content/docs/remix/components/scroll-area.mdx",
+          "reference": "apps/docs/content/docs/react/components/scroll-area.mdx"
+        },
+        {
+          "id": "segmented-control",
+          "expectedPath": "apps/docs/content/docs/remix/components/segmented-control.mdx",
+          "reference": "apps/docs/content/docs/react/components/segmented-control.mdx"
+        },
+        {
+          "id": "select",
+          "expectedPath": "apps/docs/content/docs/remix/components/select.mdx",
+          "reference": "apps/docs/content/docs/react/components/select.mdx"
+        },
+        {
+          "id": "separator",
+          "expectedPath": "apps/docs/content/docs/remix/components/separator.mdx",
+          "reference": "apps/docs/content/docs/react/components/separator.mdx"
+        },
+        {
+          "id": "slider",
+          "expectedPath": "apps/docs/content/docs/remix/components/slider.mdx",
+          "reference": "apps/docs/content/docs/react/components/slider.mdx"
+        },
+        {
+          "id": "switch",
+          "expectedPath": "apps/docs/content/docs/remix/components/switch.mdx",
+          "reference": "apps/docs/content/docs/react/components/switch.mdx"
+        },
+        {
+          "id": "tabs",
+          "expectedPath": "apps/docs/content/docs/remix/components/tabs.mdx",
+          "reference": "apps/docs/content/docs/react/components/tabs.mdx"
+        },
+        {
+          "id": "textarea",
+          "expectedPath": "apps/docs/content/docs/remix/components/textarea.mdx",
+          "reference": "apps/docs/content/docs/react/components/textarea.mdx"
+        },
+        {
+          "id": "time-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/time-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/time-input.mdx"
+        },
+        {
+          "id": "timeline",
+          "expectedPath": "apps/docs/content/docs/remix/components/timeline.mdx",
+          "reference": "apps/docs/content/docs/react/components/timeline.mdx"
+        },
+        {
+          "id": "toast",
+          "expectedPath": "apps/docs/content/docs/remix/components/toast.mdx",
+          "reference": "apps/docs/content/docs/react/components/toast.mdx"
+        },
+        {
+          "id": "toggle",
+          "expectedPath": "apps/docs/content/docs/remix/components/toggle.mdx",
+          "reference": "apps/docs/content/docs/react/components/toggle.mdx"
+        },
+        {
+          "id": "token-input",
+          "expectedPath": "apps/docs/content/docs/remix/components/token-input.mdx",
+          "reference": "apps/docs/content/docs/react/components/token-input.mdx"
+        },
+        {
+          "id": "toolbar",
+          "expectedPath": "apps/docs/content/docs/remix/components/toolbar.mdx",
+          "reference": "apps/docs/content/docs/react/components/toolbar.mdx"
+        },
+        {
+          "id": "tooltip",
+          "expectedPath": "apps/docs/content/docs/remix/components/tooltip.mdx",
+          "reference": "apps/docs/content/docs/react/components/tooltip.mdx"
+        },
+        {
+          "id": "tree",
+          "expectedPath": "apps/docs/content/docs/remix/components/tree.mdx",
+          "reference": "apps/docs/content/docs/react/components/tree.mdx"
+        },
+        {
+          "id": "trigger-menu",
+          "expectedPath": "apps/docs/content/docs/remix/components/trigger-menu.mdx",
+          "reference": "apps/docs/content/docs/react/components/trigger-menu.mdx"
+        },
+        {
+          "id": "waterfall",
+          "expectedPath": "apps/docs/content/docs/remix/components/waterfall.mdx",
+          "reference": "apps/docs/content/docs/react/components/waterfall.mdx"
+        }
+      ]
+    },
+    "integration": {
+      "implemented": [
+        {
+          "id": "package-exports",
+          "path": "packages/remix/package.json",
+          "description": "@ui-sdk/remix package manifest and matching publishConfig.exports"
+        },
+        {
+          "id": "playground-index",
+          "path": "apps/playground/src/index.ts",
+          "description": "Remix column on the playground index page"
+        },
+        {
+          "id": "playwright-project",
+          "path": "tests/playwright.config.ts",
+          "description": "Playwright remix and remix-sheet test projects"
+        },
+        {
+          "id": "ssr-tests",
+          "path": "packages/remix/test/ssr.test.tsx",
+          "description": "Standalone @ui-sdk/remix SSR test suite"
+        },
+        {
+          "id": "browser-tests",
+          "path": "packages/remix/test/run-browser-tests.mjs",
+          "description": "Standalone @ui-sdk/remix browser runtime test suite"
+        },
+        {
+          "id": "perf-bench",
+          "path": "packages/remix/perf/run-perf-bench.mjs",
+          "description": "Cross-framework perf and CDP leak gate benchmark runner"
+        }
+      ],
+      "pending": [
+        {
+          "id": "coverage-check",
+          "path": "scripts/check-coverage.mjs",
+          "description": "Include remix in fixtureFrameworks and docsFrameworks"
+        },
+        {
+          "id": "public-exports",
+          "path": "scripts/public-exports.mjs",
+          "description": "Include remix in documentedPackages public API check"
+        },
+        {
+          "id": "bundle-size",
+          "path": "scripts/size.mjs",
+          "description": "Include @ui-sdk/remix in bundle size tracking"
+        },
+        {
+          "id": "package-check",
+          "path": "scripts/check-packages.mjs",
+          "description": "Include @ui-sdk/remix in package build verification"
+        },
+        {
+          "id": "framework-expert",
+          "path": ".agents/experts/remix/expert.md",
+          "description": "Remix framework expert profile and decisions"
+        }
+      ]
+    }
+  }
+}
