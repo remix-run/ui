@@ -544,12 +544,13 @@ function createSlotRuntime(
 ) {
   const needsId = slotSchema?.id === "id"
   const needsKey = slotSchema?.value === "key"
-  const fallbackPartId = `p-${handle.id}`
+  const fallbackPartId = needsId ? `p-${handle.id}` : ""
 
   let currentInstance: PrimitiveInstance | undefined
   let currentPart: Part | undefined
   let currentSlotProps: Record<string, unknown> = empty
-  let currentKeys = ""
+  let subSlotProps: Record<string, unknown> | undefined
+  let currentKeys: string | undefined
   let lastVersion = -1
   let lastAttrs: Attrs | undefined
   let cached: SlotCache | undefined
@@ -590,12 +591,24 @@ function createSlotRuntime(
     slotProps: Record<string, unknown>,
     partChanged: boolean
   ) {
-    const nextKeys = selectedKeys(part, slotProps)
-    if (!partChanged && nextKeys === currentKeys && unsubscribe) {
-      return
+    if (unsubscribe) {
+      if (!partChanged && subSlotProps && sameProps(slotProps, subSlotProps)) {
+        return
+      }
+      const prevKeys =
+        currentKeys ?? (subSlotProps ? selectedKeys(part, subSlotProps) : "")
+      const nextKeys = selectedKeys(part, slotProps)
+      if (!partChanged && nextKeys === prevKeys) {
+        subSlotProps = slotProps
+        currentKeys = nextKeys
+        return
+      }
+      unsubscribe()
+      currentKeys = nextKeys
+    } else {
+      currentKeys = undefined
     }
-    unsubscribe?.()
-    currentKeys = nextKeys
+    subSlotProps = slotProps
     unsubscribe = subscribe(
       part,
       (liveOnly) => {
@@ -679,7 +692,7 @@ function createSlotRuntime(
       unsubscribe = unbind = boundPart = boundNode = undefined
       currentPart = currentInstance = lastAttrs = cached = pending = undefined
       currentSlotProps = empty
-      currentKeys = ""
+      subSlotProps = currentKeys = undefined
       lastVersion = -1
       dirty = true
       hasInitialValue = false
@@ -1018,26 +1031,44 @@ function defineSlotMembers(
       enumerable: true,
       configurable: true,
       get(this: SlotViewInternal) {
-        const { part, props } = readPart(
-          this._instance,
-          slotName,
-          this._props,
-          needsKey
+        const part = (
+          this._instance.part as (
+            slot: string,
+            props?: Record<string, unknown>,
+            rendering?: boolean
+          ) => Part
+        )(slotName, this._props, true)
+        if (this._props !== empty && !part.el && part.props === empty) {
+          part.props = this._props
+        }
+        return isPresent(
+          part,
+          this._props === empty && part.props
+            ? (part.props as Record<string, unknown>)
+            : this._props
         )
-        return isPresent(part, props)
       },
     },
     state: {
       enumerable: true,
       configurable: true,
       get(this: SlotViewInternal) {
-        const { part, props } = readPart(
-          this._instance,
-          slotName,
-          this._props,
-          needsKey
+        const part = (
+          this._instance.part as (
+            slot: string,
+            props?: Record<string, unknown>,
+            rendering?: boolean
+          ) => Part
+        )(slotName, this._props, true)
+        if (this._props !== empty && !part.el && part.props === empty) {
+          part.props = this._props
+        }
+        return partState(
+          part,
+          this._props === empty && part.props
+            ? (part.props as Record<string, unknown>)
+            : this._props
         )
-        return partState(part, props)
       },
     },
   })
@@ -1047,10 +1078,16 @@ function defineSlotMembers(
     configurable: true,
     get(this: InternalBehavior) {
       const instance = this.instance
+      const keyOf = needsKey
+        ? (instance.api as { internal?: { keyOf?: (v: unknown) => string } })
+            ?.internal?.keyOf
+        : undefined
       let cache: Map<string, SlotViewInternal> | undefined
 
       const makeView = (props: Record<string, unknown>) => {
-        useFeature(instance, feature)
+        if (feature) {
+          useFeature(instance, feature)
+        }
         if (!keysReady) {
           const { part, props: effective } = readPart(
             instance,
@@ -1076,12 +1113,20 @@ function defineSlotMembers(
             if (cache.size >= 4096) {
               cache.clear()
             }
-            view = makeView({ value: a })
+            view = makeView(keyOf ? { value: a, id: keyOf(a) } : { value: a })
             cache.set(a, view)
           }
           return view
         }
-        return makeView(normalizeSlotProps(a, b))
+        return makeView(
+          resolveKeyProps(
+            instance,
+            normalizeSlotProps(a, b),
+            false,
+            needsKey,
+            ""
+          )
+        )
       }
 
       if (!skipDefaultRead) {
