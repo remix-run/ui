@@ -1,10 +1,12 @@
-import { createMixin, createRoot } from "@remix-run/component"
-import * as menu from "../src/menu.ts"
+import { createMixin, createRoot, type Handle } from "@remix-run/component"
+import { createMenu } from "../src/menu.ts"
 import { countRender, perfItems, perfSize } from "tests/fixtures/perf.ts"
 
 const items = perfItems(perfSize())
 
-// Counts every render or mixin-update of this host element (strictly matching React's render count).
+type Menu = ReturnType<typeof createMenu>
+type PerfItem = (typeof items)[number]
+
 const trackRender = createMixin<HTMLElement, [kind: string]>((handle) => {
   return (kind) => {
     countRender(kind)
@@ -12,64 +14,88 @@ const trackRender = createMixin<HTMLElement, [kind: string]>((handle) => {
   }
 })
 
-function Fixture() {
+function WatchedItem(handle: Handle<{ menu: Menu; item: PerfItem }>) {
+  const { menu, item } = handle.props
+  const entry = menu.item(item.value)
+  menu.on(handle, {
+    highlight({ previous, current }) {
+      if (previous === item.value || current === item.value) {
+        handle.update()
+      }
+    },
+  })
+
+  return () => {
+    countRender("watched")
+    return (
+      <div class="item" mix={menu.mix.item(item.value)}>
+        {entry.highlighted ? "→ " : ""}
+        {item.label}
+      </div>
+    )
+  }
+}
+
+function CheckboxIndicator(handle: Handle<{ menu: Menu; itemKey: string }>) {
+  const { menu, itemKey } = handle.props
+  const indicator = menu.itemIndicator({ item: "checkbox-item", itemKey })
+  let shown = indicator.present
+  menu.on(handle, {
+    change() {
+      const next = indicator.present
+      if (next !== shown) {
+        shown = next
+        handle.update()
+      }
+    },
+  })
+
+  return () => {
+    shown = indicator.present
+    return shown ? (
+      <span mix={menu.mix.itemIndicator({ item: "checkbox-item", itemKey })}>
+        ✓
+      </span>
+    ) : null
+  }
+}
+
+function Fixture(handle: Handle) {
+  const menu = createMenu(handle, { onPresent: () => handle.update() })
+  const { trigger, content, item, checkboxItem } = menu.mix
+
   return () => (
     <div class="fixture">
       <button>Before</button>
-      <menu.Context>
-        <button mix={menu.trigger()}>File</button>
-        <menu.Present slot="content">
-          <div
-            class="popup"
-            style={{ maxHeight: 320, overflow: "auto" }}
-            mix={menu.content()}
-          >
-            {items.map((item, index) =>
-              index % 2 ? (
-                <div
-                  key={item.value}
-                  class="item"
-                  mix={menu.item({ value: item.value })}
-                >
-                  <menu.State slot="item" props={{ value: item.value }}>
-                    {(state) => {
-                      countRender("watched")
-                      return (
-                        <>
-                          {state.highlighted ? "→ " : ""}
-                          {item.label}
-                        </>
-                      )
-                    }}
-                  </menu.State>
-                </div>
-              ) : (
-                <div
-                  key={item.value}
-                  class="item"
-                  mix={[menu.item({ value: item.value }), trackRender("plain")]}
-                >
-                  {item.label}
-                </div>
-              )
-            )}
-            <div
-              class="item"
-              mix={[menu.checkboxItem({ value: "wrap" }), trackRender("checkbox")]}
-            >
-              <menu.Present
-                slot={"item-indicator" as never}
-                props={{ item: "checkbox-item", itemKey: "wrap" } as never}
+      <button mix={trigger()}>File</button>
+      {menu.open ? (
+        <div
+          class="popup"
+          style={{ maxHeight: 320, overflow: "auto" }}
+          mix={content()}
+        >
+          {items.map((entry, index) =>
+            index % 2 ? (
+              <WatchedItem key={entry.value} menu={menu} item={entry} />
+            ) : (
+              <div
+                key={entry.value}
+                class="item"
+                mix={[item(entry.value), trackRender("plain")]}
               >
-                <span mix={menu.itemIndicator({ item: "checkbox-item", itemKey: "wrap" })}>
-                  ✓
-                </span>
-              </menu.Present>
-              Wrap lines
-            </div>
+                {entry.label}
+              </div>
+            )
+          )}
+          <div
+            class="item"
+            mix={[checkboxItem("wrap"), trackRender("checkbox")]}
+          >
+            <CheckboxIndicator menu={menu} itemKey="wrap" />
+            Wrap lines
           </div>
-        </menu.Present>
-      </menu.Context>
+        </div>
+      ) : null}
       <button>After</button>
     </div>
   )

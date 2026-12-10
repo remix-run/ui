@@ -1,9 +1,8 @@
 import { timeInput as timeInputPrimitive } from "@ui-sdk/core/time-input"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(timeInputPrimitive)
+const createTimeInput = /* @__PURE__ */ createPrimitiveFactory(timeInputPrimitive)
 
-export const { Context, root, segment, hiddenInput, Present, State, useHandle } = parts
-
+export { createTimeInput }
 export { createTimeInputController } from "@ui-sdk/core/time-input"
 export type * from "@ui-sdk/core/time-input"

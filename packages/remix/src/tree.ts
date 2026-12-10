@@ -1,9 +1,8 @@
 import { tree as treePrimitive } from "@ui-sdk/core/tree"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(treePrimitive)
+const createTree = /* @__PURE__ */ createPrimitiveFactory(treePrimitive)
 
-export const { Context, root, item, label, indicator, checkbox, group, Present, State, useHandle } = parts
-
+export { createTree }
 export { createTreeCollection, createTreeController, toggleTreeChecked, treeCheckedStates, treeDataNodes, treeFromPaths, visibleTreeRows } from "@ui-sdk/core/tree"
 export type * from "@ui-sdk/core/tree"

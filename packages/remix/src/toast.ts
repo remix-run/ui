@@ -1,9 +1,8 @@
 import { toastRegion as toastRegionPrimitive } from "@ui-sdk/core/toast"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(toastRegionPrimitive)
+const createToastRegion = /* @__PURE__ */ createPrimitiveFactory(toastRegionPrimitive)
 
-export const { Context, region, list, root, title, description, action, close, Present, State, useHandle } = parts
-
+export { createToastRegion }
 export { createToaster, toast } from "@ui-sdk/core/toast"
 export type * from "@ui-sdk/core/toast"

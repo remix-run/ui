@@ -1,7 +1,8 @@
 import { label as labelPrimitive } from "@ui-sdk/core/label"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory, createRootMixin } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(labelPrimitive)
+const createLabel = /* @__PURE__ */ createPrimitiveFactory(labelPrimitive)
+const label = /* @__PURE__ */ createRootMixin(labelPrimitive)
 
-export const { Context, root, Present, State, useHandle } = parts
+export { createLabel, label }
 export type * from "@ui-sdk/core/label"

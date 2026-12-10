@@ -1,9 +1,8 @@
 import { dateInput as dateInputPrimitive } from "@ui-sdk/core/date-input"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(dateInputPrimitive)
+const createDateInput = /* @__PURE__ */ createPrimitiveFactory(dateInputPrimitive)
 
-export const { Context, root, segment, hiddenInput, Present, State, useHandle } = parts
-
+export { createDateInput }
 export { createDateInputController } from "@ui-sdk/core/date-input"
 export type * from "@ui-sdk/core/date-input"

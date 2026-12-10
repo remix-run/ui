@@ -1,7 +1,8 @@
 import { button as buttonPrimitive } from "@ui-sdk/core/button"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory, createRootMixin } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(buttonPrimitive)
+const createButton = /* @__PURE__ */ createPrimitiveFactory(buttonPrimitive)
+const button = /* @__PURE__ */ createRootMixin(buttonPrimitive)
 
-export const { Context, root, Present, State, useHandle } = parts
+export { button, createButton }
 export type * from "@ui-sdk/core/button"

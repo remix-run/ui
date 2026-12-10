@@ -1,9 +1,8 @@
 import { hoverCard as hoverCardPrimitive } from "@ui-sdk/core/hover-card"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(hoverCardPrimitive)
+const createHoverCard = /* @__PURE__ */ createPrimitiveFactory(hoverCardPrimitive)
 
-export const { Context, trigger, content, arrow, Present, State, useHandle } = parts
-
+export { createHoverCard }
 export { createHoverCardController, hoverCardPreset } from "@ui-sdk/core/hover-card"
 export type * from "@ui-sdk/core/hover-card"

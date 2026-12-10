@@ -4,38 +4,21 @@ import {
   type MenuItemIndicatorProps,
 } from "@ui-sdk/core/menu"
 import { menuCheckable } from "@ui-sdk/core/renderer"
-import { createMixins, createPartMixin, type SlotMixin } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(menuPrimitive)
+const createMenu = /* @__PURE__ */ createPrimitiveFactory<
+  typeof menuPrimitive,
+  {
+    "checkbox-item": MenuCheckboxItemProps
+    "item-indicator": MenuItemIndicatorProps
+  }
+>(menuPrimitive, {
+  features: {
+    "checkbox-item": menuCheckable,
+    "item-indicator": menuCheckable,
+  },
+})
 
-export const {
-  Context,
-  trigger,
-  content,
-  viewport,
-  item,
-  group,
-  groupLabel,
-  separator,
-  shortcut,
-  Present,
-  State,
-  useHandle,
-} = parts
-
-export const checkboxItem = /* @__PURE__ */ createPartMixin(
-  menuPrimitive,
-  "checkbox-item" as never,
-  Context,
-  menuCheckable
-) as unknown as SlotMixin<MenuCheckboxItemProps>
-
-export const itemIndicator = /* @__PURE__ */ createPartMixin(
-  menuPrimitive,
-  "item-indicator" as never,
-  Context,
-  menuCheckable
-) as unknown as SlotMixin<MenuItemIndicatorProps>
-
+export { createMenu }
 export { createMenuController } from "@ui-sdk/core/menu"
 export type * from "@ui-sdk/core/menu"

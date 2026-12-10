@@ -1,9 +1,8 @@
 import { pagination as paginationPrimitive } from "@ui-sdk/core/pagination"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(paginationPrimitive)
+const createPagination = /* @__PURE__ */ createPrimitiveFactory(paginationPrimitive)
 
-export const { Context, root, list, item, link, previous, next, first, last, ellipsis, Present, State, useHandle } = parts
-
+export { createPagination }
 export { createPaginationController, paginationRange } from "@ui-sdk/core/pagination"
 export type * from "@ui-sdk/core/pagination"

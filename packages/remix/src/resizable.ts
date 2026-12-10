@@ -1,9 +1,8 @@
 import { resizable as resizablePrimitive } from "@ui-sdk/core/resizable"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(resizablePrimitive)
+const createResizable = /* @__PURE__ */ createPrimitiveFactory(resizablePrimitive)
 
-export const { Context, root, panel, handle, Present, State, useHandle } = parts
-
+export { createResizable }
 export { createResizableController, resizableStorageKey } from "@ui-sdk/core/resizable"
 export type * from "@ui-sdk/core/resizable"

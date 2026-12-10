@@ -1,9 +1,8 @@
 import { segmentedControl as segmentedControlPrimitive } from "@ui-sdk/core/segmented-control"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(segmentedControlPrimitive)
+const createSegmentedControl = /* @__PURE__ */ createPrimitiveFactory(segmentedControlPrimitive)
 
-export const { Context, root, item, input, indicator, Present, State, useHandle } = parts
-
+export { createSegmentedControl }
 export { createSegmentedControlController } from "@ui-sdk/core/segmented-control"
 export type * from "@ui-sdk/core/segmented-control"

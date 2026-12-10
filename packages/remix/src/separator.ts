@@ -1,7 +1,8 @@
 import { separator as separatorPrimitive } from "@ui-sdk/core/separator"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory, createRootMixin } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(separatorPrimitive)
+const createSeparator = /* @__PURE__ */ createPrimitiveFactory(separatorPrimitive)
+const separator = /* @__PURE__ */ createRootMixin(separatorPrimitive)
 
-export const { Context, root, Present, State, useHandle } = parts
+export { createSeparator, separator }
 export type * from "@ui-sdk/core/separator"

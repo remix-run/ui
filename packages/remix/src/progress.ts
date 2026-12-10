@@ -1,7 +1,7 @@
 import { progress as progressPrimitive } from "@ui-sdk/core/progress"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(progressPrimitive)
+const createProgress = /* @__PURE__ */ createPrimitiveFactory(progressPrimitive)
 
-export const { Context, root, track, indicator, label, value, Present, State, useHandle } = parts
+export { createProgress }
 export type * from "@ui-sdk/core/progress"

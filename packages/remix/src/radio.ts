@@ -1,9 +1,8 @@
 import { radioGroup as radioGroupPrimitive } from "@ui-sdk/core/radio"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(radioGroupPrimitive)
+const createRadioGroup = /* @__PURE__ */ createPrimitiveFactory(radioGroupPrimitive)
 
-export const { Context, group, root, input, indicator, Present, State, useHandle } = parts
-
+export { createRadioGroup }
 export { createRadioGroupController } from "@ui-sdk/core/radio"
 export type * from "@ui-sdk/core/radio"

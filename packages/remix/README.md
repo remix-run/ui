@@ -1,105 +1,144 @@
-# @ui-sdk/remix
+# `@ui-sdk/remix`
 
-Mixin-first [UI SDK](https://ui-sdk.dev) adapter for [Remix](https://remix.run) components (`@remix-run/component`).
+Remix adapter for `@ui-sdk/core`. Create a behavior in setup with `handle`, pass callbacks (`onChange`, `onPresent`) to schedule `handle.update()`, read slot state/presence directly on the behavior, and attach mixins from `.mix`.
 
-## Install
-
-```bash
-npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
-```
-
-## Usage
-
-### Custom primitives with `createMixins`
-
-Define behavior once in `@ui-sdk/core`, then bind every slot directly to native HTML elements with Remix's `mix` prop:
+## Dialog
 
 ```tsx
-import { createFocusRecovery, definePrimitive } from "@ui-sdk/core"
-import { createMixins } from "@ui-sdk/remix/primitive"
+import type { Handle } from "@remix-run/component"
+import { createDialog } from "@ui-sdk/remix/dialog"
 
-const searchField = definePrimitive({
-  name: "search-field",
-  state: () => ({ value: "" }),
-  api: (context) => ({
-    set: (value: string) => context.store.set({ value }),
-    recovery: createFocusRecovery({ fallback: () => context.element("input") }),
-  }),
-  slots: (slot) => ({
-    input: slot({
-      attrs: (state) => ({ value: state.value }),
-      on: {
-        input: (event, { api }) =>
-          api.set((event.target as HTMLInputElement).value),
-      },
-    }),
-    clear: slot({
-      present: (state) => state.value !== "",
-      attrs: () => ({ type: "button" }),
-      press: ({ api }) => api.set(""),
-      bind: (el, part) => part.api.recovery.bind(el, part),
-    }),
-  }),
-})
+export function DeleteDialog(handle: Handle) {
+  let dialog = createDialog(handle, {
+    onPresent: () => handle.update(),
+  })
+  let { trigger, backdrop, content, title, description, close } = dialog.mix
 
-const search = createMixins(searchField)
-
-export function Search() {
   return () => (
-    <search.Context>
-      <input mix={search.input()} placeholder="Search" />
-      <search.Present slot="clear">
-        <button mix={search.clear()}>Clear</button>
-      </search.Present>
-    </search.Context>
+    <>
+      <button mix={trigger()}>Delete project</button>
+
+      {dialog.open && (
+        <>
+          <div class="backdrop" mix={backdrop()} />
+          <div class="dialog" mix={content()}>
+            <h2 mix={title()}>Delete project?</h2>
+            <p mix={description()}>This cannot be undone.</p>
+            <button mix={close()}>Cancel</button>
+          </div>
+        </>
+      )}
+    </>
   )
 }
 ```
 
-### Built-in primitives
-
-Multi-part primitives export `Context`, one mixin per slot, `Present`, `State`, and `useHandle`:
+## Tabs
 
 ```tsx
-import * as tabs from "@ui-sdk/remix/tabs"
+import type { Handle } from "@remix-run/component"
+import { createTabs } from "@ui-sdk/remix/tabs"
 
-export function SettingsTabs() {
+export function SettingsTabs(handle: Handle) {
+  let tabs = createTabs(handle, {
+    defaultValue: "account",
+    onPresent: () => handle.update(),
+  })
+  let { root, list, tab, panel } = tabs.mix
+
   return () => (
-    <tabs.Context defaultValue="account">
-      <div mix={tabs.root()}>
-        <div mix={tabs.list()} aria-label="Settings">
-          <button mix={tabs.tab({ value: "account" })}>Account</button>
-          <button mix={tabs.tab({ value: "billing" })}>Billing</button>
-        </div>
-        <tabs.Present slot="panel" props={{ value: "account" }}>
-          <div mix={tabs.panel({ value: "account" })}>Account settings</div>
-        </tabs.Present>
-        <tabs.Present slot="panel" props={{ value: "billing" }}>
-          <div mix={tabs.panel({ value: "billing" })}>Billing settings</div>
-        </tabs.Present>
+    <div mix={root()}>
+      <div mix={list()} aria-label="Settings">
+        <button mix={tab("account")}>Account</button>
+        <button mix={tab("billing")}>Billing</button>
       </div>
-    </tabs.Context>
+
+      {tabs.panel("account").present && (
+        <div mix={panel("account")}>Account settings</div>
+      )}
+      {tabs.panel("billing").present && (
+        <div mix={panel("billing")}>Billing settings</div>
+      )}
+    </div>
   )
 }
 ```
 
-Single-slot primitives like `button` also work standalone without a `<Context>` wrapper:
+## Select
 
 ```tsx
-import * as button from "@ui-sdk/remix/button"
+import type { Handle } from "@remix-run/component"
+import { createSelect } from "@ui-sdk/remix/select"
+
+const plans = [
+  { value: "free", label: "Free" },
+  { value: "pro", label: "Pro" },
+  { value: "enterprise", label: "Enterprise" },
+]
+
+export function PlanSelect(handle: Handle) {
+  let select = createSelect(handle, {
+    defaultValue: "pro",
+    items: plans,
+    onChange: () => handle.update(),
+  })
+  let { trigger, value, content, item } = select.mix
+
+  return () => (
+    <>
+      <button aria-label="Plan" mix={trigger()}>
+        <span mix={value()}>{select.value.label}</span>
+      </button>
+
+      {select.open && (
+        <div class="popup" mix={content()}>
+          {plans.map((plan) => (
+            <div key={plan.value} mix={item(plan.value, { label: plan.label })}>
+              {plan.label}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+```
+
+## Child component subscriptions & item lookup
+
+```tsx
+function MenuItem(handle: Handle<{ menu: Menu; value: string; label: string }>) {
+  let { menu, value } = handle.props
+  let item = menu.item(value)
+
+  menu.on(handle, {
+    highlight({ previous, current }) {
+      if (previous === value || current === value) handle.update()
+    },
+  })
+
+  return () => (
+    <div mix={menu.mix.item(value)}>
+      {item.highlighted ? "→ " : ""}
+      {handle.props.label}
+    </div>
+  )
+}
+```
+
+## Standalone single-element mixins
+
+Single-slot root primitives (`button`, `input`, `textarea`, `label`, `separator`, `menubar`) also export a standalone mixin:
+
+```tsx
+import { css } from "@remix-run/component"
+import { button } from "@ui-sdk/remix/button"
 
 export function SaveButton() {
   return () => (
-    <button mix={button.root({ action: () => save() })}>Save</button>
+    <button mix={[css({ padding: "8px 16px" }), button({ action: save })]}>
+      Save
+    </button>
   )
 }
-```
-
-### Agent Bridge
-
-```ts
-import { createAgent } from "@ui-sdk/remix/agent"
-
-const agent = createAgent()
-const state = agent.snapshot()
 ```

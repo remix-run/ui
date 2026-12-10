@@ -1,9 +1,8 @@
 import { imageCropper as imageCropperPrimitive } from "@ui-sdk/core/image-cropper"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(imageCropperPrimitive)
+const createImageCropper = /* @__PURE__ */ createPrimitiveFactory(imageCropperPrimitive)
 
-export const { Context, root, viewport, image, selection, grid, handle, zoom, rotate, flip, Present, State, useHandle } = parts
-
+export { createImageCropper }
 export { createImageCropperController } from "@ui-sdk/core/image-cropper"
 export type * from "@ui-sdk/core/image-cropper"

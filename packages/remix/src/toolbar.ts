@@ -1,9 +1,8 @@
 import { toolbar as toolbarPrimitive } from "@ui-sdk/core/toolbar"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(toolbarPrimitive)
+const createToolbar = /* @__PURE__ */ createPrimitiveFactory(toolbarPrimitive)
 
-export const { Context, root, button, link, input, group, separator, Present, State, useHandle } = parts
-
+export { createToolbar }
 export { createToolbarController } from "@ui-sdk/core/toolbar"
 export type * from "@ui-sdk/core/toolbar"

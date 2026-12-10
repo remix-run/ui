@@ -1,8 +1,26 @@
 import { createRoot, on, type Handle } from "@remix-run/component"
-import * as menu from "../src/menu.ts"
+import { createMenu } from "../src/menu.ts"
 import { exposeLayers } from "tests/fixtures/perf.ts"
 
 exposeLayers()
+
+function MenuBlock(handle: Handle) {
+  const menu = createMenu(handle, { onPresent: () => handle.update() })
+  const { trigger, content, item } = menu.mix
+
+  return () => (
+    <>
+      <button mix={trigger()}>File</button>
+      {menu.open ? (
+        <div class="popup" mix={content()}>
+          <div mix={item("new")}>New</div>
+          <div mix={item("open")}>Open</div>
+          <div mix={item("save")}>Save</div>
+        </div>
+      ) : null}
+    </>
+  )
+}
 
 function Fixture(handle: Handle) {
   let mounted = true
@@ -18,18 +36,7 @@ function Fixture(handle: Handle) {
       >
         Toggle
       </button>
-      {mounted ? (
-        <menu.Context>
-          <button mix={menu.trigger()}>File</button>
-          <menu.Present slot="content">
-            <div class="popup" mix={menu.content()}>
-              <div mix={menu.item({ value: "new" })}>New</div>
-              <div mix={menu.item({ value: "open" })}>Open</div>
-              <div mix={menu.item({ value: "save" })}>Save</div>
-            </div>
-          </menu.Present>
-        </menu.Context>
-      ) : null}
+      {mounted ? <MenuBlock /> : null}
     </div>
   )
 }

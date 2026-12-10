@@ -1,7 +1,7 @@
 import { meter as meterPrimitive } from "@ui-sdk/core/meter"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(meterPrimitive)
+const createMeter = /* @__PURE__ */ createPrimitiveFactory(meterPrimitive)
 
-export const { Context, root, track, indicator, label, value, Present, State, useHandle } = parts
+export { createMeter }
 export type * from "@ui-sdk/core/meter"

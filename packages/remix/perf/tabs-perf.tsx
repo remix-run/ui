@@ -1,56 +1,67 @@
 import { createRoot, type Handle } from "@remix-run/component"
-import * as tabs from "../src/tabs.ts"
+import { createTabs } from "../src/tabs.ts"
 import { perfItems, perfSize } from "tests/fixtures/perf.ts"
 
 const items = perfItems(perfSize())
 const controlled = new URLSearchParams(location.search).has("controlled")
 
+type Tabs = ReturnType<typeof createTabs>
+
+function TabPanels(handle: Handle<{ tabs: Tabs }>) {
+  handle.props.tabs.on(handle, { present: () => handle.update() })
+
+  return () => {
+    const { tabs } = handle.props
+    const panels = []
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (tabs.panel(item.value).present) {
+        panels.push(
+          <div key={item.value} class="panel" mix={tabs.mix.panel(item.value)}>
+            {item.label} content.
+          </div>
+        )
+      }
+    }
+    return panels
+  }
+}
+
 function Fixture(handle: Handle) {
   let value = items[0].value
+  const tabs = createTabs(
+    handle,
+    controlled
+      ? {
+          value,
+          onValueChange: (next) => {
+            value = next ?? items[0].value
+            tabs.instance.setOptions({ value })
+            handle.update()
+          },
+        }
+      : { defaultValue: items[0].value }
+  )
+  const { root, list, tab } = tabs.mix
 
   return () => (
     <div class="fixture">
       <button>Before</button>
-      <tabs.Context
-        {...(controlled
-          ? {
-              value,
-              onValueChange: (next: string | null) => {
-                value = next ?? items[0].value
-                handle.update()
-              },
-            }
-          : { defaultValue: items[0].value })}
-      >
-        <div class="tabs" mix={tabs.root()}>
-          <div
-            class="tablist"
-            aria-label="Pages"
-            style={{ flexWrap: "wrap" }}
-            mix={tabs.list()}
-          >
-            {items.map((item) => (
-              <button
-                key={item.value}
-                class="tab"
-                mix={tabs.tab({ value: item.value })}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+      <div class="tabs" mix={root()}>
+        <div
+          class="tablist"
+          aria-label="Pages"
+          style={{ flexWrap: "wrap" }}
+          mix={list()}
+        >
           {items.map((item) => (
-            <tabs.Present key={item.value} slot="panel" props={{ value: item.value }}>
-              <div
-                class="panel"
-                mix={tabs.panel({ value: item.value })}
-              >
-                {item.label} content.
-              </div>
-            </tabs.Present>
+            <button key={item.value} class="tab" mix={tab(item.value)}>
+              {item.label}
+            </button>
           ))}
         </div>
-      </tabs.Context>
+        <TabPanels tabs={tabs} />
+      </div>
       {controlled ? <p>Showing {value}</p> : null}
       <button>After</button>
     </div>

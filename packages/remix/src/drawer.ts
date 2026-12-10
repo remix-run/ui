@@ -1,9 +1,8 @@
 import { drawer as drawerPrimitive } from "@ui-sdk/core/drawer"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(drawerPrimitive)
+const createDrawer = /* @__PURE__ */ createPrimitiveFactory(drawerPrimitive)
 
-export const { Context, trigger, title, description, close, shortcut, backdrop, viewport, content, handle, outlet, Present, State, useHandle } = parts
-
+export { createDrawer }
 export { createDrawerController, sheetPhysics } from "@ui-sdk/core/drawer"
 export type * from "@ui-sdk/core/drawer"

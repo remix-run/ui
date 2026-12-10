@@ -1,7 +1,7 @@
 import { avatar as avatarPrimitive } from "@ui-sdk/core/avatar"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(avatarPrimitive)
+const createAvatar = /* @__PURE__ */ createPrimitiveFactory(avatarPrimitive)
 
-export const { Context, root, image, fallback, Present, State, useHandle } = parts
+export { createAvatar }
 export type * from "@ui-sdk/core/avatar"

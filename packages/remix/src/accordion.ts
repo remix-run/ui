@@ -1,9 +1,8 @@
 import { accordion as accordionPrimitive } from "@ui-sdk/core/accordion"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const parts = /* @__PURE__ */ createMixins(accordionPrimitive)
+const createAccordion = /* @__PURE__ */ createPrimitiveFactory(accordionPrimitive)
 
-export const { Context, root, item, header, trigger, panel, Present, State, useHandle } = parts
-
+export { createAccordion }
 export { createAccordionController } from "@ui-sdk/core/accordion"
 export type * from "@ui-sdk/core/accordion"
