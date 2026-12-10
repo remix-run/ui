@@ -1,22 +1,14 @@
+import { menu as menuPrimitive } from "@ui-sdk/core/menu"
 import {
-  menu as menuPrimitive,
-  type MenuCheckboxItemProps,
-  type MenuItemIndicatorProps,
-} from "@ui-sdk/core/menu"
-import { menuCheckable } from "@ui-sdk/core/renderer"
+  menuArrow,
+  menuCheckable,
+  menuContextTrigger,
+  menuItemIcons,
+} from "@ui-sdk/core/renderer"
 import { createPrimitiveFactory } from "./use-primitive.tsx"
 
-const createMenu = /* @__PURE__ */ createPrimitiveFactory<
-  typeof menuPrimitive,
-  {
-    "checkbox-item": MenuCheckboxItemProps
-    "item-indicator": MenuItemIndicatorProps
-  }
->(menuPrimitive, {
-  features: {
-    "checkbox-item": menuCheckable,
-    "item-indicator": menuCheckable,
-  },
+const createMenu = /* @__PURE__ */ createPrimitiveFactory(menuPrimitive, {
+  features: [menuArrow, menuCheckable, menuContextTrigger, menuItemIcons],
 })
 
 export { createMenu }

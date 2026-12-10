@@ -15,25 +15,37 @@ type PreferencesProps = {
 function Preferences(handle: Handle<PreferencesProps>) {
   let mounted = false
   let element: HTMLDivElement | undefined
-  let values = handle.props.preferences.map((p) => p.initialState.value)
+  const values = new Map<PreferenceLike, string>()
   let currentList: readonly PreferenceLike[] = []
   let stop = () => {}
+
+  function apply(list: readonly PreferenceLike[], shouldUpdate: boolean) {
+    let localChanged = false
+    for (const preference of list) {
+      const next = preference.get().value
+      if (!preference.global && values.get(preference) !== next) {
+        localChanged = true
+      }
+      values.set(preference, next)
+      ;(preference.global ? document.documentElement : element)?.setAttribute(
+        preference.attribute,
+        next
+      )
+    }
+    if (shouldUpdate && localChanged) {
+      handle.update()
+    }
+  }
 
   function follow(list: readonly PreferenceLike[]) {
     stop()
     currentList = list
-    const read = () => {
-      values = list.map((p) => p.get().value)
-      for (const preference of list) {
-        ;(preference.global ? document.documentElement : element)?.setAttribute(
-          preference.attribute,
-          preference.get().value
-        )
-      }
-      handle.update()
-    }
-    const stops = list.map((p) => p.subscribe(read))
-    read()
+    let subscribing = true
+    const stops = list.map((p) =>
+      p.subscribe(() => apply(currentList, !subscribing))
+    )
+    subscribing = false
+    apply(list, true)
     stop = () => stops.forEach((fn) => fn())
   }
 
@@ -43,7 +55,7 @@ function Preferences(handle: Handle<PreferencesProps>) {
     }
     mounted = true
     follow(handle.props.preferences)
-    handle.signal.addEventListener("abort", () => stop())
+    handle.signal.addEventListener("abort", () => stop(), { once: true })
   })
 
   return () => {
@@ -55,18 +67,18 @@ function Preferences(handle: Handle<PreferencesProps>) {
     ) {
       handle.queueTask(() => {
         if (!handle.signal.aborted) {
-          follow(preferences)
+          follow(handle.props.preferences)
         }
       })
     }
 
     const attrs: Record<string, string> = {}
-    preferences.forEach((preference, index) => {
+    for (const preference of preferences) {
       if (!preference.global) {
         attrs[preference.attribute] =
-          values[index] ?? preference.initialState.value
+          values.get(preference) ?? preference.initialState.value
       }
-    })
+    }
 
     return (
       <div
@@ -107,12 +119,16 @@ function usePreference<State>(
       state = preference.get()
       handle.update()
     })
+    if (handle.signal.aborted) {
+      stop()
+      return
+    }
     const current = preference.get()
     if (current !== state) {
       state = current
       handle.update()
     }
-    handle.signal.addEventListener("abort", () => stop())
+    handle.signal.addEventListener("abort", () => stop(), { once: true })
   })
 
   return () => state

@@ -12,7 +12,6 @@ import type {
 import {
   attrs as partAttrs,
   bind,
-  conditional,
   directNames,
   partState,
   present as isPresent,
@@ -38,7 +37,6 @@ const isBrowser = typeof document !== "undefined"
 const scopeCounts = new WeakMap<object, number>()
 const factoryCache = new WeakMap<Primitive, unknown>()
 const parsedStyles = new Map<string, Record<string, string>>()
-const buses = new WeakMap<PrimitiveInstance, ListenerBus>()
 
 let fallbackId = 0
 
@@ -46,7 +44,7 @@ const camel = (name: string) =>
   name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
 
 function nextScopeId(scope?: LifecycleScope) {
-  if (!scope?.id) {
+  if (!scope?.id || scope.id === "ssr-mixin") {
     return `ui-sdk-${++fallbackId}`
   }
   const n = scopeCounts.get(scope) ?? 0
@@ -70,10 +68,13 @@ function parseStyle(css: string) {
   style = {}
   for (const decl of css.split(";")) {
     const i = decl.indexOf(":")
-    if (i === -1) {
+    if (i <= 0) {
       continue
     }
     const name = decl.slice(0, i).trim()
+    if (!name) {
+      continue
+    }
     style[name.startsWith("--") ? name : camel(name)] = decl.slice(i + 1).trim()
   }
   if (parsedStyles.size >= 500) {
@@ -87,13 +88,18 @@ function parseStyle(css: string) {
 function sameAttrs(a: Attrs, b: Attrs, skip?: readonly string[]) {
   let count = 0
   for (const k in a) {
+    if (skip?.includes(k)) {
+      continue
+    }
     count++
-    if ((a[k] !== b[k] || !(k in b)) && !skip?.includes(k)) {
+    if (a[k] !== b[k] || !(k in b)) {
       return false
     }
   }
-  for (const _ in b) {
-    count--
+  for (const k in b) {
+    if (!skip?.includes(k)) {
+      count--
+    }
   }
   return count === 0
 }
@@ -105,7 +111,7 @@ function sameProps(a: Record<string, unknown>, b: Record<string, unknown>) {
   let count = 0
   for (const k in a) {
     count++
-    if (a[k] !== b[k]) {
+    if (a[k] !== b[k] || !(k in b)) {
       return false
     }
   }
@@ -137,25 +143,35 @@ function mergeStyle(partStyle: string, authorStyle: unknown) {
   return partStyle
 }
 
+function hasAuthoredProp(hostProps: ElementProps, name: string) {
+  if (hostProps[name] !== undefined) {
+    return true
+  }
+  for (const k in hostProps) {
+    if (k.toLowerCase() === name && hostProps[k] !== undefined) {
+      return true
+    }
+  }
+  return false
+}
+
 function buildSlotProps(
   rawAttrs: Attrs,
   hostProps: ElementProps,
-  direct: readonly string[] | undefined,
   hasHostId: boolean,
   otherHostProps: boolean
 ) {
   const yielded = otherHostProps
-    ? yieldToAuthor(rawAttrs, (name) => hostProps[name] !== undefined)
+    ? yieldToAuthor(rawAttrs, (name) => hasAuthoredProp(hostProps, name))
     : rawAttrs
   const next: ElementProps = {}
   for (const k in yielded) {
     const v = yielded[k]
-    if (v === undefined || direct?.includes(k) || (k === "id" && hasHostId)) {
+    if (v === undefined || (k === "id" && hasHostId)) {
       continue
     }
     if (k === "class") {
-      const existing = hostProps.class ?? hostProps.className
-      next.class = existing ? `${existing} ${v}` : v
+      next.class = hostProps.class ? `${hostProps.class} ${v}` : v
     } else if (k === "style") {
       next.style = mergeStyle(v, hostProps.style)
     } else {
@@ -202,103 +218,128 @@ type CamelCase<S extends string> = S extends `${infer Head}-${infer Tail}`
   ? `${Head}${Capitalize<CamelCase<Tail>>}`
   : S
 
-type ExtraSlotProps = Record<string, Record<string, unknown>>
-
-type ValueOf<Props> = Props extends { value: infer V } ? V : never
+type ValueOf<Props> = "value" extends keyof Props
+  ? Exclude<Props["value"], undefined>
+  : never
 
 type ValueShorthand<Props> = ValueOf<Props> extends string | number
   ? ValueOf<Props>
   : string | number
 
+type ShorthandArgs<Props> = {} extends Omit<Props, "value">
+  ? [value: ValueShorthand<Props>, props?: Omit<Props, "value">]
+  : [value: ValueShorthand<Props>, props: Omit<Props, "value">]
+
 type SlotMixin<Props> = [ValueOf<Props>] extends [never]
   ? {} extends Props
     ? (props?: Props) => MixinDescriptor<HTMLElement, any, ElementProps>
     : (props: Props) => MixinDescriptor<HTMLElement, any, ElementProps>
-  : {
-      (props: Props): MixinDescriptor<HTMLElement, any, ElementProps>
-      (
-        value: ValueShorthand<Props>,
-        props?: Omit<Props, "value">
-      ): MixinDescriptor<HTMLElement, any, ElementProps>
-    }
-
-type SlotLookup<P extends Primitive, Extra extends ExtraSlotProps = {}> = {
-  [S in SlotName<P>]: PropsOf<P, S>
-} & Extra
-
-type AllSlotName<P extends Primitive, Extra extends ExtraSlotProps = {}> =
-  keyof SlotLookup<P, Extra> & string
-
-type SlotStateResult<P extends Primitive, S extends string> = S extends SlotName<P>
-  ? StateOf<P, S>
-  : Record<string, unknown>
+  : {} extends Props
+    ? {
+        (props?: Props): MixinDescriptor<HTMLElement, any, ElementProps>
+        (
+          ...args: ShorthandArgs<Props>
+        ): MixinDescriptor<HTMLElement, any, ElementProps>
+      }
+    : {
+        (props: Props): MixinDescriptor<HTMLElement, any, ElementProps>
+        (
+          ...args: ShorthandArgs<Props>
+        ): MixinDescriptor<HTMLElement, any, ElementProps>
+      }
 
 type SlotView<State> = Readonly<State> & {
   readonly present: boolean
   readonly state: Readonly<State>
 }
 
-type SlotLookupFn<Props, State> = {} extends Props
-  ? SlotView<State> & ((props?: Props) => SlotView<State>)
-  : [ValueOf<Props>] extends [never]
-    ? (props: Props) => SlotView<State>
+type SlotLookupFn<Props, State> = [ValueOf<Props>] extends [never]
+  ? {} extends Props
+    ? SlotView<State> & ((props?: Props) => SlotView<State>)
+    : (props: Props) => SlotView<State>
+  : {} extends Props
+    ? SlotView<State> & {
+        (props?: Props): SlotView<State>
+        (...args: ShorthandArgs<Props>): SlotView<State>
+      }
     : {
         (props: Props): SlotView<State>
-        (
-          value: ValueShorthand<Props>,
-          props?: Omit<Props, "value">
-        ): SlotView<State>
+        (...args: ShorthandArgs<Props>): SlotView<State>
       }
 
-type SlotMixins<P extends Primitive, Extra extends ExtraSlotProps = {}> = {
-  [S in AllSlotName<P, Extra> as CamelCase<S>]: SlotMixin<
-    SlotLookup<P, Extra>[S]
+type SlotMixins<P extends Primitive> = {
+  [S in SlotName<P> as CamelCase<S & string>]: SlotMixin<PropsOf<P, S>>
+}
+
+type SlotLookups<P extends Primitive> = {
+  [S in SlotName<P> as CamelCase<S & string>]: SlotLookupFn<
+    PropsOf<P, S>,
+    StateOf<P, S>
   >
 }
 
-type SlotLookups<P extends Primitive, Extra extends ExtraSlotProps = {}> = {
-  [S in AllSlotName<P, Extra> as CamelCase<S>]: SlotLookupFn<
-    SlotLookup<P, Extra>[S],
-    SlotStateResult<P, S>
-  >
+type HasOpen<P extends Primitive> = TypesOf<P>["state"] extends {
+  open: boolean
 }
-
-type HasOpen<P extends Primitive> = "content" extends SlotName<P>
   ? true
-  : TypesOf<P>["state"] extends { open: boolean }
-    ? true
-    : false
+  : false
 
 type OpenField<P extends Primitive> = HasOpen<P> extends true
   ? { readonly open: boolean }
   : {}
 
-type PrimitiveBehavior<P extends Primitive, Extra extends ExtraSlotProps = {}> =
-  SlotLookups<P, Extra> &
-    OpenField<P> & {
-      readonly mix: SlotMixins<P, Extra>
-      readonly instance: ReturnType<P>
-      readonly api: TypesOf<P>["api"]
-      readonly state: TypesOf<P>["state"]
-      on: (scope: LifecycleScope, callbacks: BehaviorCallbacks) => () => void
-    }
+type PrimitiveBehavior<P extends Primitive> = SlotLookups<P> &
+  OpenField<P> & {
+    readonly mix: SlotMixins<P>
+    readonly instance: ReturnType<P>
+    readonly api: TypesOf<P>["api"]
+    readonly state: TypesOf<P>["state"]
+    on: (scope: LifecycleScope, callbacks: BehaviorCallbacks) => () => void
+  }
 
-type PrimitiveFactory<P extends Primitive, Extra extends ExtraSlotProps = {}> =
-  {} extends OptionsOf<P>
-    ? (
-        scope: LifecycleScope,
-        options?: CreateOptions<P>
-      ) => PrimitiveBehavior<P, Extra>
-    : (
-        scope: LifecycleScope,
-        options: CreateOptions<P>
-      ) => PrimitiveBehavior<P, Extra>
+type PrimitiveFactory<P extends Primitive> = {} extends OptionsOf<P>
+  ? (
+      scope: LifecycleScope,
+      options?: CreateOptions<P>
+    ) => PrimitiveBehavior<P>
+  : (
+      scope: LifecycleScope,
+      options: CreateOptions<P>
+    ) => PrimitiveBehavior<P>
 
-type FactoryConfig<Extra extends ExtraSlotProps = {}> = {
-  features?: { [K in keyof Extra]?: Feature }
+type FactoryConfig = {
+  features?: readonly Feature[]
 }
 
 type ListenerBus = ReturnType<typeof createListenerBus>
+
+const presenceKeys = [
+  "mounted",
+  "open",
+  "prepared",
+  "exiting",
+  "kept",
+  "presentation",
+  "expanded",
+  "value",
+] as const
+
+function presenceChanged(
+  before: Record<string, unknown>,
+  next: Record<string, unknown>,
+  trackedKeys: readonly string[]
+) {
+  if (trackedKeys.length === 0) {
+    return true
+  }
+  for (let i = 0; i < trackedKeys.length; i++) {
+    const k = trackedKeys[i]
+    if (before[k] !== next[k]) {
+      return true
+    }
+  }
+  return false
+}
 
 function createListenerBus(
   instance: PrimitiveInstance,
@@ -309,61 +350,57 @@ function createListenerBus(
   const highlight: ((detail: HighlightDetail) => void)[] = []
   let unsub: (() => void) | undefined
   let prev = instance.get() as Record<string, unknown>
-  let prevVersion = renderVersion(instance)
-  const hasPopup = "mounted" in prev || "open" in prev
-  const hasPanels = "exiting" in prev || "kept" in prev
+  const trackedKeys = presenceKeys.filter((k) => k in prev)
 
   function ensureSubscribed() {
-    if (unsub || !isBrowser) {
+    if (unsub || !isBrowser || ownerSignal?.aborted) {
       return
     }
     prev = instance.get() as Record<string, unknown>
-    prevVersion = renderVersion(instance)
-    unsub = instance.subscribe(() => {
+    unsub = (
+      instance.subscribe as (
+        listener: (liveOnly?: boolean) => void
+      ) => () => void
+    )((liveOnly) => {
       const next = instance.get() as Record<string, unknown>
       const before = prev
       prev = next
-      const version = renderVersion(instance)
-      const liveOnly = version === prevVersion
-      prevVersion = version
 
       if (highlight.length > 0 && before.highlighted !== next.highlighted) {
         const detail = {
           previous: before.highlighted,
           current: next.highlighted,
         }
-        for (let i = 0; i < highlight.length; i++) {
-          highlight[i](detail)
+        const snap = highlight.slice()
+        for (let i = 0; i < snap.length; i++) {
+          snap[i](detail)
         }
       }
       if (liveOnly) {
         return
       }
-      if (present.length > 0) {
-        const changed = hasPopup
-          ? before.mounted !== next.mounted ||
-            before.open !== next.open ||
-            before.prepared !== next.prepared
-          : hasPanels
-            ? before.value !== next.value ||
-              before.exiting !== next.exiting ||
-              before.kept !== next.kept
-            : true
-        if (changed) {
-          for (let i = 0; i < present.length; i++) {
-            present[i]()
-          }
+      if (present.length > 0 && presenceChanged(before, next, trackedKeys)) {
+        const snap = present.slice()
+        for (let i = 0; i < snap.length; i++) {
+          snap[i]()
         }
       }
-      for (let i = 0; i < change.length; i++) {
-        change[i]()
+      if (change.length > 0) {
+        const snap = change.slice()
+        for (let i = 0; i < snap.length; i++) {
+          snap[i]()
+        }
       }
     })
-    ownerSignal?.addEventListener("abort", () => {
-      unsub?.()
-      unsub = undefined
-      change.length = present.length = highlight.length = 0
-    })
+    ownerSignal?.addEventListener(
+      "abort",
+      () => {
+        unsub?.()
+        unsub = undefined
+        change.length = present.length = highlight.length = 0
+      },
+      { once: true }
+    )
   }
 
   function drop<T>(list: T[], fn: T) {
@@ -374,10 +411,14 @@ function createListenerBus(
   }
 
   return {
-    hasPresent: () => present.length > 0,
     add(scope: LifecycleScope | undefined, callbacks: BehaviorCallbacks) {
       const { change: onC, present: onP, highlight: onH } = callbacks
-      if (!isBrowser || scope?.signal?.aborted || (!onC && !onP && !onH)) {
+      if (
+        !isBrowser ||
+        ownerSignal?.aborted ||
+        scope?.signal?.aborted ||
+        (!onC && !onP && !onH)
+      ) {
         return () => {}
       }
       ensureSubscribed()
@@ -405,6 +446,7 @@ function createListenerBus(
         if (onH) {
           drop(highlight, onH)
         }
+        scope?.signal?.removeEventListener("abort", stop)
       }
       scope?.signal?.addEventListener("abort", stop, { once: true })
       return stop
@@ -417,15 +459,43 @@ type SlotCache = {
   slotProps: Record<string, unknown>
   cls: unknown
   clsName: unknown
-  style: unknown
+}
+
+function resolveKeyProps(
+  instance: PrimitiveInstance,
+  slotProps: Record<string, unknown>,
+  needsId: boolean,
+  needsKey: boolean,
+  fallbackPartId: string
+) {
+  if (slotProps.id !== undefined) {
+    return slotProps
+  }
+  if (needsKey && slotProps.value !== undefined) {
+    const internal = (
+      instance.api as { internal?: { keyOf?: (v: unknown) => string } }
+    )?.internal
+    if (internal?.keyOf) {
+      return { ...slotProps, id: internal.keyOf(slotProps.value) }
+    }
+  }
+  if (needsId && slotProps.value === undefined) {
+    return { ...slotProps, id: fallbackPartId }
+  }
+  return slotProps
 }
 
 function createSlotRuntime(
   handle: MixinHandle<HTMLElement, ElementProps>,
   slotName: string,
+  slotSchema: Record<string, unknown> | undefined,
   feature?: Feature,
   onRemove?: () => void
 ) {
+  const needsId = slotSchema?.id === "id"
+  const needsKey = slotSchema?.value === "key"
+  const fallbackPartId = `p-${handle.id}`
+
   let currentInstance: PrimitiveInstance | undefined
   let currentPart: Part | undefined
   let currentSlotProps: Record<string, unknown> = empty
@@ -443,11 +513,15 @@ function createSlotRuntime(
   let unbind: (() => void) | undefined
 
   function bindNode(node: HTMLElement) {
-    boundNode = node
-    if (!currentPart || (boundPart === currentPart && unbind)) {
+    if (!currentPart) {
+      boundNode = node
+      return
+    }
+    if (boundNode === node && boundPart === currentPart && unbind) {
       return
     }
     unbind?.()
+    boundNode = node
     boundPart = currentPart
     unbind = bind(currentPart, node, host)
   }
@@ -464,7 +538,6 @@ function createSlotRuntime(
     }
     unsubscribe?.()
     currentKeys = nextKeys
-    const hasPresent = conditional(part)
     unsubscribe = subscribe(
       part,
       (liveOnly) => {
@@ -476,19 +549,11 @@ function createSlotRuntime(
           return
         }
         lastVersion = version
-        dirty = true
-        if (
-          hasPresent &&
-          buses.get(instance)?.hasPresent() &&
-          !isPresent(part, currentSlotProps)
-        ) {
-          return
-        }
         const nextAttrs = partAttrs(part, currentSlotProps)
         if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(part))) {
-          dirty = false
           return
         }
+        dirty = true
         pending = { attrs: nextAttrs, version, part, props: currentSlotProps }
         void handle.update()
       },
@@ -499,23 +564,34 @@ function createSlotRuntime(
   if (isBrowser) {
     handle.addEventListener("insert", (event) => {
       bindNode(event.node)
-      if (currentPart && currentInstance) {
-        syncSub(currentInstance, currentPart, currentSlotProps, false)
-        const direct = directNames(currentPart)
-        if (
-          renderVersion(currentInstance) === lastVersion &&
-          (!direct || direct.length === 0) &&
-          cached
-        ) {
-          dirty = false
-        } else {
-          dirty = true
-          cached = undefined
-        }
-      } else {
+      if (!currentPart || !currentInstance) {
         dirty = true
         cached = undefined
+        return
       }
+      syncSub(currentInstance, currentPart, currentSlotProps, false)
+      const version = renderVersion(currentInstance)
+      if (version === lastVersion && cached) {
+        dirty = false
+        return
+      }
+      lastVersion = version
+      const nextAttrs = partAttrs(currentPart, currentSlotProps)
+      if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(currentPart))) {
+        if (cached) {
+          dirty = false
+        }
+        return
+      }
+      dirty = true
+      cached = undefined
+      pending = {
+        attrs: nextAttrs,
+        version,
+        part: currentPart,
+        props: currentSlotProps,
+      }
+      void handle.update()
     })
 
     handle.addEventListener("remove", () => {
@@ -523,6 +599,9 @@ function createSlotRuntime(
       unbind?.()
       unsubscribe = unbind = boundPart = boundNode = undefined
       currentPart = currentInstance = lastAttrs = cached = pending = undefined
+      currentSlotProps = empty
+      currentKeys = ""
+      lastVersion = -1
       dirty = true
       onRemove?.()
     })
@@ -530,9 +609,16 @@ function createSlotRuntime(
 
   return (
     instance: PrimitiveInstance,
-    slotProps: Record<string, unknown>,
+    rawSlotProps: Record<string, unknown>,
     hostProps: ElementProps
   ) => {
+    const slotProps = resolveKeyProps(
+      instance,
+      rawSlotProps,
+      needsId,
+      needsKey,
+      fallbackPartId
+    )
     if (
       isBrowser &&
       boundNode &&
@@ -543,7 +629,6 @@ function createSlotRuntime(
       sameProps(slotProps, cached.slotProps) &&
       hostProps.class === cached.cls &&
       hostProps.className === cached.clsName &&
-      hostProps.style === cached.style &&
       !hasOtherHostProps(hostProps)
     ) {
       return createElement(handle.element, cached.props)
@@ -557,7 +642,14 @@ function createSlotRuntime(
     currentPart = part
     currentInstance = instance
 
-    const hasHostId = hostProps.id !== undefined
+    if (isBrowser && boundNode) {
+      if (partChanged) {
+        bindNode(boundNode)
+      }
+      syncSub(instance, part, slotProps, partChanged)
+    }
+
+    const hasHostId = Boolean(hostProps.id)
     if (hasHostId) {
       takeOwnId(part, hostProps.id)
     }
@@ -574,22 +666,11 @@ function createSlotRuntime(
     lastAttrs = rawAttrs
     lastVersion = version
 
-    if (isBrowser && boundNode) {
-      if (partChanged) {
-        bindNode(boundNode)
-      }
-      syncSub(instance, part, slotProps, partChanged)
-    }
-
-    const direct = part.el ? directNames(part) : undefined
     const otherHostProps = hasOtherHostProps(hostProps)
     const resultProps =
-      !otherHostProps &&
-      !direct &&
-      rawAttrs.class === undefined &&
-      rawAttrs.style === undefined
+      !otherHostProps && !("class" in rawAttrs) && !("style" in rawAttrs)
         ? rawAttrs
-        : buildSlotProps(rawAttrs, hostProps, direct, hasHostId, otherHostProps)
+        : buildSlotProps(rawAttrs, hostProps, hasHostId, otherHostProps)
 
     if (!otherHostProps) {
       cached = {
@@ -597,35 +678,45 @@ function createSlotRuntime(
         slotProps,
         cls: hostProps.class,
         clsName: hostProps.className,
-        style: hostProps.style,
       }
       if (boundNode) {
         dirty = false
       }
+    } else {
+      cached = undefined
+      dirty = true
     }
 
     return createElement(handle.element, resultProps)
   }
 }
 
-function createBoundSlotMixin(slotName: string, feature?: Feature) {
+function createBoundSlotMixin(
+  slotName: string,
+  slotSchema: Record<string, unknown> | undefined,
+  feature?: Feature
+) {
   return createMixin<
     HTMLElement,
     [instance: PrimitiveInstance, slotProps: Record<string, unknown>],
     ElementProps
-  >((handle) => createSlotRuntime(handle, slotName, feature))
+  >((handle) => createSlotRuntime(handle, slotName, slotSchema, feature))
 }
 
 function createRootMixin<P extends Primitive>(primitive: P) {
+  const rootSchema = schemaOf(primitive).slots.root as
+    | Record<string, unknown>
+    | undefined
   const rawMixin = createMixin<
     HTMLElement,
     [options: Record<string, unknown>],
     ElementProps
   >((handle) => {
-    const ownId = `ui-sdk-${handle.id}`
+    const ownId = nextScopeId(handle)
     let instance: PrimitiveInstance | undefined
     let lastOptions: Record<string, unknown> | undefined
-    const render = createSlotRuntime(handle, "root", undefined, () => {
+    let updatingOptions = false
+    const render = createSlotRuntime(handle, "root", rootSchema, undefined, () => {
       instance?.destroy()
       instance = lastOptions = undefined
     })
@@ -634,9 +725,14 @@ function createRootMixin<P extends Primitive>(primitive: P) {
       if (!instance) {
         lastOptions = { ...options }
         instance = primitive({ ...options, id: ownId })
-      } else if (!lastOptions || !sameProps(lastOptions, options)) {
+      } else if (!updatingOptions && (!lastOptions || !sameProps(lastOptions, options))) {
         lastOptions = { ...options }
-        instance.setOptions({ ...options, id: ownId })
+        updatingOptions = true
+        try {
+          instance.setOptions({ ...options, id: ownId })
+        } finally {
+          updatingOptions = false
+        }
       }
       return render(instance, options, hostProps)
     }
@@ -649,9 +745,6 @@ function createRootMixin<P extends Primitive>(primitive: P) {
 }
 
 type InternalBehavior = {
-  _signal: AbortSignal | undefined
-  _bus: ListenerBus | undefined
-  _mix: Record<string, unknown> | undefined
   instance: PrimitiveInstance
 }
 
@@ -667,6 +760,37 @@ const reservedKeys = new Set([
   "arguments",
   "caller",
 ])
+
+const nonOptionalKeyProps = new Set([
+  "segment",
+  "position",
+  "group",
+  "page",
+  "token",
+  "time",
+  "itemKey",
+])
+
+function readPart(
+  instance: PrimitiveInstance,
+  slotName: string,
+  props: Record<string, unknown>,
+  needsKey: boolean
+) {
+  const resolved = resolveKeyProps(instance, props, false, needsKey, "")
+  const part = (
+    instance.part as (
+      slot: string,
+      props?: Record<string, unknown>,
+      rendering?: boolean
+    ) => Part
+  )(slotName, resolved, true)
+  const effective =
+    resolved === empty && part.props
+      ? (part.props as Record<string, unknown>)
+      : resolved
+  return { part, props: effective }
+}
 
 function attachStateGetters(
   target: object,
@@ -694,17 +818,22 @@ function defineSlotMembers(
   proto: Record<string, unknown>,
   mixProto: Record<string, unknown>,
   slotName: string,
-  keyed: boolean,
+  slotSchema: Record<string, unknown> | undefined,
   feature?: Feature
 ) {
   const name = camel(slotName)
-  const rawMixin = createBoundSlotMixin(slotName, feature)
+  const needsKey = slotSchema?.value === "key"
+  const skipDefaultRead = slotSchema
+    ? slotSchema.text === "string" ||
+      Object.keys(slotSchema).some((k) => nonOptionalKeyProps.has(k))
+    : false
+  const rawMixin = createBoundSlotMixin(slotName, slotSchema, feature)
 
   Object.defineProperty(mixProto, name, {
     enumerable: true,
     configurable: true,
-    get(this: { _instance: PrimitiveInstance }) {
-      const instance = this._instance
+    get(this: object) {
+      const instance = mixInstances.get(this)!
       const fn = (a?: unknown, b?: unknown) =>
         rawMixin(instance, normalizeSlotProps(a, b))
       Object.defineProperty(this, name, {
@@ -724,14 +853,26 @@ function defineSlotMembers(
       enumerable: true,
       configurable: true,
       get(this: SlotViewInternal) {
-        return isPresent(this._instance.part(slotName, this._props), this._props)
+        const { part, props } = readPart(
+          this._instance,
+          slotName,
+          this._props,
+          needsKey
+        )
+        return isPresent(part, props)
       },
     },
     state: {
       enumerable: true,
       configurable: true,
       get(this: SlotViewInternal) {
-        return partState(this._instance.part(slotName, this._props), this._props)
+        const { part, props } = readPart(
+          this._instance,
+          slotName,
+          this._props,
+          needsKey
+        )
+        return partState(part, props)
       },
     },
   })
@@ -746,20 +887,24 @@ function defineSlotMembers(
       const makeView = (props: Record<string, unknown>) => {
         useFeature(instance, feature)
         if (!keysReady) {
-          keysReady = true
-          attachStateGetters(
-            viewProto,
-            partState(instance.part(slotName, props), props),
-            (v: SlotViewInternal) =>
-              partState(
-                v._instance.part(slotName, v._props),
-                v._props
-              ) as Record<string, unknown>
+          const { part, props: effective } = readPart(
+            instance,
+            slotName,
+            props,
+            needsKey
           )
+          const sample = partState(part, effective)
+          attachStateGetters(viewProto, sample, (v: SlotViewInternal) => {
+            const r = readPart(v._instance, slotName, v._props, needsKey)
+            return partState(r.part, r.props) as Record<string, unknown>
+          })
+          keysReady = true
         }
         const view = Object.create(viewProto) as SlotViewInternal
-        view._instance = instance
-        view._props = props
+        Object.defineProperties(view, {
+          _instance: { value: instance },
+          _props: { value: props },
+        })
         return view
       }
 
@@ -768,6 +913,9 @@ function defineSlotMembers(
           cache ??= new Map()
           let view = cache.get(a)
           if (!view) {
+            if (cache.size >= 4096) {
+              cache.clear()
+            }
             view = makeView({ value: a })
             cache.set(a, view)
           }
@@ -776,18 +924,25 @@ function defineSlotMembers(
         return makeView(normalizeSlotProps(a, b))
       }
 
-      if (!keyed) {
+      if (!skipDefaultRead) {
         useFeature(instance, feature)
-        const readDefault = () =>
-          partState(
-            instance.part(slotName, empty),
-            empty
-          ) as Record<string, unknown>
+        const readDefault = () => {
+          const { part, props } = readPart(instance, slotName, empty, needsKey)
+          return partState(part, props) as Record<string, unknown>
+        }
         Object.defineProperties(lookup, {
           present: {
             enumerable: true,
             configurable: true,
-            get: () => isPresent(instance.part(slotName, empty), empty),
+            get() {
+              const { part, props } = readPart(
+                instance,
+                slotName,
+                empty,
+                needsKey
+              )
+              return isPresent(part, props)
+            },
           },
           state: {
             enumerable: true,
@@ -795,7 +950,11 @@ function defineSlotMembers(
             get: readDefault,
           },
         })
-        attachStateGetters(lookup, readDefault(), readDefault)
+        try {
+          attachStateGetters(lookup, readDefault(), readDefault)
+        } catch {
+          // Slot requires specific props to compute state; callers will pass them.
+        }
       }
 
       Object.defineProperty(this, name, {
@@ -808,32 +967,47 @@ function defineSlotMembers(
   })
 }
 
+const mixInstances = new WeakMap<object, PrimitiveInstance>()
+const behaviorMeta = new WeakMap<
+  object,
+  { signal?: AbortSignal; bus?: ListenerBus; mix?: object }
+>()
+
 function getBus(self: InternalBehavior) {
-  if (!self._bus) {
-    self._bus = createListenerBus(self.instance, self._signal)
-    buses.set(self.instance, self._bus)
+  const meta = behaviorMeta.get(self)!
+  if (!meta.bus) {
+    meta.bus = createListenerBus(self.instance, meta.signal)
   }
-  return self._bus
+  return meta.bus
 }
 
-function createPrimitiveFactory<
-  P extends Primitive,
-  Extra extends ExtraSlotProps = {},
->(primitive: P, config?: FactoryConfig<Extra>) {
+function createPrimitiveFactory<P extends Primitive>(
+  primitive: P,
+  config?: FactoryConfig
+) {
   const { slots } = schemaOf(primitive)
   const proto: Record<string, unknown> = {}
   const mixProto: Record<string, unknown> = {}
 
-  for (const [slotName, slotProps] of Object.entries(slots)) {
-    const keyed =
-      "value" in slotProps || "itemKey" in slotProps || "index" in slotProps
-    defineSlotMembers(proto, mixProto, slotName, keyed)
+  for (const [slotName, slotSchema] of Object.entries(slots)) {
+    defineSlotMembers(
+      proto,
+      mixProto,
+      slotName,
+      slotSchema as Record<string, unknown>
+    )
   }
 
   if (config?.features) {
-    for (const [slotName, feature] of Object.entries(config.features)) {
-      if (feature) {
-        defineSlotMembers(proto, mixProto, slotName, true, feature)
+    for (const feature of config.features) {
+      for (const [slotName, def] of Object.entries(feature.slots)) {
+        defineSlotMembers(
+          proto,
+          mixProto,
+          slotName,
+          (def as { props?: Record<string, unknown> }).props,
+          feature
+        )
       }
     }
   }
@@ -841,14 +1015,13 @@ function createPrimitiveFactory<
   Object.defineProperties(proto, {
     mix: {
       get(this: InternalBehavior) {
-        if (!this._mix) {
-          const mixObj = Object.create(mixProto) as {
-            _instance: PrimitiveInstance
-          }
-          mixObj._instance = this.instance
-          this._mix = mixObj
+        const meta = behaviorMeta.get(this)!
+        if (!meta.mix) {
+          const mixObj = Object.create(mixProto) as object
+          mixInstances.set(mixObj, this.instance)
+          meta.mix = mixObj
         }
-        return this._mix
+        return meta.mix
       },
     },
     api: {
@@ -861,17 +1034,6 @@ function createPrimitiveFactory<
         return this.instance.get()
       },
     },
-    open: {
-      get:
-        "content" in slots
-          ? function (this: InternalBehavior) {
-              return isPresent(this.instance.part("content", empty), empty)
-            }
-          : function (this: InternalBehavior) {
-              const s = this.instance.get() as Record<string, unknown>
-              return "open" in s ? Boolean(s.open) : undefined
-            },
-    },
   })
 
   proto.on = function (
@@ -881,6 +1043,8 @@ function createPrimitiveFactory<
   ) {
     return getBus(this).add(scope, callbacks)
   }
+
+  let openChecked = false
 
   const factory = (scope: LifecycleScope, options?: Record<string, unknown>) => {
     const id = nextScopeId(scope)
@@ -896,22 +1060,45 @@ function createPrimitiveFactory<
     }
 
     const instance = primitive({ ...coreOptions, id }) as ReturnType<P>
-    scope?.signal?.addEventListener("abort", () => instance.destroy())
+    if (!openChecked) {
+      openChecked = true
+      const initial = instance.get() as Record<string, unknown>
+      if (typeof initial.open === "boolean") {
+        const usesMounted = "mounted" in initial
+        Object.defineProperty(proto, "open", {
+          get(this: InternalBehavior) {
+            const s = this.instance.get() as Record<string, unknown>
+            return usesMounted
+              ? Boolean(s.mounted || s.open || s.prepared)
+              : Boolean(s.open)
+          },
+        })
+      }
+    }
+
+    if (scope?.signal?.aborted) {
+      instance.destroy()
+    } else {
+      scope?.signal?.addEventListener("abort", () => instance.destroy(), {
+        once: true,
+      })
+    }
 
     const behavior = Object.create(proto) as InternalBehavior
-    behavior._signal = scope?.signal
-    behavior._bus = behavior._mix = undefined
     behavior.instance = instance
+    behaviorMeta.set(behavior, { signal: scope?.signal })
 
-    if (onChange || onPresent) {
+    if ((onChange || onPresent) && !scope?.signal?.aborted) {
       getBus(behavior).add(scope, { change: onChange, present: onPresent })
     }
 
-    return behavior as unknown as PrimitiveBehavior<P, Extra>
+    return behavior as unknown as PrimitiveBehavior<P>
   }
 
-  factoryCache.set(primitive, factory)
-  return factory as unknown as PrimitiveFactory<P, Extra>
+  if (config?.features || !factoryCache.has(primitive)) {
+    factoryCache.set(primitive, factory)
+  }
+  return factory as unknown as PrimitiveFactory<P>
 }
 
 function createPrimitive<P extends Primitive>(

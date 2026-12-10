@@ -28,8 +28,17 @@ export { createDatePicker, createDatePickerController } from "./date-picker.ts"
 export { createDialog, createDialogController, dialogPreset } from "./dialog.ts"
 export { createDrawer, createDrawerController, sheetPhysics } from "./drawer.ts"
 export { createField, createFieldGroup, createFieldSet } from "./field.ts"
-export { createFileInput, createFileInputController } from "./file-input.ts"
-export { createHoverCard, createHoverCardController } from "./hover-card.ts"
+export {
+  createFileInput,
+  createFileInputController,
+  formatFileSize,
+  relativePath,
+} from "./file-input.ts"
+export {
+  createHoverCard,
+  createHoverCardController,
+  hoverCardPreset,
+} from "./hover-card.ts"
 export { createImageCropper, createImageCropperController } from "./image-cropper.ts"
 export {
   createInput,
@@ -40,7 +49,7 @@ export {
 export { createLabel, label } from "./label.ts"
 export { createListbox, createListboxController } from "./listbox.ts"
 export { createMenu, createMenuController } from "./menu.ts"
-export { createMenubar, menubar } from "./menubar.ts"
+export { createMenubar, createMenubarController, menubar } from "./menubar.ts"
 export { createMeter } from "./meter.ts"
 export {
   createNavigationMenu,
@@ -48,16 +57,32 @@ export {
 } from "./navigation-menu.ts"
 export { createNumberInput, createNumberInputController } from "./number-input.ts"
 export { createOtpInput, createOTPInputController } from "./otp-input.ts"
-export { createPagination, createPaginationController } from "./pagination.ts"
+export {
+  createPagination,
+  createPaginationController,
+  paginationRange,
+} from "./pagination.ts"
 export {
   createPasswordInput,
   createPasswordInputController,
 } from "./password-input.ts"
-export { createPopover, createPopoverController } from "./popover.ts"
+export {
+  createPopover,
+  createPopoverController,
+  popoverPreset,
+} from "./popover.ts"
 export { createProgress } from "./progress.ts"
 export { createRadioGroup, createRadioGroupController } from "./radio.ts"
-export { createRating, createRatingController } from "./rating.ts"
-export { createResizable, createResizableController } from "./resizable.ts"
+export {
+  createRating,
+  createRatingController,
+  ratingItemValues,
+} from "./rating.ts"
+export {
+  createResizable,
+  createResizableController,
+  resizableStorageKey,
+} from "./resizable.ts"
 export { createScrollArea, createScrollAreaController } from "./scroll-area.ts"
 export {
   createSegmentedControl,
@@ -78,12 +103,36 @@ export {
   createToggleGroup,
   createToggleGroupController,
 } from "./toggle.ts"
-export { createTokenInput, createTokenInputController } from "./token-input.ts"
+export {
+  createTokenInput,
+  createTokenInputController,
+  defaultCodec,
+  fromText,
+  toLabel,
+  toText,
+} from "./token-input.ts"
 export { createToolbar, createToolbarController } from "./toolbar.ts"
 export { createTooltip, createTooltipController, tooltipPreset } from "./tooltip.ts"
-export { createTree, createTreeController } from "./tree.ts"
-export { createTriggerMenu, createTriggerMenuController } from "./trigger-menu.ts"
-export { createWaterfall, createWaterfallController } from "./waterfall.ts"
+export {
+  createTree,
+  createTreeCollection,
+  createTreeController,
+  toggleTreeChecked,
+  treeCheckedStates,
+  treeDataNodes,
+  treeFromPaths,
+  visibleTreeRows,
+} from "./tree.ts"
+export {
+  createTriggerMenu,
+  createTriggerMenuController,
+  textFieldAdapter,
+} from "./trigger-menu.ts"
+export {
+  createWaterfall,
+  createWaterfallController,
+  visibleWaterfallRows,
+} from "./waterfall.ts"
 export * as asyncOptions from "./async-options.ts"
 export * as color from "./color.ts"
 export * as date from "./date.ts"
