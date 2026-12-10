@@ -40,6 +40,7 @@ const booleanAutocorrect =
     .autocorrect === "boolean"
 const scopeCounts = new WeakMap<object, number>()
 const factoryCache = new WeakMap<Primitive, unknown>()
+const propsVersions = new WeakMap<PrimitiveInstance, number>()
 const parsedStyles = new Map<string, Record<string, string>>()
 
 let fallbackId = 0
@@ -498,6 +499,7 @@ type SlotCache = {
   slotProps: Record<string, unknown>
   cls: unknown
   clsName: unknown
+  propsVer: number
 }
 
 function resolveKeyProps(
@@ -717,6 +719,7 @@ function createSlotRuntime(
           needsKey,
           fallbackPartId
         )
+    const propsVer = propsVersions.get(instance) ?? 0
     if (
       isBrowser &&
       boundNode &&
@@ -724,6 +727,7 @@ function createSlotRuntime(
       !dirty &&
       cached &&
       instance === currentInstance &&
+      cached.propsVer === propsVer &&
       sameProps(slotProps, cached.slotProps) &&
       hostProps.class === cached.cls &&
       hostProps.className === cached.clsName &&
@@ -732,6 +736,12 @@ function createSlotRuntime(
       return createElement(handle.element, cached.props)
     }
 
+    if (
+      currentInstance === instance &&
+      !sameProps(slotProps, currentSlotProps)
+    ) {
+      propsVersions.set(instance, propsVer + 1)
+    }
     currentSlotProps = slotProps
     if (!prePart) {
       useFeature(instance, feature)
@@ -807,6 +817,7 @@ function createSlotRuntime(
         slotProps,
         cls: hostProps.class,
         clsName: hostProps.className,
+        propsVer: propsVersions.get(instance) ?? 0,
       }
       if (boundNode) {
         dirty = false
@@ -996,13 +1007,13 @@ function defineSlotMembers(
         if (b === undefined && typeof a === "string") {
           const resolved = keyOf ? { value: a, id: keyOf(a) } : { value: a }
           useFeature(instance, feature)
-          return rawMixin(instance, resolved, partFn(slotName, resolved, true))
+          return rawMixin(instance, resolved, partFn(slotName, resolved))
         }
         const props = normalizeSlotProps(a, b)
         if (!needsId || props.id !== undefined || props.value !== undefined) {
           useFeature(instance, feature)
           const resolved = resolveKeyProps(instance, props, false, needsKey, "")
-          return rawMixin(instance, resolved, partFn(slotName, resolved, true))
+          return rawMixin(instance, resolved, partFn(slotName, resolved))
         }
         return rawMixin(instance, props, undefined)
       }
