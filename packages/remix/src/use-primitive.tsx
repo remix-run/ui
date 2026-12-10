@@ -34,6 +34,10 @@ import {
 const empty: Record<string, unknown> = Object.freeze({})
 const host = { by: "framework", attaches: [] } as const
 const isBrowser = typeof document !== "undefined"
+const booleanAutocorrect =
+  isBrowser &&
+  typeof (document.createElement("input") as { autocorrect?: unknown })
+    .autocorrect === "boolean"
 const scopeCounts = new WeakMap<object, number>()
 const factoryCache = new WeakMap<Primitive, unknown>()
 const parsedStyles = new Map<string, Record<string, string>>()
@@ -121,9 +125,16 @@ function sameProps(a: Record<string, unknown>, b: Record<string, unknown>) {
   return count === 0
 }
 
-function hasCleanAttrs(rawAttrs: Attrs) {
+function hasCleanAttrs(rawAttrs: Attrs, isTextControl: boolean) {
   for (const k in rawAttrs) {
-    if (rawAttrs[k] === undefined || k === "class" || k === "style") {
+    if (
+      rawAttrs[k] === undefined ||
+      k === "class" ||
+      k === "style" ||
+      k === "checked" ||
+      (booleanAutocorrect && k === "autocorrect") ||
+      (isTextControl && k === "value")
+    ) {
       return false
     }
   }
@@ -140,16 +151,26 @@ function hasOtherHostProps(hostProps: ElementProps) {
 }
 
 function mergeStyle(partStyle: string, authorStyle: unknown) {
+  if (!isBrowser) {
+    if (typeof authorStyle === "string") {
+      return `${partStyle};${authorStyle}`
+    }
+    if (authorStyle && typeof authorStyle === "object") {
+      return {
+        ...parseStyle(partStyle),
+        ...(authorStyle as Record<string, unknown>),
+      }
+    }
+    return partStyle
+  }
+  const base = parseStyle(partStyle)
   if (typeof authorStyle === "string") {
-    return `${partStyle};${authorStyle}`
+    return { ...base, ...parseStyle(authorStyle) }
   }
   if (authorStyle && typeof authorStyle === "object") {
-    return {
-      ...parseStyle(partStyle),
-      ...(authorStyle as Record<string, unknown>),
-    }
+    return { ...base, ...(authorStyle as Record<string, unknown>) }
   }
-  return partStyle
+  return base
 }
 
 function hasAuthoredProp(hostProps: ElementProps, name: string) {
@@ -168,7 +189,10 @@ function buildSlotProps(
   rawAttrs: Attrs,
   hostProps: ElementProps,
   hasHostId: boolean,
-  otherHostProps: boolean
+  otherHostProps: boolean,
+  isTextControl: boolean,
+  initialValue?: string,
+  hadStyle?: boolean
 ) {
   const yielded = otherHostProps
     ? yieldToAuthor(rawAttrs, (name) => hasAuthoredProp(hostProps, name))
@@ -183,9 +207,18 @@ function buildSlotProps(
       next.class = hostProps.class ? `${hostProps.class} ${v}` : v
     } else if (k === "style") {
       next.style = mergeStyle(v, hostProps.style)
+    } else if (k === "checked") {
+      next.defaultChecked = true
+    } else if (booleanAutocorrect && k === "autocorrect") {
+      next.autocorrect = v === "off" ? false : v === "on" ? true : v
+    } else if (isTextControl && k === "value") {
+      next.defaultValue = initialValue ?? v
     } else {
       next[k] = v
     }
+  }
+  if (isBrowser && hadStyle && next.style === undefined && !hostProps.style) {
+    next.style = empty
   }
   return next
 }
@@ -485,8 +518,19 @@ function resolveKeyProps(
       return { ...slotProps, id: internal.keyOf(slotProps.value) }
     }
   }
-  if (needsId && slotProps.value === undefined) {
-    return { ...slotProps, id: fallbackPartId }
+  if (slotProps.value === undefined) {
+    if (slotProps.page !== undefined) {
+      return { ...slotProps, id: String(slotProps.page) }
+    }
+    if (slotProps.index !== undefined) {
+      return { ...slotProps, id: String(slotProps.index) }
+    }
+    if (slotProps.channel !== undefined) {
+      return { ...slotProps, id: String(slotProps.channel) }
+    }
+    if (needsId && fallbackPartId) {
+      return { ...slotProps, id: fallbackPartId }
+    }
   }
   return slotProps
 }
@@ -522,6 +566,9 @@ function createSlotRuntime(
   let boundNode: HTMLElement | undefined
   let boundPart: Part | undefined
   let unbind: (() => void) | undefined
+  let hasInitialValue = false
+  let initialValue: string | undefined
+  let hadStyle = false
 
   function bindNode(node: HTMLElement) {
     if (!currentPart) {
@@ -633,6 +680,9 @@ function createSlotRuntime(
       currentKeys = ""
       lastVersion = -1
       dirty = true
+      hasInitialValue = false
+      initialValue = undefined
+      hadStyle = false
       onRemove?.()
     })
   }
@@ -697,10 +747,40 @@ function createSlotRuntime(
     lastVersion = version
 
     const otherHostProps = hasOtherHostProps(hostProps)
+    const hasBind = Boolean(
+      (
+        part as {
+          owner?: { slots?: Record<string, { bind?: unknown }> }
+        }
+      ).owner?.slots?.[slotName]?.bind
+    )
+    const isTextControl =
+      hasBind &&
+      rawAttrs.value !== undefined &&
+      rawAttrs.type !== "checkbox" &&
+      rawAttrs.type !== "radio" &&
+      rawAttrs.role !== "meter" &&
+      rawAttrs.role !== "progressbar" &&
+      rawAttrs.role !== "option"
+    if (isTextControl && !hasInitialValue && rawAttrs.value !== undefined) {
+      hasInitialValue = true
+      initialValue = rawAttrs.value
+    }
+    if (rawAttrs.style !== undefined) {
+      hadStyle = true
+    }
     const resultProps =
-      !otherHostProps && hasCleanAttrs(rawAttrs)
+      !otherHostProps && !hadStyle && hasCleanAttrs(rawAttrs, isTextControl)
         ? rawAttrs
-        : buildSlotProps(rawAttrs, hostProps, hasHostId, otherHostProps)
+        : buildSlotProps(
+            rawAttrs,
+            hostProps,
+            hasHostId,
+            otherHostProps,
+            isTextControl,
+            initialValue,
+            hadStyle
+          )
 
     if (!otherHostProps) {
       cached = {
@@ -823,6 +903,9 @@ function readPart(
       rendering?: boolean
     ) => Part
   )(slotName, resolved, true)
+  if (resolved !== empty && !part.el && part.props === empty) {
+    part.props = resolved
+  }
   const effective =
     resolved === empty && part.props
       ? (part.props as Record<string, unknown>)
