@@ -7,6 +7,7 @@ import * as button from "../src/button.ts"
 import * as switchControl from "../src/switch.ts"
 import * as tabs from "../src/tabs.ts"
 import * as dialog from "../src/dialog.ts"
+import * as select from "../src/select.ts"
 
 const searchField = definePrimitive({
   name: "search-field",
@@ -121,7 +122,26 @@ async function runSsrTests() {
   assert.match(dialogHtml, /data-slot="dialog-trigger"/)
   assert.doesNotMatch(dialogHtml, /data-slot="dialog-content"/)
 
-  console.log("PASS: All 5 SSR test suites passed!")
+  // 6. Select SSR learns selected label without mounting closed options
+  const selectHtml = await renderToString(
+    <select.Context defaultValue="billing">
+      <button aria-label="Plan" mix={select.trigger()}>
+        <span mix={select.value()}>
+          <select.State slot="value">{(state) => state.label}</select.State>
+        </span>
+      </button>
+      <select.Present slot="content">
+        <div mix={select.content()}>
+          <div mix={select.item({ value: "account" })}>Account</div>
+          <div mix={select.item({ value: "billing" })}>Billing</div>
+        </div>
+      </select.Present>
+    </select.Context>
+  )
+  assert.match(selectHtml, /Billing/)
+  assert.doesNotMatch(selectHtml, /data-slot="select-content"/)
+
+  console.log("PASS: All 6 SSR test suites passed!")
 }
 
 await runSsrTests()

@@ -12,6 +12,7 @@ import type {
 import {
   attrs as partAttrs,
   bind,
+  conditional,
   directNames,
   partState,
   present as isPresent,
@@ -76,11 +77,29 @@ function parseStyle(css: string): Record<string, string> {
 
 // Attributes in `skip` may differ because core writes them directly to the bound element.
 function sameAttrs(a: Attrs, b: Attrs, skip?: readonly string[]) {
+  const skipLen = skip?.length ?? 0
   let aCount = 0
-  for (const key in a) {
-    aCount++
-    if ((a[key] !== b[key] || !(key in b)) && !skip?.includes(key)) {
-      return false
+  if (skipLen === 0) {
+    for (const key in a) {
+      aCount++
+      if (a[key] !== b[key] || !(key in b)) {
+        return false
+      }
+    }
+  } else if (skipLen === 1) {
+    const only = skip![0]
+    for (const key in a) {
+      aCount++
+      if (key !== only && (a[key] !== b[key] || !(key in b))) {
+        return false
+      }
+    }
+  } else {
+    for (const key in a) {
+      aCount++
+      if ((a[key] !== b[key] || !(key in b)) && !skip!.includes(key)) {
+        return false
+      }
     }
   }
   let bCount = 0
@@ -197,7 +216,9 @@ export type PrimitiveMixins<P extends Primitive> = SlotMixins<P> & {
   /** Provides a scoped primitive instance to descendant slot mixins. */
   Context: (handle: Handle<PrimitiveContextProps<P>, PrimitiveHandle<P>>) => () => RemixNode
   /** Conditionally renders children based on a slot's `present` predicate. */
-  Present: <S extends SlotName<P>>(handle: Handle<PresentProps<P, S>>) => () => RemixNode
+  Present: <S extends SlotName<P>>(
+    handle: Handle<PresentProps<P, S>, SlotName<P>>
+  ) => () => RemixNode
   /** Subscribes to a slot's public state and renders children when it changes. */
   State: <S extends SlotName<P>>(handle: Handle<StateProps<P, S>>) => () => RemixNode
   /** Reads the nearest `PrimitiveHandle` from a component or mixin handle. */
@@ -272,7 +293,8 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
   primitive: P,
   slotName: S,
   Context: (handle: Handle<PrimitiveContextProps<P>, PrimitiveHandle<P>>) => () => RemixNode,
-  feature?: Feature
+  feature?: Feature,
+  PresentContext?: (handle: Handle<any, any>) => () => RemixNode
 ): S extends "root"
   ? SlotMixin<PropsOf<P, S> & Partial<OptionsOf<P>>>
   : SlotMixin<PropsOf<P, S>> {
@@ -280,6 +302,9 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
     (handle: MixinHandle<HTMLElement, ElementProps>) => {
       const provided = handle.context.get(Context)
       const standalone = !provided && slotName === "root"
+      const insidePresent = PresentContext
+        ? handle.context.get(PresentContext) === slotName
+        : false
 
       if (!provided && !standalone) {
         const name = pascal(primitive.name)
@@ -297,6 +322,10 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
       let currentKeys = ""
       let lastVersion = -1
       let lastAttrs: Attrs | undefined
+      let pendingAttrs: Attrs | undefined
+      let pendingVersion = -1
+      let pendingPart: Part | undefined
+      let pendingSlotProps: Record<string, unknown> | undefined
       let unsubscribe: (() => void) | undefined
 
       let boundNode: HTMLElement | undefined
@@ -319,22 +348,41 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
         boundNode = undefined
       }
 
-      function syncSubscription(instance: PrimitiveInstance, part: Part, slotProps: Record<string, unknown>, partChanged: boolean) {
+      function syncSubscription(
+        instance: PrimitiveInstance,
+        part: Part,
+        slotProps: Record<string, unknown>,
+        partChanged: boolean
+      ) {
         const nextKeys = selectedKeys(part, slotProps)
-        if (!partChanged && nextKeys === currentKeys && unsubscribe) return
+        if (!partChanged && nextKeys === currentKeys && unsubscribe) {
+          return
+        }
         unsubscribe?.()
         currentKeys = nextKeys
+        const hasPresent = conditional(part)
         unsubscribe = subscribe(
           part,
           (liveOnly) => {
-            if (liveOnly) return
+            if (liveOnly) {
+              return
+            }
             const version = renderVersion(instance)
-            if (version === lastVersion) return
+            if (version === lastVersion) {
+              return
+            }
             lastVersion = version
+            if (insidePresent && hasPresent && !isPresent(part, currentSlotProps)) {
+              return
+            }
             const nextAttrs = partAttrs(part, currentSlotProps)
             if (lastAttrs && sameAttrs(nextAttrs, lastAttrs, directNames(part))) {
               return
             }
+            pendingAttrs = nextAttrs
+            pendingVersion = version
+            pendingPart = part
+            pendingSlotProps = currentSlotProps
             void handle.update()
           },
           slotProps
@@ -356,6 +404,9 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
           currentPart = undefined
           currentInstance = undefined
           lastAttrs = undefined
+          pendingAttrs = undefined
+          pendingPart = undefined
+          pendingSlotProps = undefined
           ownedInstance?.destroy()
           ownedInstance = undefined
         })
@@ -396,9 +447,17 @@ export function createPartMixin<P extends Primitive, S extends SlotName<P>>(
           takeOwnId(part, hostProps.id)
         }
 
-        const rawAttrs = partAttrs(part, slotProps)
+        const version = renderVersion(instance)
+        const rawAttrs =
+          pendingAttrs &&
+          pendingVersion === version &&
+          pendingPart === part &&
+          pendingSlotProps === slotProps
+            ? pendingAttrs
+            : partAttrs(part, slotProps)
+        pendingAttrs = undefined
         lastAttrs = rawAttrs
-        lastVersion = renderVersion(instance)
+        lastVersion = version
 
         if (isBrowser && boundNode) {
           if (partChanged) {
@@ -493,22 +552,34 @@ type HubEntry = {
 
 function createHub(instance: PrimitiveInstance, signal: AbortSignal) {
   const unkeyed = new Set<HubEntry>()
-  const byValue = new Map<string, Set<HubEntry>>()
+  const byValue = new Map<string, HubEntry | Set<HubEntry>>()
   let subscribed = false
   let prevState = instance.get() as Record<string, unknown>
 
   function notifyKey(key: string, liveOnly: boolean) {
     const entries = byValue.get(key)
-    if (!entries) return
-    for (const entry of entries) {
-      if (!liveOnly || entry.live) entry.run()
+    if (!entries) {
+      return
+    }
+    if (entries instanceof Set) {
+      for (const entry of entries) {
+        if (!liveOnly || entry.live) {
+          entry.run()
+        }
+      }
+      return
+    }
+    if (!liveOnly || entries.live) {
+      entries.run()
     }
   }
 
   let prevVersion = renderVersion(instance)
 
   function ensureSubscribed() {
-    if (subscribed || !isBrowser) return
+    if (subscribed || !isBrowser) {
+      return
+    }
     subscribed = true
     prevState = instance.get() as Record<string, unknown>
     prevVersion = renderVersion(instance)
@@ -528,7 +599,9 @@ function createHub(instance: PrimitiveInstance, signal: AbortSignal) {
 
       if (liveOnly) {
         for (const entry of unkeyed) {
-          if (entry.live) entry.run()
+          if (entry.live) {
+            entry.run()
+          }
         }
         return
       }
@@ -537,7 +610,9 @@ function createHub(instance: PrimitiveInstance, signal: AbortSignal) {
         entry.run()
       }
 
-      if (byValue.size === 0) return
+      if (byValue.size === 0) {
+        return
+      }
 
       // Check whether any non-keyed state property changed (e.g. disabled, hiddenUntilFound).
       let broadcast = false
@@ -561,7 +636,13 @@ function createHub(instance: PrimitiveInstance, signal: AbortSignal) {
 
       if (broadcast) {
         for (const entries of byValue.values()) {
-          for (const entry of entries) entry.run()
+          if (entries instanceof Set) {
+            for (const entry of entries) {
+              entry.run()
+            }
+          } else {
+            entries.run()
+          }
         }
         return
       }
@@ -579,28 +660,64 @@ function createHub(instance: PrimitiveInstance, signal: AbortSignal) {
   }
 
   return {
-    add(valueKey: string | undefined, entry: HubEntry): () => void {
+    add(valueKey: string | undefined, entry: HubEntry) {
       ensureSubscribed()
       if (valueKey === undefined) {
         unkeyed.add(entry)
-        return () => unkeyed.delete(entry)
+        return
       }
-      let set = byValue.get(valueKey)
-      if (!set) {
-        set = new Set()
-        byValue.set(valueKey, set)
+      const existing = byValue.get(valueKey)
+      if (!existing) {
+        byValue.set(valueKey, entry)
+        return
       }
-      set.add(entry)
-      return () => {
-        set.delete(entry)
-        if (set.size === 0) byValue.delete(valueKey)
+      if (existing instanceof Set) {
+        existing.add(entry)
+        return
+      }
+      if (existing !== entry) {
+        byValue.set(valueKey, new Set([existing, entry]))
+      }
+    },
+    remove(valueKey: string | undefined, entry: HubEntry) {
+      if (valueKey === undefined) {
+        unkeyed.delete(entry)
+        return
+      }
+      const existing = byValue.get(valueKey)
+      if (!existing) {
+        return
+      }
+      if (existing instanceof Set) {
+        existing.delete(entry)
+        if (existing.size === 0) {
+          byValue.delete(valueKey)
+        } else if (existing.size === 1) {
+          byValue.set(valueKey, existing.values().next().value!)
+        }
+        return
+      }
+      if (existing === entry) {
+        byValue.delete(valueKey)
       }
     },
   }
 }
 
-export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins<P> {
+type CreateMixinsOptions<P extends Primitive> = {
+  onContextRender?: (
+    instance: ReturnType<P>,
+    children: RemixNode,
+    mixins: PrimitiveMixins<P>
+  ) => void
+}
+
+export function createMixins<P extends Primitive>(
+  primitive: P,
+  options?: CreateMixinsOptions<P>
+): PrimitiveMixins<P> {
   const hubs = new WeakMap<PrimitiveInstance, ReturnType<typeof createHub>>()
+  const onContextRender = options?.onContextRender
 
   function Context(
     handle: Handle<PrimitiveContextProps<P>, PrimitiveHandle<P>>
@@ -632,6 +749,7 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
           instance.setOptions({ ...nextOptions, id } as OptionsOf<P> & { id: string })
         }
       }
+      onContextRender?.(instance, handle.props.children, mixins as PrimitiveMixins<P>)
       return handle.props.children
     }
   }
@@ -647,23 +765,47 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
     return ctx
   }
 
-  function Present<S extends SlotName<P>>(handle: Handle<PresentProps<P, S>>): () => RemixNode {
+  function Present<S extends SlotName<P>>(
+    handle: Handle<PresentProps<P, S>, SlotName<P>>
+  ): () => RemixNode {
     const { instance } = useHandle(handle)
     const hub = hubs.get(instance)
+    handle.context.set(handle.props.slot)
+    let subscribed = false
     let currentKey: string | undefined
     let lastShown = false
     let lastState: unknown
-    let unsubscribe: (() => void) | undefined
+    const entry: HubEntry = {
+      live: false,
+      run: () => {
+        const latestProps = (handle.props.props ?? emptyObject) as Record<string, unknown>
+        const p = instance.part(handle.props.slot, latestProps)
+        const nextShown = isPresent(p, latestProps)
+        if (nextShown !== lastShown) {
+          void handle.update()
+          return
+        }
+        if (nextShown && typeof handle.props.children === "function") {
+          const nextState = partState(p, latestProps)
+          if (!sameSlotState(lastState, nextState)) {
+            void handle.update()
+          }
+        }
+      },
+    }
 
-    if (isBrowser) {
+    if (isBrowser && hub) {
       handle.signal.addEventListener("abort", () => {
-        unsubscribe?.()
-        unsubscribe = undefined
+        if (subscribed) {
+          hub.remove(currentKey, entry)
+          subscribed = false
+        }
       })
     }
 
     return () => {
       const slotProps = (handle.props.props ?? emptyObject) as Record<string, unknown>
+      handle.context.set(handle.props.slot)
       const part = instance.part(handle.props.slot, slotProps)
 
       const shown = isPresent(part, slotProps)
@@ -672,30 +814,17 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
 
       lastShown = shown
       lastState = state
+      entry.live = renderFn
 
       if (isBrowser && hub) {
         const valueKey = typeof slotProps.value === "string" ? slotProps.value : undefined
-        if (!unsubscribe || valueKey !== currentKey) {
-          unsubscribe?.()
+        if (!subscribed || valueKey !== currentKey) {
+          if (subscribed) {
+            hub.remove(currentKey, entry)
+          }
           currentKey = valueKey
-          unsubscribe = hub.add(valueKey, {
-            live: renderFn,
-            run: () => {
-              const latestProps = (handle.props.props ?? emptyObject) as Record<string, unknown>
-              const p = instance.part(handle.props.slot, latestProps)
-              const nextShown = isPresent(p, latestProps)
-              if (nextShown !== lastShown) {
-                void handle.update()
-                return
-              }
-              if (nextShown && typeof handle.props.children === "function") {
-                const nextState = partState(p, latestProps)
-                if (!sameSlotState(lastState, nextState)) {
-                  void handle.update()
-                }
-              }
-            },
-          })
+          subscribed = true
+          hub.add(valueKey, entry)
         }
       }
 
@@ -713,14 +842,27 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
   function State<S extends SlotName<P>>(handle: Handle<StateProps<P, S>>): () => RemixNode {
     const { instance } = useHandle(handle)
     const hub = hubs.get(instance)
+    let subscribed = false
     let currentKey: string | undefined
     let lastState: unknown
-    let unsubscribe: (() => void) | undefined
+    const entry: HubEntry = {
+      live: true,
+      run: () => {
+        const latestProps = (handle.props.props ?? emptyObject) as Record<string, unknown>
+        const p = instance.part(handle.props.slot, latestProps)
+        const nextState = partState(p, latestProps)
+        if (!sameSlotState(lastState, nextState)) {
+          void handle.update()
+        }
+      },
+    }
 
-    if (isBrowser) {
+    if (isBrowser && hub) {
       handle.signal.addEventListener("abort", () => {
-        unsubscribe?.()
-        unsubscribe = undefined
+        if (subscribed) {
+          hub.remove(currentKey, entry)
+          subscribed = false
+        }
       })
     }
 
@@ -732,20 +874,13 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
 
       if (isBrowser && hub) {
         const valueKey = typeof slotProps.value === "string" ? slotProps.value : undefined
-        if (!unsubscribe || valueKey !== currentKey) {
-          unsubscribe?.()
+        if (!subscribed || valueKey !== currentKey) {
+          if (subscribed) {
+            hub.remove(currentKey, entry)
+          }
           currentKey = valueKey
-          unsubscribe = hub.add(valueKey, {
-            live: true,
-            run: () => {
-              const latestProps = (handle.props.props ?? emptyObject) as Record<string, unknown>
-              const p = instance.part(handle.props.slot, latestProps)
-              const nextState = partState(p, latestProps)
-              if (!sameSlotState(lastState, nextState)) {
-                void handle.update()
-              }
-            },
-          })
+          subscribed = true
+          hub.add(valueKey, entry)
         }
       }
 
@@ -762,7 +897,13 @@ export function createMixins<P extends Primitive>(primitive: P): PrimitiveMixins
 
   const { slots } = schemaOf(primitive)
   for (const slotName of Object.keys(slots)) {
-    mixins[camel(slotName)] = createPartMixin(primitive, slotName as SlotName<P>, Context)
+    mixins[camel(slotName)] = createPartMixin(
+      primitive,
+      slotName as SlotName<P>,
+      Context,
+      undefined,
+      Present
+    )
   }
 
   return mixins as PrimitiveMixins<P>
