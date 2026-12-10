@@ -38,23 +38,41 @@ const webCss = readFileSync(
 const fixtures = {
   "tabs-perf": {
     remix: path.join(remixDir, "perf/tabs-perf.tsx"),
-    react: path.join(uiSdkRoot, "apps/playground/src/fixtures/tabs-perf/react.tsx"),
+    react: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/tabs-perf/react.tsx"
+    ),
     web: path.join(uiSdkRoot, "apps/playground/src/fixtures/tabs-perf/web.ts"),
   },
   "menu-perf": {
     remix: path.join(remixDir, "perf/menu-perf.tsx"),
-    react: path.join(uiSdkRoot, "apps/playground/src/fixtures/menu-perf/react.tsx"),
+    react: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/menu-perf/react.tsx"
+    ),
     web: path.join(uiSdkRoot, "apps/playground/src/fixtures/menu-perf/web.ts"),
   },
   "accordions-perf": {
     remix: path.join(remixDir, "perf/accordions-perf.tsx"),
-    react: path.join(uiSdkRoot, "apps/playground/src/fixtures/accordions-perf/react.tsx"),
-    web: path.join(uiSdkRoot, "apps/playground/src/fixtures/accordions-perf/web.ts"),
+    react: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/accordions-perf/react.tsx"
+    ),
+    web: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/accordions-perf/web.ts"
+    ),
   },
   "dialog-perf": {
     remix: path.join(remixDir, "perf/dialog-perf.tsx"),
-    react: path.join(uiSdkRoot, "apps/playground/src/fixtures/dialog-perf/react.tsx"),
-    web: path.join(uiSdkRoot, "apps/playground/src/fixtures/dialog-perf/web.ts"),
+    react: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/dialog-perf/react.tsx"
+    ),
+    web: path.join(
+      uiSdkRoot,
+      "apps/playground/src/fixtures/dialog-perf/web.ts"
+    ),
   },
   "leaks-perf": {
     remix: path.join(remixDir, "perf/leaks-perf.tsx"),
@@ -67,15 +85,22 @@ async function getBundle(fixtureName, framework) {
   const key = `${fixtureName}:${framework}`
   if (bundleCache.has(key)) return bundleCache.get(key)
   const entry = fixtures[fixtureName][framework]
-  const jsxImportSource = framework === "remix" ? "@remix-run/component" : "react"
+  const jsxImportSource =
+    framework === "remix" ? "@remix-run/component" : "react"
   const wrapper = `
     import { mount } from ${JSON.stringify(entry)};
+    const root = document.getElementById("root");
     const t0 = performance.now();
-    Promise.resolve(mount(document.getElementById("root"))).then(() => {
-      requestAnimationFrame(() => {
+    Promise.resolve(mount(root)).then(() => {
+      const done = () => {
+        if (root.children.length === 0) {
+          requestAnimationFrame(done);
+          return;
+        }
         window.__mountMs = performance.now() - t0;
         window.__mounted = true;
-      });
+      };
+      requestAnimationFrame(done);
     });
   `
   const res = await build({
@@ -256,7 +281,13 @@ async function countRestyles(browser, page, run) {
   }
 }
 
-async function openFixture(browser, fw, fixture, query = "", { frames = false } = {}) {
+async function openFixture(
+  browser,
+  fw,
+  fixture,
+  query = "",
+  { frames = false } = {}
+) {
   const context = await browser.newContext()
   const page = await context.newPage()
   const errors = []
@@ -286,16 +317,25 @@ function record(gate, fw, n, passed, summary) {
 // =========================================================================
 // 1. tabs.arrow-key (n=500, n=2000) — exact tests/specs/tabs.counts.spec.ts
 // =========================================================================
-console.log("\n=== 1. tabs.arrow-key (budget: compareDocumentPosition<=0, getAttribute<=750, rAF<=15) ===")
+console.log(
+  "\n=== 1. tabs.arrow-key (budget: compareDocumentPosition<=0, getAttribute<=750, rAF<=15) ==="
+)
 for (const n of [500, 2000]) {
   for (const fw of frameworks) {
-    const { context, page, mountMs } = await openFixture(browser, fw, "tabs-perf", `n=${n}`)
+    const { context, page, mountMs } = await openFixture(
+      browser,
+      fw,
+      "tabs-perf",
+      `n=${n}`
+    )
     const tabs = page.getByRole("tab")
     await tabs.first().focus()
     await page.keyboard.press("ArrowRight")
     await page.waitForFunction(
       (idx) =>
-        document.querySelectorAll('[role="tab"]')[idx]?.getAttribute("aria-selected") === "true",
+        document
+          .querySelectorAll('[role="tab"]')
+          [idx]?.getAttribute("aria-selected") === "true",
       1 % n
     )
     await resetCounts(page)
@@ -326,12 +366,19 @@ for (const n of [500, 2000]) {
 // =========================================================================
 // 2. menu.open + menu.arrow-key + menu.hover + menu.checkbox (n=500)
 // =========================================================================
-console.log("\n=== 2. menu.* (n=500) — exact tests/specs/menu.counts.spec.ts ===")
+console.log(
+  "\n=== 2. menu.* (n=500) — exact tests/specs/menu.counts.spec.ts ==="
+)
 for (const fw of frameworks) {
   const n = 500
   // 2a. menu.open
   {
-    const { context, page, mountMs } = await openFixture(browser, fw, "menu-perf", `n=${n}`)
+    const { context, page, mountMs } = await openFixture(
+      browser,
+      fw,
+      "menu-perf",
+      `n=${n}`
+    )
     await resetCounts(page)
     const t0 = performance.now()
     await page.getByRole("button", { name: "File" }).press("Enter")
@@ -443,11 +490,21 @@ for (const fw of frameworks) {
 // =========================================================================
 // 3. accordion.mount + accordion.toggle (n=500)
 // =========================================================================
-console.log("\n=== 3. accordion.* (n=500) — exact tests/specs/accordion.counts.spec.ts ===")
+console.log(
+  "\n=== 3. accordion.* (n=500) — exact tests/specs/accordion.counts.spec.ts ==="
+)
 for (const fw of frameworks) {
   const n = 500
-  const { context, page, mountMs } = await openFixture(browser, fw, "accordions-perf", `n=${n}`)
-  const trigger = page.getByRole("button", { name: `Question ${n}`, exact: true })
+  const { context, page, mountMs } = await openFixture(
+    browser,
+    fw,
+    "accordions-perf",
+    `n=${n}`
+  )
+  const trigger = page.getByRole("button", {
+    name: `Question ${n}`,
+    exact: true,
+  })
   await trigger.waitFor({ state: "visible" })
   await waitFrames(page, 2)
   const rMount = await readCounts(page)
@@ -464,7 +521,9 @@ for (const fw of frameworks) {
 
   await resetCounts(page)
   await trigger.click()
-  await page.getByText(`Answer ${n}`, { exact: true }).waitFor({ state: "visible" })
+  await page
+    .getByText(`Answer ${n}`, { exact: true })
+    .waitFor({ state: "visible" })
   await waitFrames(page, 2)
   const rToggle = await readCounts(page)
   const bToggle = budgets["accordion.toggle"]
@@ -474,7 +533,8 @@ for (const fw of frameworks) {
     "accordion.toggle",
     fw,
     n,
-    tCdp === bToggle.counts.compareDocumentPosition && tGa <= bToggle.counts.getAttribute,
+    tCdp === bToggle.counts.compareDocumentPosition &&
+      tGa <= bToggle.counts.getAttribute,
     `cDP=${tCdp} | getAttr=${tGa}/${bToggle.counts.getAttribute}`
   )
   await context.close()
@@ -483,13 +543,23 @@ for (const fw of frameworks) {
 // =========================================================================
 // 4. popup.open-modal (dialog-perf, n=500) — Chromium trace restyles!
 // =========================================================================
-console.log("\n=== 4. popup.open-modal (dialog-perf, n=500) — exact tests/specs/popup-open.counts.spec.ts ===")
+console.log(
+  "\n=== 4. popup.open-modal (dialog-perf, n=500) — exact tests/specs/popup-open.counts.spec.ts ==="
+)
 for (const fw of frameworks) {
   const n = 500
-  const { context, page, mountMs } = await openFixture(browser, fw, "dialog-perf", `n=${n}`)
+  const { context, page, mountMs } = await openFixture(
+    browser,
+    fw,
+    "dialog-perf",
+    `n=${n}`
+  )
   await page.evaluate(() => new Promise((r) => requestIdleCallback(r)))
   await waitFrames(page, 2)
-  const trigger = page.getByRole("button", { name: "Delete Item 1", exact: true })
+  const trigger = page.getByRole("button", {
+    name: "Delete Item 1",
+    exact: true,
+  })
   const popup = page.getByRole("dialog")
   const restyled = await countRestyles(browser, page, async () => {
     await trigger.press("Enter")
@@ -511,14 +581,27 @@ for (const fw of frameworks) {
 // =========================================================================
 // 5. leaks.cycles (Remix menu 50x open/close + 50x mount/unmount via CDP!)
 // =========================================================================
-console.log("\n=== 5. leaks.cycles (Remix menu: 50x open/close + 50x mount/unmount via CDP) ===")
+console.log(
+  "\n=== 5. leaks.cycles (Remix menu: 50x open/close + 50x mount/unmount via CDP) ==="
+)
 {
-  const { context, page } = await openFixture(browser, "remix", "leaks-perf", "", { frames: true })
+  const { context, page } = await openFixture(
+    browser,
+    "remix",
+    "leaks-perf",
+    "",
+    { frames: true }
+  )
   const cdp = await context.newCDPSession(page)
 
   async function listenersOn(expr, group) {
-    const { result } = await cdp.send("Runtime.evaluate", { expression: expr, objectGroup: group })
-    const { listeners } = await cdp.send("DOMDebugger.getEventListeners", { objectId: result.objectId })
+    const { result } = await cdp.send("Runtime.evaluate", {
+      expression: expr,
+      objectGroup: group,
+    })
+    const { listeners } = await cdp.send("DOMDebugger.getEventListeners", {
+      objectId: result.objectId,
+    })
     const byType = {}
     for (const { type } of listeners) byType[type] = (byType[type] ?? 0) + 1
     return byType
@@ -616,7 +699,9 @@ await browser.close()
 server.close()
 
 const failed = results.filter((r) => !r.passed)
-console.log(`\nSummary: ${results.length - failed.length}/${results.length} gates passed.`)
+console.log(
+  `\nSummary: ${results.length - failed.length}/${results.length} gates passed.`
+)
 if (failed.length) {
   process.exitCode = 1
 }

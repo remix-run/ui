@@ -645,8 +645,10 @@ function createSlotRuntime(
       }
       syncSub(currentInstance, currentPart, currentSlotProps, false)
       const version = renderVersion(currentInstance)
-      if (version === lastVersion && cached) {
-        dirty = false
+      if (version === lastVersion) {
+        if (cached) {
+          dirty = false
+        }
         return
       }
       lastVersion = version
@@ -690,15 +692,18 @@ function createSlotRuntime(
   return (
     instance: PrimitiveInstance,
     rawSlotProps: Record<string, unknown>,
-    hostProps: ElementProps
+    hostProps: ElementProps,
+    prePart?: Part
   ) => {
-    const slotProps = resolveKeyProps(
-      instance,
-      rawSlotProps,
-      needsId,
-      needsKey,
-      fallbackPartId
-    )
+    const slotProps = prePart
+      ? rawSlotProps
+      : resolveKeyProps(
+          instance,
+          rawSlotProps,
+          needsId,
+          needsKey,
+          fallbackPartId
+        )
     if (
       isBrowser &&
       boundNode &&
@@ -715,9 +720,11 @@ function createSlotRuntime(
     }
 
     currentSlotProps = slotProps
-    useFeature(instance, feature)
+    if (!prePart) {
+      useFeature(instance, feature)
+    }
 
-    const part = instance.part(slotName, slotProps)
+    const part = prePart ?? instance.part(slotName, slotProps)
     const partChanged = part !== currentPart
     currentPart = part
     currentInstance = instance
@@ -747,22 +754,21 @@ function createSlotRuntime(
     lastVersion = version
 
     const otherHostProps = hasOtherHostProps(hostProps)
-    const hasBind = Boolean(
-      (
-        part as {
-          owner?: { slots?: Record<string, { bind?: unknown }> }
-        }
-      ).owner?.slots?.[slotName]?.bind
-    )
     const isTextControl =
-      hasBind &&
       rawAttrs.value !== undefined &&
       rawAttrs.type !== "checkbox" &&
       rawAttrs.type !== "radio" &&
       rawAttrs.role !== "meter" &&
       rawAttrs.role !== "progressbar" &&
-      rawAttrs.role !== "option"
-    if (isTextControl && !hasInitialValue && rawAttrs.value !== undefined) {
+      rawAttrs.role !== "option" &&
+      Boolean(
+        (
+          part as {
+            owner?: { slots?: Record<string, { bind?: unknown }> }
+          }
+        ).owner?.slots?.[slotName]?.bind
+      )
+    if (isTextControl && !hasInitialValue) {
       hasInitialValue = true
       initialValue = rawAttrs.value
     }
@@ -808,9 +814,17 @@ function createBoundSlotMixin(
 ) {
   return createMixin<
     HTMLElement,
-    [instance: PrimitiveInstance, slotProps: Record<string, unknown>],
+    [
+      instance: PrimitiveInstance,
+      slotProps: Record<string, unknown>,
+      prePart?: Part,
+    ],
     ElementProps
-  >((handle) => createSlotRuntime(handle, slotName, slotSchema, feature))
+  >((handle) => {
+    const run = createSlotRuntime(handle, slotName, slotSchema, feature)
+    return (instance, slotProps, prePart, hostProps) =>
+      run(instance, slotProps, hostProps, prePart)
+  })
 }
 
 function createRootMixin<P extends Primitive>(primitive: P) {
@@ -956,23 +970,28 @@ function defineSlotMembers(
     configurable: true,
     get(this: object) {
       const instance = mixInstances.get(this)!
+      const keyOf = needsKey
+        ? (instance.api as { internal?: { keyOf?: (v: unknown) => string } })
+            ?.internal?.keyOf
+        : undefined
+      const partFn = instance.part as (
+        slot: string,
+        props?: Record<string, unknown>,
+        rendering?: boolean
+      ) => Part
       const fn = (a?: unknown, b?: unknown) => {
+        if (b === undefined && typeof a === "string") {
+          const resolved = keyOf ? { value: a, id: keyOf(a) } : { value: a }
+          useFeature(instance, feature)
+          return rawMixin(instance, resolved, partFn(slotName, resolved, true))
+        }
         const props = normalizeSlotProps(a, b)
         if (!needsId || props.id !== undefined || props.value !== undefined) {
           useFeature(instance, feature)
-          ;(
-            instance.part as (
-              slot: string,
-              props?: Record<string, unknown>,
-              rendering?: boolean
-            ) => Part
-          )(
-            slotName,
-            resolveKeyProps(instance, props, false, needsKey, ""),
-            true
-          )
+          const resolved = resolveKeyProps(instance, props, false, needsKey, "")
+          return rawMixin(instance, resolved, partFn(slotName, resolved, true))
         }
-        return rawMixin(instance, props)
+        return rawMixin(instance, props, undefined)
       }
       Object.defineProperty(this, name, {
         value: fn,
@@ -983,7 +1002,15 @@ function defineSlotMembers(
     },
   })
 
-  const viewProto: Record<string, unknown> = {}
+  class SlotViewImpl {
+    _instance: PrimitiveInstance
+    _props: Record<string, unknown>
+    constructor(instance: PrimitiveInstance, props: Record<string, unknown>) {
+      this._instance = instance
+      this._props = props
+    }
+  }
+  const viewProto = SlotViewImpl.prototype as unknown as Record<string, unknown>
   let keysReady = false
 
   Object.defineProperties(viewProto, {
@@ -1038,12 +1065,7 @@ function defineSlotMembers(
           })
           keysReady = true
         }
-        const view = Object.create(viewProto) as SlotViewInternal
-        Object.defineProperties(view, {
-          _instance: { value: instance },
-          _props: { value: props },
-        })
-        return view
+        return new SlotViewImpl(instance, props) as unknown as SlotViewInternal
       }
 
       const lookup = (a?: unknown, b?: unknown) => {
@@ -1217,19 +1239,20 @@ function createPrimitiveFactory<P extends Primitive>(
       }
     }
 
-    if (scope?.signal?.aborted) {
+    const signal = scope?.signal
+    if (signal?.aborted) {
       instance.destroy()
     } else {
-      scope?.signal?.addEventListener("abort", () => instance.destroy(), {
+      signal?.addEventListener("abort", () => instance.destroy(), {
         once: true,
       })
     }
 
     const behavior = Object.create(proto) as InternalBehavior
     behavior.instance = instance
-    behaviorMeta.set(behavior, { signal: scope?.signal })
+    behaviorMeta.set(behavior, { signal })
 
-    if ((onChange || onPresent) && !scope?.signal?.aborted) {
+    if ((onChange || onPresent) && !signal?.aborted) {
       getBus(behavior).add(scope, { change: onChange, present: onPresent })
     }
 
