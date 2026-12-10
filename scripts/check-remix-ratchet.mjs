@@ -24,6 +24,7 @@ const ignoredCoreExports = new Set([
 ])
 
 const frameworkSpecificFixtures = new Set([
+  "cached-page",
   "react-transitions",
   "svelte-outro",
   "vue-updates",
