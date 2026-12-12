@@ -3,18 +3,21 @@ import { createDialog } from "@ui-sdk/remix/dialog"
 import { createDrawer } from "@ui-sdk/remix/drawer"
 import { createMenu } from "@ui-sdk/remix/menu"
 import { createPopover, createPopoverController } from "@ui-sdk/remix/popover"
+import { drawerOptions } from "tests/fixtures/drawer.ts"
 import {
   contentFor,
   describeChange,
   payloadOf,
   popupPayloadsFixture as fixture,
 } from "tests/fixtures/popup-payloads.ts"
+import { placePopup } from "../remix-popup"
 
 type Details = { event?: Event }
 
 const people = createPopoverController<string>()
 
 function Fixture(handle: Handle) {
+  const { container } = drawerOptions()
   let lastOpen = ""
   let lastPayload = ""
 
@@ -114,11 +117,16 @@ function Fixture(handle: Handle) {
           {label}
         </button>
       ))}
-      {drawer.open ? (
-        <div class="drawer" mix={drawer.mix.content()}>
-          {contentFor(drawer.content.payload)}
-        </div>
-      ) : null}
+      {drawer.content.present
+        ? placePopup(
+            container,
+            <div mix={drawer.mix.viewport()}>
+              <div class="drawer" mix={drawer.mix.content()}>
+                {contentFor(drawer.content.payload)}
+              </div>
+            </div>
+          )
+        : null}
 
       <output role="status" aria-label="Last open">
         {lastOpen}
