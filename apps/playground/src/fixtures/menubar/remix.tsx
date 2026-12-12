@@ -4,9 +4,11 @@ import { createMenubar, createMenubarController } from "@ui-sdk/remix/menubar"
 import { menubarFixture as f, menubarOptions } from "tests/fixtures/menubar.ts"
 
 const controller = createMenubarController()
-;(window as unknown as { __menubar: typeof controller }).__menubar = controller
 
 function Fixture(handle: Handle) {
+  handle.queueTask(() => {
+    Object.assign(window, { __menubar: controller })
+  })
   let action = ""
   const setAction = (next: string) => {
     action = next

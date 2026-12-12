@@ -2,6 +2,7 @@ export {
   createPrimitive,
   createPrimitiveFactory,
   createRootMixin,
+  usePart,
   type BehaviorCallbacks,
   type CreateOptions,
   type FactoryConfig,
@@ -12,4 +13,4 @@ export {
   type SlotLookupFn,
   type SlotMixin,
   type SlotView,
-} from "./use-primitive.tsx"
+} from "./use-primitive"

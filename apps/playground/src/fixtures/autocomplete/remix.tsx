@@ -1,5 +1,6 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, on, ref, type Handle } from "@remix-run/component"
-import { createAsyncOptions } from "@ui-sdk/remix/async-options"
+import { useAsyncOptions } from "@ui-sdk/remix/async-options"
 import { createAutocomplete, type ListData } from "@ui-sdk/remix/autocomplete"
 import {
   autocompleteFixture as f,
@@ -33,7 +34,7 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
   }[] = f.items
   let arrived = false
 
-  const remote = createAsyncOptions(searchFruits, { immediate: isAsync })
+  const remote = useAsyncOptions(handle, searchFruits, { immediate: isAsync })
 
   function buildItems() {
     if (isAsync) {
@@ -84,27 +85,35 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
     onChange: () => handle.update(),
   })
 
-  const syncOptions = () => ac.instance.setOptions(buildOptions())
+  const syncOptions = () =>
+    ac.instance.setOptions({ ...buildOptions(), id: ac.instance.id })
 
-  const stopRemote = remote.subscribe(() => {
-    syncOptions()
-    handle.update()
+  handle.queueTask(() => {
+    if (handle.signal.aborted) {
+      return
+    }
+    const stopRemote = remote.subscribe(() => {
+      queueMicrotask(() => {
+        if (!handle.signal.aborted) {
+          syncOptions()
+        }
+      })
+    })
+    const stopItems = onItemsChange(changedItems, (next) => {
+      list = next
+      arrived = true
+      syncOptions()
+      handle.update()
+    })
+    handle.signal.addEventListener(
+      "abort",
+      () => {
+        stopRemote()
+        stopItems()
+      },
+      { once: true }
+    )
   })
-  const stopItems = onItemsChange(changedItems, (next) => {
-    list = next
-    arrived = true
-    syncOptions()
-    handle.update()
-  })
-  handle.signal.addEventListener(
-    "abort",
-    () => {
-      stopRemote()
-      remote.cancel()
-      stopItems()
-    },
-    { once: true }
-  )
 
   function renderItem(
     item: {
@@ -249,7 +258,9 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
         </div>
       )
       return ac.viewport.present ? (
-        <div mix={ac.mix.viewport()}>{inner}</div>
+        <div key="viewport" mix={ac.mix.viewport()}>
+          {inner}
+        </div>
       ) : (
         inner
       )
@@ -267,7 +278,7 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
         {ac.clear.present ? (
           <button mix={ac.mix.clear()}>{f.clear}</button>
         ) : null}
-        {contentState.present ? renderPopup() : null}
+        {contentState.present ? placePopup(container, renderPopup()) : null}
       </>
     )
 

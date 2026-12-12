@@ -67,7 +67,9 @@ function Fixture(handle: Handle) {
       <button type="reset">Reset</button>
       <button
         type="button"
-        mix={on("click", () => controller.setValue("calendar"))}
+        mix={on("click", () => {
+          controller.setValue("calendar")
+        })}
       >
         Show calendar
       </button>

@@ -30,7 +30,7 @@ function CheckboxControl(
     if (options && "checked" in options) {
       syncing = true
       try {
-        cb.instance.setOptions(options)
+        cb.instance.setOptions({ ...options, id: cb.instance.id })
       } finally {
         syncing = false
       }

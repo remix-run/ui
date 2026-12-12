@@ -67,7 +67,10 @@ function drawerOptions() {
       modal:
         modal === "trap-focus" ? ("trap-focus" as const) : modal === "true",
     }),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
     ...(params.has("theme-color") && { themeColor: true }),
   }
 }

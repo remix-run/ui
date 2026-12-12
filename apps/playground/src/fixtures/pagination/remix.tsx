@@ -31,7 +31,10 @@ function Fixture(handle: Handle) {
       page = next
       action = paginationAction(next, details.reason)
       if (controlled) {
-        pagination.instance.setOptions(buildOptions())
+        pagination.instance.setOptions({
+          ...buildOptions(),
+          id: pagination.instance.id,
+        })
       }
       handle.update()
     },
@@ -164,7 +167,11 @@ function Fixture(handle: Handle) {
             </li>
           </ul>
         </nav>
-        <button mix={on("click", () => pages.setPage(f.controller.page))}>
+        <button
+          mix={on("click", () => {
+            pages.setPage(f.controller.page)
+          })}
+        >
           {f.controller.label}
         </button>
         <button>After</button>

@@ -6,9 +6,8 @@ import {
 import { accordionFixture, describeValue } from "tests/fixtures/accordion.ts"
 import { accordionOptions } from "tests/fixtures/page.ts"
 
-const controller = createAccordionController()
-
 function Fixture(handle: Handle) {
+  const controller = createAccordionController()
   let action = ""
   let complete = ""
   let warrantyEnabled = false
@@ -63,7 +62,9 @@ function Fixture(handle: Handle) {
                 )}
                 {entry.close && (
                   <button
-                    mix={on("click", () => controller.close(entry.value))}
+                    mix={on("click", () => {
+                      controller.close(entry.value)
+                    })}
                   >
                     {entry.close}
                   </button>
@@ -78,7 +79,11 @@ function Fixture(handle: Handle) {
         {action}
       </output>
       <output aria-label="Last completed">{complete}</output>
-      <button mix={on("click", () => controller.open("support"))}>
+      <button
+        mix={on("click", () => {
+          controller.open("support")
+        })}
+      >
         Show support
       </button>
       <button

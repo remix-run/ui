@@ -20,7 +20,7 @@
 // entry whose `types` file isn't in the tarball is listed with that path: a
 // build that stopped or a wrong `publishConfig.exports` path, which look the
 // same from here.
-// Node then imports every core, React and Vue entry, as an app's server would.
+// Node then imports every core, React, Remix and Vue entry, as an app's server would.
 // Every relative import in a packed module must name a file, since Node's
 // loader takes neither a folder nor a path without its extension. That covers
 // the packages Node can't import here, like Svelte's.
@@ -69,6 +69,7 @@ const { values: flags } = parseArgs({
 // workspace's copy, and TypeScript follows the link, so their own
 // dependencies, like csstype or @vue/runtime-dom, resolve from there too.
 const peers = [
+  "@remix-run/component",
   "react",
   "react-dom",
   "@types/react",
@@ -102,6 +103,7 @@ const toolOptions = { ...compilerOptions, lib: ["es2022"], types: ["node"] }
 const frameworkOptions = {
   // Core's consumers ship primitives, so their declarations have to emit too.
   core: { declaration: true, emitDeclarationOnly: true },
+  remix: { jsx: "react-jsx", jsxImportSource: "@remix-run/component" },
   react: { jsx: "react-jsx" },
   // Solid 2 ships its JSX runtime in @solidjs/web, not solid-js.
   solid: { jsx: "preserve", jsxImportSource: "@solidjs/web" },
@@ -174,7 +176,7 @@ if (errorCount || missingCount) {
   process.exit(1)
 }
 console.log(
-  "\nEvery packed entry typechecks, every relative import names a file, and every core, React and Vue entry imports in Node."
+  "\nEvery packed entry typechecks, every relative import names a file, and every core, React, Remix and Vue entry imports in Node."
 )
 
 // Packs a package as it's published and unpacks it into the app's node_modules.
@@ -373,7 +375,7 @@ function findUnresolvedImports(name, manifest) {
 // app's server does. Svelte ships components to compile, web components need
 // a DOM, and Solid's server build comes through the `solid` condition.
 function findImportFailures(name, manifest, subpaths) {
-  if (!["core", "react", "vue"].includes(name)) {
+  if (!["core", "react", "remix", "vue"].includes(name)) {
     return []
   }
   const specifiers = subpaths.map((subpath) =>

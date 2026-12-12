@@ -225,11 +225,12 @@ function SliderLeak(handle: Handle) {
       <div class="slider-control" mix={slider.mix.control()}>
         <div class="slider-track" mix={slider.mix.track()}>
           <div class="slider-indicator" mix={slider.mix.indicator()} />
-          <div
-            class="slider-thumb"
-            aria-label="Volume"
-            mix={slider.mix.thumb()}
-          />
+          <div class="slider-thumb" mix={slider.mix.thumb({ index: 0 })}>
+            <input
+              aria-label="Volume"
+              mix={slider.mix.thumbInput({ index: 0 })}
+            />
+          </div>
         </div>
       </div>
     </div>

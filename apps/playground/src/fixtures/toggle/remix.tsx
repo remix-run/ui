@@ -210,7 +210,11 @@ function Fixture(handle: Handle) {
       >
         Publish
       </button>
-      <button mix={on("click", () => formattingController.setValue([]))}>
+      <button
+        mix={on("click", () => {
+          formattingController.setValue([])
+        })}
+      >
         Clear formatting
       </button>
       <button mix={on("click", saving.resolve)}>Finish saving</button>

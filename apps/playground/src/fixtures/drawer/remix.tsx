@@ -1,3 +1,5 @@
+import { popupParent } from "@ui-sdk/remix/overlays"
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { createDrawer, createDrawerController } from "@ui-sdk/remix/drawer"
 import {
@@ -8,13 +10,18 @@ import {
   recordDrawer,
 } from "tests/fixtures/drawer.ts"
 
-const controller = createDrawerController()
-const nestedController = createDrawerController()
-exposeDrawerFixture(controller)
-
-const parts = drawerParts()
-
 function Fixture(handle: Handle) {
+  const options = drawerOptions()
+  const controller = createDrawerController()
+  const nestedController = createDrawerController()
+  const parts = drawerParts()
+
+  handle.queueTask(() => {
+    if (!handle.signal.aborted) {
+      exposeDrawerFixture(controller)
+    }
+  })
+
   let action = ""
   let more = false
   let open = false
@@ -22,7 +29,7 @@ function Fixture(handle: Handle) {
 
   const mainOptions = () => ({
     controller,
-    ...drawerOptions(),
+    ...options,
     ...(parts.controlled && { open }),
     onOpenChange: (next: boolean, details: { reason: string }) => {
       if (parts.controlled) {
@@ -61,7 +68,7 @@ function Fixture(handle: Handle) {
     if (parts.controlled) {
       syncing = true
       try {
-        drawer.instance.setOptions(mainOptions())
+        drawer.instance.setOptions({ ...mainOptions(), id: drawer.instance.id })
       } finally {
         syncing = false
       }
@@ -129,17 +136,27 @@ function Fixture(handle: Handle) {
                   {drawerFixture.nested.trigger}
                 </button>
               ) : (
-                <button mix={on("click", () => nestedController.open())}>
+                <button
+                  mix={on("click", () => {
+                    nestedController.open()
+                  })}
+                >
                   {drawerFixture.nested.trigger}
                 </button>
               )}
-              {parts.backdrop && nested.backdrop.present ? (
-                <div class="drawer-backdrop" mix={nested.mix.backdrop()} />
-              ) : null}
+              {parts.backdrop && nested.backdrop.present
+                ? placePopup(
+                    options.container,
+                    <div class="drawer-backdrop" mix={nested.mix.backdrop()} />
+                  )
+                : null}
               {nested.open
                 ? (() => {
                     const inner = (
-                      <div class="drawer" mix={nested.mix.content()}>
+                      <div
+                        class="drawer"
+                        mix={[popupParent(drawer), nested.mix.content()]}
+                      >
                         <h2 class="title" mix={nested.mix.title()}>
                           {drawerFixture.nested.title}
                         </h2>
@@ -148,10 +165,13 @@ function Fixture(handle: Handle) {
                         </button>
                       </div>
                     )
-                    return nested.viewport.present ? (
-                      <div mix={nested.mix.viewport()}>{inner}</div>
-                    ) : (
-                      inner
+                    return placePopup(
+                      options.container,
+                      nested.viewport.present ? (
+                        <div mix={nested.mix.viewport()}>{inner}</div>
+                      ) : (
+                        inner
+                      )
                     )
                   })()
                 : null}
@@ -170,15 +190,22 @@ function Fixture(handle: Handle) {
       <div class="fixture">
         <button>Before</button>
         <button mix={drawer.mix.trigger()}>{drawerFixture.trigger}</button>
-        {parts.backdrop && drawer.backdrop.present ? (
-          <div class="drawer-backdrop" mix={drawer.mix.backdrop()} />
-        ) : null}
-        {drawer.open ? renderContent() : null}
+        {parts.backdrop && drawer.backdrop.present
+          ? placePopup(
+              options.container,
+              <div class="drawer-backdrop" mix={drawer.mix.backdrop()} />
+            )
+          : null}
+        {drawer.open ? placePopup(options.container, renderContent()) : null}
         <button>After</button>
         <output role="status" aria-label="Last action">
           {action}
         </output>
-        <button mix={on("click", () => controller.open())}>
+        <button
+          mix={on("click", () => {
+            controller.open()
+          })}
+        >
           {drawerFixture.controller}
         </button>
         <button

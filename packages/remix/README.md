@@ -2,6 +2,10 @@
 
 Remix adapter for `@ui-sdk/core`. Create a behavior in setup with `handle`, pass callbacks (`onChange`, `onPresent`) to schedule `handle.update()`, read slot state/presence directly on the behavior, and attach mixins from `.mix`.
 
+## Runtime
+
+Use `@remix-run/component` with `jsxImportSource` set to `@remix-run/component`. Version 1.4.0 can retain the first unmounted component through the stack of a shared abort signal. The workspace patch in `patches/remix-component-1.4.0.patch` fixes this for local builds. Installing `@ui-sdk/remix` does not patch your app’s copy of the runtime.
+
 ## Dialog
 
 ```tsx
@@ -104,22 +108,34 @@ export function PlanSelect(handle: Handle) {
 }
 ```
 
-## Child component subscriptions & item lookup
+## Update a part's children
+
+Call `usePart` in setup. The component renders again when the selected value changes. Its mixin shares the subscription that updates the host's attributes.
 
 ```tsx
-function MenuItem(handle: Handle<{ menu: Menu; value: string; label: string }>) {
-  let { menu, value } = handle.props
-  let item = menu.item(value)
+import type { Handle } from "@remix-run/component"
+import { createMenu } from "@ui-sdk/remix/menu"
+import { usePart } from "@ui-sdk/remix/primitive"
 
-  menu.on(handle, {
-    highlight({ previous, current }) {
-      if (previous === value || current === value) handle.update()
-    },
-  })
+function MenuItem(
+  handle: Handle<{
+    menu: ReturnType<typeof createMenu>
+    value: string
+    label: string
+  }>
+) {
+  const { menu, value } = handle.props
+  const item = usePart(
+    handle,
+    menu,
+    "item",
+    { value },
+    (state) => state.highlighted
+  )
 
   return () => (
-    <div mix={menu.mix.item(value)}>
-      {item.highlighted ? "→ " : ""}
+    <div mix={item.mix}>
+      {item.value ? "→ " : ""}
       {handle.props.label}
     </div>
   )

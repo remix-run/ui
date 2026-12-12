@@ -48,12 +48,13 @@ function Composer(
           value: text,
           mix: [
             ...(Array.isArray(inputMix) ? inputMix : [inputMix]),
-            on("input", (event) => {
-              text = (
-                event.currentTarget as HTMLInputElement | HTMLTextAreaElement
-              ).value
-              handle.update()
-            }),
+            on<HTMLInputElement | HTMLTextAreaElement, "input">(
+              "input",
+              (event) => {
+                text = event.currentTarget.value
+                handle.update()
+              }
+            ),
           ],
         }
       : { mix: inputMix }

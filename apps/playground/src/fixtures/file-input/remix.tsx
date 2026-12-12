@@ -93,7 +93,10 @@ function Fixture(handle: Handle) {
     if (options.controlled) {
       syncing = true
       try {
-        main.instance.setOptions(attachmentOptions())
+        main.instance.setOptions({
+          ...attachmentOptions(),
+          id: main.instance.id,
+        })
       } finally {
         syncing = false
       }

@@ -1,3 +1,4 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, type Handle } from "@remix-run/component"
 import { createHoverCard } from "@ui-sdk/remix/hover-card"
 import {
@@ -7,10 +8,11 @@ import {
 } from "tests/fixtures/hover-card.ts"
 
 function Fixture(handle: Handle) {
+  const options = hoverCardOptions()
   let action = ""
   const fixture = hoverCardFixture
   const card = createHoverCard(handle, {
-    ...hoverCardOptions(),
+    ...options,
     onOpenChange: (open, { reason }) => {
       action = `${open ? "open" : "close"}: ${reason}`
       handle.update()
@@ -24,19 +26,22 @@ function Fixture(handle: Handle) {
       <a href={fixture.href} mix={card.mix.trigger()}>
         {fixture.trigger}
       </a>
-      {card.open ? (
-        <div
-          class="hover-card"
-          mix={card.mix.content(hoverCardContentOptions())}
-        >
-          <div class="arrow" mix={card.mix.arrow()} />
-          <p>
-            <strong>{fixture.name}</strong>
-          </p>
-          <p>{fixture.bio}</p>
-          <a href={fixture.linkHref}>{fixture.link}</a>
-        </div>
-      ) : null}
+      {card.open
+        ? placePopup(
+            options.container,
+            <div
+              class="hover-card"
+              mix={card.mix.content(hoverCardContentOptions())}
+            >
+              <div class="arrow" mix={card.mix.arrow()} />
+              <p>
+                <strong>{fixture.name}</strong>
+              </p>
+              <p>{fixture.bio}</p>
+              <a href={fixture.linkHref}>{fixture.link}</a>
+            </div>
+          )
+        : null}
       <button>After</button>
       <output role="status" aria-label="Last action">
         {action}

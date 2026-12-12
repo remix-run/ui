@@ -32,7 +32,10 @@ function Fixture(handle: Handle) {
       action = formatLayout(group, next, details.reason)
       if (group === f.editor.id && options.controlled && !options.ignore) {
         layout = next
-        editor.instance.setOptions(editorOptions())
+        editor.instance.setOptions({
+          ...editorOptions(),
+          id: editor.instance.id,
+        })
       }
       handle.update()
     }
@@ -142,14 +145,24 @@ function Fixture(handle: Handle) {
         />
       </div>
       <div class="row">
-        <button mix={on("click", () => controller.collapse(sidebar.id))}>
+        <button
+          mix={on("click", () => {
+            controller.collapse(sidebar.id)
+          })}
+        >
           {f.buttons.collapse}
         </button>
-        <button mix={on("click", () => controller.expand(sidebar.id))}>
+        <button
+          mix={on("click", () => {
+            controller.expand(sidebar.id)
+          })}
+        >
           {f.buttons.expand}
         </button>
         <button
-          mix={on("click", () => controller.resize(preview.id, f.previewSize))}
+          mix={on("click", () => {
+            controller.resize(preview.id, f.previewSize)
+          })}
         >
           {f.buttons.resize}
         </button>

@@ -10,7 +10,7 @@ function Bar(handle: Handle<ProgressOptions & { label: string }>) {
 
   return () => {
     const { label, ...options } = handle.props
-    progress.instance.setOptions(options)
+    progress.instance.setOptions({ ...options, id: progress.instance.id })
     return (
       <div class="gauge" mix={progress.mix.root()}>
         <span mix={progress.mix.label()}>{label}</span>

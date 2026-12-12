@@ -121,7 +121,12 @@ function Fixture(handle: Handle) {
       ) : null}
       <button type="submit">Save</button>
       <button type="reset">Reset</button>
-      <button type="button" mix={on("click", () => controller.setValue(5))}>
+      <button
+        type="button"
+        mix={on("click", () => {
+          controller.setValue(5)
+        })}
+      >
         Rate five
       </button>
       <output role="status" aria-label="Last action">

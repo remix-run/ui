@@ -14,10 +14,10 @@ function VolumeSlider(
     volume: number
     onReport: (
       name: string,
-      value: number,
+      value: number | number[],
       details: { cancel: () => void; canceled: boolean }
     ) => void
-    onCommit: (value: number) => void
+    onCommit: (value: number | number[]) => void
   }>
 ) {
   const field = createField(handle)
@@ -31,12 +31,12 @@ function VolumeSlider(
         ? { value: volume }
         : { defaultValue: options.volume }),
       onValueChange(
-        value: number,
+        value: number | number[],
         details: { cancel: () => void; canceled: boolean }
       ) {
         handle.props.onReport(f.volume.name, value, details)
       },
-      onValueCommit(value: number) {
+      onValueCommit(value: number | number[]) {
         handle.props.onCommit(value)
       },
     }
@@ -56,7 +56,10 @@ function VolumeSlider(
     if (options.controlled) {
       syncing = true
       try {
-        slider.instance.setOptions(buildOptions())
+        slider.instance.setOptions({
+          ...buildOptions(),
+          id: slider.instance.id,
+        })
       } finally {
         syncing = false
       }
@@ -103,10 +106,10 @@ function PriceSlider(
     shared: Partial<SliderOptions<any>>
     onReport: (
       name: string,
-      value: number[],
+      value: number | number[],
       details: { cancel: () => void; canceled: boolean }
     ) => void
-    onCommit: (value: number[]) => void
+    onCommit: (value: number | number[]) => void
   }>
 ) {
   const field = createField(handle)
@@ -118,13 +121,10 @@ function PriceSlider(
     minStepsBetweenThumbs: options.minSteps,
     format: options.format,
     onChange: () => handle.update(),
-    onValueChange(
-      value: number[],
-      details: { cancel: () => void; canceled: boolean }
-    ) {
+    onValueChange(value, details) {
       handle.props.onReport(f.price.name, value, details)
     },
-    onValueCommit(value: number[]) {
+    onValueCommit(value) {
       handle.props.onCommit(value)
     },
   })

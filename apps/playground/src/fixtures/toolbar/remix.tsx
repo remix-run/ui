@@ -1,4 +1,9 @@
-import { createRoot, on, type Handle } from "@remix-run/component"
+import {
+  createRoot,
+  on,
+  type Handle,
+  type RemixNode,
+} from "@remix-run/component"
 import { createMenu } from "@ui-sdk/remix/menu"
 import { createNumberInput } from "@ui-sdk/remix/number-input"
 import { createSegmentedControl } from "@ui-sdk/remix/segmented-control"
@@ -39,7 +44,10 @@ function Fixture(handle: Handle) {
   const styleGroup = createToggleGroup(handle, styleGroupOpts())
   const styleToggleOpts = (item: (typeof f.style.items)[number]) => ({
     value: item.value,
-    disabled: "disabled" in item ? item.disabled : undefined,
+    disabled:
+      "disabled" in item && typeof item.disabled === "boolean"
+        ? item.disabled
+        : undefined,
     group: () => styleGroup.api,
     toolbar: () => scope(true),
   })
@@ -59,7 +67,10 @@ function Fixture(handle: Handle) {
   const alignToggles = f.alignment.items.map((item) =>
     createToggle(handle, {
       value: item.value,
-      disabled: "disabled" in item ? item.disabled : undefined,
+      disabled:
+        "disabled" in item && typeof item.disabled === "boolean"
+          ? item.disabled
+          : undefined,
       group: () => alignGroup.api,
       toolbar: () => scope(false),
     })
@@ -99,12 +110,24 @@ function Fixture(handle: Handle) {
     : undefined
 
   function syncLocked() {
-    styleGroup.instance.setOptions(styleGroupOpts())
+    styleGroup.instance.setOptions({
+      ...styleGroupOpts(),
+      id: styleGroup.instance.id,
+    })
     f.style.items.forEach((item, i) =>
-      styleToggles[i].instance.setOptions(styleToggleOpts(item))
+      styleToggles[i].instance.setOptions({
+        ...styleToggleOpts(item),
+        id: styleToggles[i].instance.id,
+      })
     )
-    spellcheck.instance.setOptions(spellcheckOpts())
-    toolControl?.instance.setOptions(toolControlOpts())
+    spellcheck.instance.setOptions({
+      ...spellcheckOpts(),
+      id: spellcheck.instance.id,
+    })
+    toolControl?.instance.setOptions({
+      ...toolControlOpts(),
+      id: toolControl.instance.id,
+    })
   }
 
   const renderToggleGroup = (
@@ -121,7 +144,7 @@ function Fixture(handle: Handle) {
     </div>
   )
 
-  const lock = (label: string, item: unknown) =>
+  const lock = (label: string, item: RemixNode) =>
     isLockedMode ? (
       <div aria-label={label} mix={toolbar.mix.group({ disabled: locked })}>
         {item}
@@ -174,7 +197,10 @@ function Fixture(handle: Handle) {
               key={item.label}
               mix={[
                 toolbar.mix.button({
-                  disabled: "disabled" in item ? item.disabled : undefined,
+                  disabled:
+                    "disabled" in item && typeof item.disabled === "boolean"
+                      ? item.disabled
+                      : undefined,
                   groupDisabled: isLockedMode && locked,
                 }),
                 on("click", () => {

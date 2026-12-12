@@ -37,7 +37,14 @@ const test = base.extend<{
       const missing = await page.evaluate(
         () => "missingFixture" in document.body.dataset
       )
-      test.skip(missing, `No ${fixture} fixture for ${framework}.`)
+      if (playground) {
+        expect(
+          missing,
+          `Playground failed to load ${fixture} for ${framework}.`
+        ).toBe(false)
+      } else {
+        test.skip(missing, `No ${fixture} fixture for ${framework}.`)
+      }
       await page.getByRole("button", { name: "Before" }).waitFor()
       await page.locator("body[data-mounted]").waitFor({ state: "attached" })
     })

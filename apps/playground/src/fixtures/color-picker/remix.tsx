@@ -6,12 +6,11 @@ import {
 import { colorPickerOptions } from "tests/fixtures/page.ts"
 import { colorPickerFixture } from "tests/fixtures/color-picker.ts"
 
-const controller = createColorPickerController()
-
 const entries = (form: HTMLFormElement) =>
   Array.from(new FormData(form), ([key, value]) => `${key}=${value}`).join("&")
 
 function Fixture(handle: Handle) {
+  const controller = createColorPickerController()
   let action = ""
   let committed = ""
   let submitted = ""
@@ -81,7 +80,9 @@ function Fixture(handle: Handle) {
       <button type="reset">Reset</button>
       <button
         type="button"
-        mix={on("click", () => controller.setValue("rebeccapurple"))}
+        mix={on("click", () => {
+          controller.setValue("rebeccapurple")
+        })}
       >
         Use purple
       </button>

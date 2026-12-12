@@ -50,7 +50,7 @@ function Fixture(handle: Handle) {
     if (controlled) {
       syncing = true
       try {
-        pw.instance.setOptions(pwOptions())
+        pw.instance.setOptions({ ...pwOptions(), id: pw.instance.id })
       } finally {
         syncing = false
       }
@@ -85,12 +85,6 @@ function Fixture(handle: Handle) {
               <div class="password-input" mix={pw.mix.root()}>
                 <input
                   class="input"
-                  value={options.value}
-                  defaultValue={
-                    options.value === undefined
-                      ? options.defaultValue
-                      : undefined
-                  }
                   mix={[field.mix.control(), pw.mix.control()]}
                 />
                 <button
@@ -108,7 +102,11 @@ function Fixture(handle: Handle) {
           <button type="submit">{form.submit}</button>
           <button type="reset">{form.reset}</button>
         </form>
-        <button mix={on("click", () => reveal.toggleVisible())}>
+        <button
+          mix={on("click", () => {
+            reveal.toggleVisible()
+          })}
+        >
           {passwordInputFixture.controller}
         </button>
         <button>After</button>

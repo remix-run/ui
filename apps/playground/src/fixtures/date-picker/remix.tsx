@@ -1,3 +1,4 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { createDatePicker } from "@ui-sdk/remix/date-picker"
 import {
@@ -145,7 +146,9 @@ function Fixture(handle: Handle) {
             <span class="date-picker-hint" mix={picker.mix.hint()}>
               {picker.hint.placeholder}
             </span>
-            {picker.content.present ? renderPopup() : null}
+            {picker.content.present
+              ? placePopup(options.container, renderPopup())
+              : null}
             <input mix={picker.mix.hiddenInput({ id: "start" })} />
             {range ? (
               <input mix={picker.mix.hiddenInput({ end: true, id: "end" })} />

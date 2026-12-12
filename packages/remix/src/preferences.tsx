@@ -6,12 +6,20 @@ import {
   type RemixNode,
 } from "@remix-run/component"
 
+/**
+ * Preferences to apply, the script nonce and the content they wrap.
+ * @experimental
+ */
 type PreferencesProps = {
   preferences: readonly PreferenceLike[]
   nonce?: string
   children?: RemixNode
 }
 
+/**
+ * Apply preferences before first paint and keep their attributes in sync.
+ * @experimental
+ */
 function Preferences(handle: Handle<PreferencesProps>) {
   let mounted = false
   let element: HTMLDivElement | undefined
@@ -101,6 +109,10 @@ function Preferences(handle: Handle<PreferencesProps>) {
   }
 }
 
+/**
+ * Read a preference in render, starting with the server value until mount.
+ * @experimental
+ */
 function usePreference<State>(
   handle: Handle<any, any>,
   preference: {

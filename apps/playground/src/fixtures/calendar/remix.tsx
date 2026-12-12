@@ -10,9 +10,8 @@ import {
   calendarOptions,
 } from "tests/fixtures/calendar.ts"
 
-const controller = createCalendarController()
-
 function Fixture(handle: Handle) {
+  const controller = createCalendarController()
   const { controlled, selects, lang, defaultValue, defaultMonth, ...options } =
     calendarOptions()
   const f = calendarFixture
@@ -51,7 +50,7 @@ function Fixture(handle: Handle) {
     if (controlled) {
       syncing = true
       try {
-        cal.instance.setOptions(buildOptions())
+        cal.instance.setOptions({ ...buildOptions(), id: cal.instance.id })
       } finally {
         syncing = false
       }

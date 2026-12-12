@@ -6,9 +6,8 @@ import {
 import { collapsibleFixture as fixture } from "tests/fixtures/collapsible.ts"
 import { collapsibleOptions } from "tests/fixtures/page.ts"
 
-const controller = createCollapsibleController()
-
 function Fixture(handle: Handle) {
+  const controller = createCollapsibleController()
   let action = ""
   let reason = ""
   let source = ""
@@ -49,7 +48,11 @@ function Fixture(handle: Handle) {
             <label>
               {fixture.field} <input />
             </label>
-            <button mix={on("click", () => controller.close())}>
+            <button
+              mix={on("click", () => {
+                controller.close()
+              })}
+            >
               {fixture.close}
             </button>
           </div>
@@ -62,7 +65,11 @@ function Fixture(handle: Handle) {
       <output aria-label="Last reason">{reason}</output>
       <output aria-label="Last source">{source}</output>
       <output aria-label="Last completed">{complete}</output>
-      <button mix={on("click", () => controller.toggle())}>
+      <button
+        mix={on("click", () => {
+          controller.toggle()
+        })}
+      >
         {fixture.controller}
       </button>
     </div>

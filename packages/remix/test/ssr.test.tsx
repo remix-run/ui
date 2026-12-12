@@ -2,12 +2,13 @@ import assert from "node:assert/strict"
 import { renderToString } from "@remix-run/component/server"
 import { css, type Handle } from "@remix-run/component"
 import { createFocusRecovery, definePrimitive } from "@ui-sdk/core"
-import { createPrimitive } from "../src/primitive.ts"
+import { createPrimitive, usePart } from "../src/primitive.ts"
 import { button } from "../src/button.ts"
 import { createSwitch } from "../src/switch.ts"
 import { createTabs } from "../src/tabs.ts"
 import { createDialog } from "../src/dialog.ts"
 import { createSelect } from "../src/select.ts"
+import { checkLifecycleHelpersSSR } from "./lifecycle-helpers-ssr"
 
 const searchField = definePrimitive({
   name: "search-field",
@@ -52,6 +53,13 @@ function SearchDemo(handle: Handle<{ defaultValue?: string }>) {
 
 function TabsDemo(handle: Handle) {
   const tabs = createTabs(handle, { defaultValue: "billing" })
+  const billing = usePart(
+    handle,
+    tabs,
+    "tab",
+    { value: "billing" },
+    (state) => state.selected
+  )
   const { root, list, tab, panel } = tabs.mix
   return () => (
     <div mix={root()}>
@@ -59,7 +67,11 @@ function TabsDemo(handle: Handle) {
         <button id="my-account-tab" mix={tab("account")}>
           Account
         </button>
-        <button id="my-billing-tab" mix={tab("billing")}>
+        <button
+          id="my-billing-tab"
+          mix={billing.mix}
+          data-current={String(billing.value)}
+        >
           Billing
         </button>
       </div>
@@ -141,6 +153,7 @@ async function runSsrTests() {
 
   const tabsHtml = await renderToString(<TabsDemo />)
   assert.match(tabsHtml, /data-slot="tabs-list"/)
+  assert.match(tabsHtml, /data-current="true"/)
   assert.match(tabsHtml, /role="tablist"/)
   assert.match(tabsHtml, /id="my-billing-tab"/)
   assert.match(tabsHtml, /aria-selected="true"/)
@@ -164,3 +177,4 @@ async function runSsrTests() {
 }
 
 await runSsrTests()
+await checkLifecycleHelpersSSR()

@@ -1,12 +1,14 @@
 import { createRoot, css, on, type Handle } from "@remix-run/component"
 import { createFocusRecovery, definePrimitive } from "@ui-sdk/core"
-import { createPrimitive } from "../src/primitive.ts"
+import { createPrimitive, usePart } from "../src/primitive.ts"
 import { createAgent } from "../src/agent.ts"
 import { button } from "../src/button.ts"
 import { createSwitch } from "../src/switch.ts"
+import { createCarousel } from "../src/carousel.ts"
 import { createTabs } from "../src/tabs.ts"
 import { createMenu } from "../src/menu.ts"
 import { createDialog } from "../src/dialog.ts"
+import { LifecycleHelpers, helperState } from "./lifecycle-helpers"
 
 const searchField = definePrimitive({
   name: "search-field",
@@ -104,6 +106,21 @@ function PerfMenu(handle: Handle) {
   }
 }
 
+function Slides(handle: Handle) {
+  const slides = createCarousel(handle)
+  const first = usePart(handle, slides, "item", {}, (state) => state.index)
+  return () => (
+    <div aria-label="Slides" mix={slides.mix.root()}>
+      <div mix={slides.mix.viewport()}>
+        <div mix={slides.mix.content()}>
+          <div mix={first.mix}>Slide {first.value + 1}</div>
+          <div mix={slides.mix.item()}>Slide 2</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function App(handle: Handle) {
   let showMountTest = true
   const search = createPrimitive(handle, searchField, {
@@ -111,12 +128,23 @@ function App(handle: Handle) {
   })
   const sw = createSwitch(handle)
   const tabs = createTabs(handle, { defaultValue: "overview" })
+  const members = usePart(
+    handle,
+    tabs,
+    "tab",
+    { value: "members" },
+    (state) => state.selected
+  )
   const dialog = createDialog(handle, { onPresent: () => handle.update() })
 
   return () => (
     <main>
       <section id="search-demo">
-        <input id="search-input" mix={search.mix.input()} placeholder="Search" />
+        <input
+          id="search-input"
+          mix={search.mix.input()}
+          placeholder="Search"
+        />
         {search.clear.present ? (
           <button id="search-clear" mix={search.mix.clear()}>
             Clear
@@ -155,8 +183,8 @@ function App(handle: Handle) {
             <button id="tab-overview" mix={tabs.mix.tab("overview")}>
               Overview
             </button>
-            <button id="tab-members" mix={tabs.mix.tab("members")}>
-              Members
+            <button id="tab-members" mix={members.mix}>
+              {members.value ? "Members (current)" : "Members"}
             </button>
             <button id="tab-billing" mix={tabs.mix.tab("billing")}>
               Billing
@@ -210,6 +238,8 @@ function App(handle: Handle) {
       </section>
 
       <PerfTabs />
+      <Slides />
+      <LifecycleHelpers />
     </main>
   )
 }
@@ -218,6 +248,7 @@ const agent = createAgent()
 ;(window as any).__REMIX_UI_SDK__ = {
   agent,
   perfState,
+  helperState,
 }
 
 const container = document.getElementById("app")!

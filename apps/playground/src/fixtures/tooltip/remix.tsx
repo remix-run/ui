@@ -1,3 +1,4 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { createPopover } from "@ui-sdk/remix/popover"
 import { createTooltip, createTooltipController } from "@ui-sdk/remix/tooltip"
@@ -9,9 +10,9 @@ import {
 } from "tests/fixtures/tooltip.ts"
 
 const controller = createTooltipController()
-const parts = tooltipParts()
 
 function Fixture(handle: Handle) {
+  const parts = tooltipParts()
   let action = ""
   const options = tooltipOptions()
   const contentOpts = tooltipContentOptions()
@@ -51,7 +52,7 @@ function Fixture(handle: Handle) {
       <button
         disabled={parts.nativeDisabled}
         mix={[
-          saveTip.mix.trigger({ disabled: parts.nativeDisabled }),
+          saveTip.mix.trigger(),
           on("click", () => {
             action = "save"
             handle.update()
@@ -60,11 +61,14 @@ function Fixture(handle: Handle) {
       >
         {save.trigger}
       </button>
-      <div class="tooltip" mix={saveTip.mix.content(contentOpts)}>
-        <div class="arrow" mix={saveTip.mix.arrow()} />
-        {save.content}
-        <kbd mix={saveTip.mix.shortcut()}>{saveTip.shortcut.label}</kbd>
-      </div>
+      {placePopup(
+        options.container,
+        <div class="tooltip" mix={saveTip.mix.content(contentOpts)}>
+          <div class="arrow" mix={saveTip.mix.arrow()} />
+          {save.content}
+          <kbd mix={saveTip.mix.shortcut()} />
+        </div>
+      )}
 
       <div class="toolbar" role="group" aria-label="Formatting">
         {toolbar.map((item, i) => (
@@ -72,9 +76,12 @@ function Fixture(handle: Handle) {
             <button key={item.content} mix={toolbarTips[i].mix.trigger()}>
               <span aria-hidden="true">{item.icon}</span>
             </button>
-            <div class="tooltip" mix={toolbarTips[i].mix.content()}>
-              {item.content}
-            </div>
+            {placePopup(
+              options.container,
+              <div class="tooltip" mix={toolbarTips[i].mix.content()}>
+                {item.content}
+              </div>
+            )}
           </>
         ))}
       </div>
@@ -82,32 +89,44 @@ function Fixture(handle: Handle) {
       <button mix={[profileTip.mix.trigger(), profilePop.mix.trigger()]}>
         {profile.trigger}
       </button>
-      <div class="tooltip" mix={profileTip.mix.content()}>
-        {profile.content}
-      </div>
-      {profilePop.open ? (
-        <div class="popup" mix={profilePop.mix.content({ sideOffset: 8 })}>
-          <h2 class="title" mix={profilePop.mix.title()}>
-            {profile.popover}
-          </h2>
-          <div class="actions">
-            <button mix={profileHelpTip.mix.trigger()}>
-              {profile.help.trigger}
-            </button>
-            <div class="tooltip" mix={profileHelpTip.mix.content()}>
-              {profile.help.content}
-            </div>
-            <button mix={profilePop.mix.close()}>{profile.close}</button>
-          </div>
+      {placePopup(
+        options.container,
+        <div class="tooltip" mix={profileTip.mix.content()}>
+          {profile.content}
         </div>
-      ) : null}
+      )}
+      {profilePop.open
+        ? placePopup(
+            options.container,
+            <div class="popup" mix={profilePop.mix.content({ sideOffset: 8 })}>
+              <h2 class="title" mix={profilePop.mix.title()}>
+                {profile.popover}
+              </h2>
+              <div class="actions">
+                <button mix={profileHelpTip.mix.trigger()}>
+                  {profile.help.trigger}
+                </button>
+                {placePopup(
+                  options.container,
+                  <div class="tooltip" mix={profileHelpTip.mix.content()}>
+                    {profile.help.content}
+                  </div>
+                )}
+                <button mix={profilePop.mix.close()}>{profile.close}</button>
+              </div>
+            </div>
+          )
+        : null}
 
       <button aria-label={info.trigger} mix={infoTip.mix.trigger()}>
         <span aria-hidden="true">i</span>
       </button>
-      <div class="tooltip" mix={infoTip.mix.content()}>
-        {info.content}
-      </div>
+      {placePopup(
+        options.container,
+        <div class="tooltip" mix={infoTip.mix.content()}>
+          {info.content}
+        </div>
+      )}
 
       {parts.disabled && (
         <>
@@ -129,9 +148,12 @@ function Fixture(handle: Handle) {
           >
             {publish.trigger}
           </button>
-          <div class="tooltip" mix={publishTip.mix.content()}>
-            {publish.content}
-          </div>
+          {placePopup(
+            options.container,
+            <div class="tooltip" mix={publishTip.mix.content()}>
+              {publish.content}
+            </div>
+          )}
         </>
       )}
 
@@ -140,22 +162,31 @@ function Fixture(handle: Handle) {
           <button mix={[iconTip.mix.trigger(), iconPop1.mix.trigger()]}>
             <span aria-hidden="true">{iconPopover.icon}</span>
           </button>
-          <div class="tooltip" mix={iconTip.mix.content()}>
-            {iconPopover.content}
-          </div>
-          {iconPop1.open ? (
-            <div class="popup" mix={iconPop1.mix.content()}>
-              {iconPopover.popover}
+          {placePopup(
+            options.container,
+            <div class="tooltip" mix={iconTip.mix.content()}>
+              {iconPopover.content}
             </div>
-          ) : null}
+          )}
+          {iconPop1.open
+            ? placePopup(
+                options.container,
+                <div class="popup" mix={iconPop1.mix.content()}>
+                  {iconPopover.popover}
+                </div>
+              )
+            : null}
           <button mix={iconPop2.mix.trigger()}>
             <span aria-hidden="true">{iconPopover.unnamed}</span>
           </button>
-          {iconPop2.open ? (
-            <div class="popup" mix={iconPop2.mix.content()}>
-              {iconPopover.popover}
-            </div>
-          ) : null}
+          {iconPop2.open
+            ? placePopup(
+                options.container,
+                <div class="popup" mix={iconPop2.mix.content()}>
+                  {iconPopover.popover}
+                </div>
+              )
+            : null}
         </>
       )}
 
@@ -166,13 +197,19 @@ function Fixture(handle: Handle) {
             <button mix={nestedInnerTip.mix.trigger()}>
               {nested.action.trigger}
             </button>
-            <div class="tooltip" mix={nestedInnerTip.mix.content()}>
-              {nested.action.content}
-            </div>
+            {placePopup(
+              options.container,
+              <div class="tooltip" mix={nestedInnerTip.mix.content()}>
+                {nested.action.content}
+              </div>
+            )}
           </span>
-          <div class="tooltip" mix={nestedOuterTip.mix.content()}>
-            {nested.content}
-          </div>
+          {placePopup(
+            options.container,
+            <div class="tooltip" mix={nestedOuterTip.mix.content()}>
+              {nested.content}
+            </div>
+          )}
         </>
       )}
 
@@ -180,13 +217,16 @@ function Fixture(handle: Handle) {
       <output role="status" aria-label="Last action">
         {action}
       </output>
-      <button mix={on("click", () => controller.open())}>
+      <button
+        mix={on("click", async () => {
+          await controller.open()
+        })}
+      >
         Open with controller
       </button>
       {parts.shortcut && (
         <button mix={saveTip.mix.trigger()}>
-          {tooltipFixture.shortcut.trigger}{" "}
-          <kbd mix={saveTip.mix.shortcut()}>{saveTip.shortcut.label}</kbd>
+          {tooltipFixture.shortcut.trigger} <kbd mix={saveTip.mix.shortcut()} />
         </button>
       )}
     </div>

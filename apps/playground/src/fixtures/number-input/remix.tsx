@@ -86,7 +86,7 @@ function Fixture(handle: Handle) {
     if (options.controlled) {
       syncing = true
       try {
-        qty.instance.setOptions(qtyOptions())
+        qty.instance.setOptions({ ...qtyOptions(), id: qty.instance.id })
       } finally {
         syncing = false
       }

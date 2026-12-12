@@ -1,10 +1,17 @@
-import { createRoot, on, type Handle } from "@remix-run/component"
+import { placePopup } from "../remix-popup"
+import {
+  createRoot,
+  on,
+  type Handle,
+  type RemixNode,
+} from "@remix-run/component"
 import { selectAllKey } from "@ui-sdk/core/renderer"
 import { createField } from "@ui-sdk/remix/field"
 import {
   createSelect,
   createSelectController,
   type ListData,
+  type SelectOptions,
 } from "@ui-sdk/remix/select"
 import { onItemsChange } from "tests/fixtures/items.ts"
 import {
@@ -17,7 +24,20 @@ import {
 
 const controller = createSelectController<string, boolean>()
 
-function Fixture(handle: Handle) {
+function StyledContent(
+  handle: Handle<{
+    select: ReturnType<typeof createSelect>
+    children: RemixNode
+  }>
+) {
+  return () => (
+    <div class="popup list-popup" mix={handle.props.select.mix.content()}>
+      {handle.props.children}
+    </div>
+  )
+}
+
+function Fixture(handle: Handle<{ data?: boolean }>) {
   const params = new URLSearchParams(location.search)
   const wrapped = params.has("wrapped")
   const flushed = params.has("flushed")
@@ -39,16 +59,8 @@ function Fixture(handle: Handle) {
   let action = ""
   let submitted = ""
   let query = ""
+  const fromData = handle.props.data || long || recent
   let list: { value: string; label: string; disabled?: boolean }[] = f.items
-
-  const stopItems = onItemsChange(changedItems, (next) => {
-    list = next
-    if (long || recent || wrapped) {
-      select.instance.setOptions(getOptions())
-    }
-    handle.update()
-  })
-  handle.signal.addEventListener("abort", stopItems, { once: true })
 
   function buildItems() {
     if (long) {
@@ -80,10 +92,17 @@ function Fixture(handle: Handle) {
       placeholder: f.placeholder,
       controller,
       container,
-      items: long || recent || wrapped ? items : undefined,
-      ...(flushed && { filter: false }),
+      items: fromData || wrapped ? items : undefined,
+      ...(flushed && { filter: false as const }),
       emptyItems: recent ? f.recent : undefined,
-    }
+      onValueChange(value, details) {
+        if (cancel) {
+          return details.cancel()
+        }
+        action = `value:${Array.isArray(value) ? value.join(",") : String(value)}`
+        handle.update()
+      },
+    } satisfies SelectOptions<string, boolean>
   }
 
   const fieldBehavior = useField ? createField(handle) : undefined
@@ -91,16 +110,20 @@ function Fixture(handle: Handle) {
   const select = createSelect(handle, {
     ...getOptions(),
     onChange: () => handle.update(),
-    onValueChange(value, details) {
-      if (cancel) {
-        return details.cancel()
-      }
-      action = `value:${Array.isArray(value) ? value.join(",") : String(value)}`
-      handle.update()
-    },
   })
 
-  if (!long && !recent && !wrapped) {
+  handle.queueTask(() => {
+    const stopItems = onItemsChange(changedItems, (next) => {
+      list = next
+      if (fromData || wrapped) {
+        select.instance.setOptions({ ...getOptions(), id: select.instance.id })
+      }
+      handle.update()
+    })
+    handle.signal.addEventListener("abort", stopItems, { once: true })
+  })
+
+  if (!fromData && !wrapped) {
     select.api.internal.learnLabels((keys) =>
       list
         .filter((item) => keys.has(select.api.internal.keyOf(item.value)))
@@ -231,9 +254,9 @@ function Fixture(handle: Handle) {
       let inner
       if (wrapped) {
         inner = (
-          <div class="popup list-popup" mix={select.mix.content()}>
+          <StyledContent select={select}>
             {renderDataItems((contentState.items ?? []) as ListData)}
-          </div>
+          </StyledContent>
         )
       } else if (search) {
         const listState = select.list
@@ -270,13 +293,13 @@ function Fixture(handle: Handle) {
                   {f.selectAll}
                 </div>
               ) : null}
-              {long || recent
+              {fromData
                 ? renderDataItems((listState.items ?? []) as ListData)
                 : renderComposedItems(shown)}
             </div>
           </div>
         )
-      } else if (long || recent) {
+      } else if (fromData) {
         inner = (
           <div class="popup list-popup" mix={select.mix.content()}>
             {selectAll && select.selectAll({ id: saAllId }).present ? (
@@ -302,7 +325,9 @@ function Fixture(handle: Handle) {
         )
       }
       return select.viewport.present ? (
-        <div mix={select.mix.viewport()}>{inner}</div>
+        <div key="viewport" mix={select.mix.viewport()}>
+          {inner}
+        </div>
       ) : (
         inner
       )
@@ -344,7 +369,7 @@ function Fixture(handle: Handle) {
         {clearPresent ? (
           <button mix={select.mix.clear()}>{f.clear}</button>
         ) : null}
-        {contentState.present ? renderPopup() : null}
+        {contentState.present ? placePopup(container, renderPopup()) : null}
         {select.formInput.present ? (
           <>
             <textarea mix={select.mix.formInput()} />
@@ -384,7 +409,11 @@ function Fixture(handle: Handle) {
         <output role="status" aria-label="Submitted">
           {submitted}
         </output>
-        <button mix={on("click", () => controller.open())}>
+        <button
+          mix={on("click", async () => {
+            await controller.open()
+          })}
+        >
           Open with controller
         </button>
       </div>

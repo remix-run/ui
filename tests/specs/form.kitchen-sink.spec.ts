@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import { expect, test } from "../fixtures"
 
 // Uses every kitchen sink variant once. The page is for manual testing, so this
@@ -6,10 +7,7 @@ test("every text field kitchen sink variant works", async ({
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
@@ -50,10 +48,7 @@ test("a field set's legend rendered as another element names the group", async (
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   await page.goto(`/?fixture=form-kitchen-sink&framework=${framework}`)
   await page.locator("body[data-mounted]").waitFor({ state: "attached" })
   const card = page.locator('[data-variant="field-set-legend-div"]')

@@ -31,7 +31,7 @@ function remixJsx() {
   return {
     name: "remix-jsx",
     enforce: "pre" as const,
-    async transform(code, id) {
+    async transform(code: string, id: string) {
       if (!isRemixTsx(id)) {
         return null
       }

@@ -1,3 +1,4 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, type Handle } from "@remix-run/component"
 import {
   createNavigationMenu,
@@ -127,7 +128,7 @@ function Fixture(handle: Handle) {
                     {item.trigger}
                   </button>
                   {!inVp && menu.content(cProps).present
-                    ? renderContent(item, index)
+                    ? placePopup(options.container, renderContent(item, index))
                     : null}
                 </li>
               )
@@ -146,16 +147,22 @@ function Fixture(handle: Handle) {
             class="nav-indicator"
             mix={menu.mix.indicator(indicatorOptions())}
           />
-          {showViewport ? (
-            <div class="nav-viewport" mix={menu.mix.viewport(layout.placement)}>
-              {fixture.items.map((item, index) =>
-                menu.content(contentPropsFor(item.value)).present &&
-                menu.api.internal.inViewport(item.value)
-                  ? renderContent(item, index)
-                  : null
-              )}
-            </div>
-          ) : null}
+          {showViewport
+            ? placePopup(
+                options.container,
+                <div
+                  class="nav-viewport"
+                  mix={menu.mix.viewport(layout.placement)}
+                >
+                  {fixture.items.map((item, index) =>
+                    menu.content(contentPropsFor(item.value)).present &&
+                    menu.api.internal.inViewport(item.value)
+                      ? renderContent(item, index)
+                      : null
+                  )}
+                </div>
+              )
+            : null}
         </nav>
         <button>After</button>
         <output role="status" aria-label="Last action">

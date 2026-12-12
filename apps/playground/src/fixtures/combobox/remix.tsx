@@ -1,6 +1,7 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { selectAllKey } from "@ui-sdk/core/renderer"
-import { createAsyncOptions } from "@ui-sdk/remix/async-options"
+import { useAsyncOptions } from "@ui-sdk/remix/async-options"
 import { createCombobox, type ListData } from "@ui-sdk/remix/combobox"
 import {
   cancelsValue,
@@ -14,7 +15,7 @@ import {
 import { onItemsChange } from "tests/fixtures/items.ts"
 import { longItems, serializeForm } from "tests/fixtures/select.ts"
 
-function Fixture(handle: Handle) {
+function Fixture(handle: Handle<{ data?: boolean }>) {
   const {
     fieldset,
     grouped,
@@ -47,12 +48,13 @@ function Fixture(handle: Handle) {
   }[] = f.items
   let arrived = false
 
-  const remote = createAsyncOptions(
+  const remote = useAsyncOptions(
+    handle,
     pages ? searchCountryPages : searchCountries,
     { immediate: isAsync || pages }
   )
 
-  const fromData = isAsync || long || recent || pages
+  const fromData = handle.props.data || isAsync || long || recent || pages
 
   function buildItems() {
     if (isAsync || pages) {
@@ -124,7 +126,10 @@ function Fixture(handle: Handle) {
   }
 
   function syncOptions() {
-    combobox.instance.setOptions(buildOptions())
+    combobox.instance.setOptions({
+      ...buildOptions(),
+      id: combobox.instance.id,
+    })
   }
 
   const combobox = createCombobox(handle, {
@@ -132,18 +137,32 @@ function Fixture(handle: Handle) {
     onChange: () => handle.update(),
   })
 
-  const stopRemote = remote.subscribe(() => {
-    syncOptions()
-    handle.update()
+  handle.queueTask(() => {
+    if (handle.signal.aborted) {
+      return
+    }
+    const stopRemote = remote.subscribe(() => {
+      queueMicrotask(() => {
+        if (!handle.signal.aborted) {
+          syncOptions()
+        }
+      })
+    })
+    const stopItems = onItemsChange(changedItems, (next) => {
+      list = next
+      arrived = true
+      syncOptions()
+      handle.update()
+    })
+    handle.signal.addEventListener(
+      "abort",
+      () => {
+        stopRemote()
+        stopItems()
+      },
+      { once: true }
+    )
   })
-  handle.signal.addEventListener(
-    "abort",
-    () => {
-      stopRemote()
-      remote.cancel()
-    },
-    { once: true }
-  )
 
   if (!fromData && !late) {
     combobox.api.internal.learnLabels((keys) =>
@@ -153,18 +172,13 @@ function Fixture(handle: Handle) {
     )
   }
 
-  const stopItems = onItemsChange(changedItems, (next) => {
-    list = next
-    arrived = true
-    syncOptions()
-    handle.update()
-  })
-  handle.signal.addEventListener("abort", stopItems, { once: true })
-
   const onCreate = async (query: string) => {
     action = `create:${query}`
     handle.update()
     await createDelay(slow)
+    if (handle.signal.aborted) {
+      return
+    }
     created = [...created, { value: query.toLowerCase(), label: query }]
     syncOptions()
     handle.update()
@@ -352,7 +366,9 @@ function Fixture(handle: Handle) {
       )
 
       return combobox.viewport.present ? (
-        <div mix={combobox.mix.viewport()}>{inner}</div>
+        <div key="viewport" mix={combobox.mix.viewport()}>
+          {inner}
+        </div>
       ) : (
         inner
       )
@@ -411,7 +427,7 @@ function Fixture(handle: Handle) {
         {combobox.clear.present ? (
           <button mix={combobox.mix.clear()}>{f.clear}</button>
         ) : null}
-        {contentState.present ? renderPopup() : null}
+        {contentState.present ? placePopup(container, renderPopup()) : null}
         {combobox.formInput.present ? (
           <>
             <textarea mix={combobox.mix.formInput()} />

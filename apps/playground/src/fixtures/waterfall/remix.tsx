@@ -56,7 +56,7 @@ function Fixture(handle: Handle) {
   return () => {
     syncing = true
     try {
-      wf.instance.setOptions(buildOptions())
+      wf.instance.setOptions({ ...buildOptions(), id: wf.instance.id })
     } finally {
       syncing = false
     }
@@ -106,10 +106,18 @@ function Fixture(handle: Handle) {
         <output role="status" aria-label="Last action">
           {action}
         </output>
-        <button mix={on("click", () => controller.expandAll())}>
+        <button
+          mix={on("click", () => {
+            controller.expandAll()
+          })}
+        >
           Expand all
         </button>
-        <button mix={on("click", () => controller.collapseAll())}>
+        <button
+          mix={on("click", () => {
+            controller.collapseAll()
+          })}
+        >
           Collapse all
         </button>
         <button mix={on("click", () => controller.reveal("flags"))}>

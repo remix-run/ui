@@ -1,1 +1,7 @@
-export * from "@ui-sdk/core/gesture"
+export {
+  createVelocityTracker,
+  projectDistance,
+  rubberBand,
+  sectorOf,
+  solveSpring,
+} from "@ui-sdk/core/gesture"

@@ -30,6 +30,8 @@ const frameworks = [
   "angular-data",
   "angular-ssr",
   "remix",
+  "remix-data",
+  "remix-ssr",
 ]
 
 // CI runs on 2-core Linux runners, so it uses one worker per core and retries timing
@@ -53,8 +55,8 @@ const sheetSpecs = [
   "autocomplete",
 ].map((component) => `**/${component}.spec.ts`)
 
-// Only popups move into a portal container, so the portal project runs the
-// specs of components that open one. Every other spec would repeat its react
+// Only popups move into a portal container, so the portal projects run the
+// specs of components that open one. Every other spec would repeat its regular
 // run unchanged.
 const portalSpecs = [
   "alignment",
@@ -114,11 +116,8 @@ export default defineConfig<{ playground: boolean }>({
         ...(framework.includes("-") ? [agentRules] : []),
       ],
     })),
-    // The popup specs with every root popup portaled into a container. Core
-    // moves the popup and adapters only pass `container` through, so React
-    // alone runs them. Kitchen sinks load their page without the container, so
-    // they'd only run again. Count gates measure work, which a portal doesn't change.
-    ...["react"].map((framework) => ({
+    // Kitchen sinks set their own options. Count gates measure the inline path.
+    ...["react", "remix"].map((framework) => ({
       name: `${framework}-portal`,
       use: {
         browserName: "chromium" as const,

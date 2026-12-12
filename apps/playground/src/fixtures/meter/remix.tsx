@@ -10,7 +10,7 @@ function Gauge(handle: Handle<MeterOptions & { label: string }>) {
 
   return () => {
     const { label, ...options } = handle.props
-    meter.instance.setOptions(options)
+    meter.instance.setOptions({ ...options, id: meter.instance.id })
     return (
       <div class="gauge" mix={meter.mix.root()}>
         <span mix={meter.mix.label()}>{label}</span>

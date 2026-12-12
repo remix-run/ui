@@ -1,3 +1,5 @@
+import { popupParent } from "@ui-sdk/remix/overlays"
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { createMenu } from "@ui-sdk/remix/menu"
 import { createPopover, createPopoverController } from "@ui-sdk/remix/popover"
@@ -11,9 +13,10 @@ import {
 
 const controller = createPopoverController()
 const nestedController = createPopoverController()
-const parts = popoverParts()
 
 function Fixture(handle: Handle) {
+  const nestedOptions = nestedPopoverOptions()
+  const parts = popoverParts()
   let action = ""
   let triggerShown = true
   const options = popoverOptions()
@@ -36,7 +39,7 @@ function Fixture(handle: Handle) {
 
   const nested = createPopover(handle, {
     controller: nestedController,
-    ...nestedPopoverOptions(),
+    ...nestedOptions,
     onPresent: () => handle.update(),
   })
 
@@ -52,9 +55,7 @@ function Fixture(handle: Handle) {
           })}
         >
           {popoverFixture.trigger}
-          {parts.shortcut && (
-            <kbd mix={popover.mix.shortcut()}>{popover.shortcut.label}</kbd>
-          )}
+          {parts.shortcut && <kbd mix={popover.mix.shortcut()} />}
         </button>
       )}
       {popover.content(contentOpts).present
@@ -96,7 +97,7 @@ function Fixture(handle: Handle) {
                         {
                           popover.shortcut({
                             shortcut: popoverFixture.shortcut.save,
-                          }).label
+                          }).text
                         }
                       </kbd>
                     )}
@@ -120,19 +121,22 @@ function Fixture(handle: Handle) {
                     <button mix={nestedMenu.mix.trigger()}>
                       {popoverFixture.menu.trigger}
                     </button>
-                    {nestedMenu.open ? (
-                      <div class="popup" mix={nestedMenu.mix.content()}>
-                        {popoverFixture.menu.items.map((item) => (
-                          <div
-                            key={item.value}
-                            class="item"
-                            mix={nestedMenu.mix.item(item.value)}
-                          >
-                            {item.label}
+                    {nestedMenu.open
+                      ? placePopup(
+                          options.container,
+                          <div class="popup" mix={nestedMenu.mix.content()}>
+                            {popoverFixture.menu.items.map((item) => (
+                              <div
+                                key={item.value}
+                                class="item"
+                                mix={nestedMenu.mix.item(item.value)}
+                              >
+                                {item.label}
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    ) : null}
+                        )
+                      : null}
                   </>
                 )}
                 {parts.nested && (
@@ -142,14 +146,21 @@ function Fixture(handle: Handle) {
                         {popoverFixture.nested.trigger}
                       </button>
                     ) : (
-                      <button mix={on("click", () => nestedController.open())}>
+                      <button
+                        mix={on("click", async () => {
+                          await nestedController.open()
+                        })}
+                      >
                         {popoverFixture.nested.trigger}
                       </button>
                     )}
                     {nested.open
                       ? (() => {
                           const nestedContent = (
-                            <div class="popup" mix={nested.mix.content()}>
+                            <div
+                              class="popup"
+                              mix={[popupParent(popover), nested.mix.content()]}
+                            >
                               <h2 class="title" mix={nested.mix.title()}>
                                 {popoverFixture.nested.title}
                               </h2>
@@ -163,12 +174,15 @@ function Fixture(handle: Handle) {
                               </button>
                             </div>
                           )
-                          return nested.viewport.present ? (
-                            <div mix={nested.mix.viewport()}>
-                              {nestedContent}
-                            </div>
-                          ) : (
-                            nestedContent
+                          return placePopup(
+                            nestedOptions.container ?? options.container,
+                            nested.viewport.present ? (
+                              <div key="viewport" mix={nested.mix.viewport()}>
+                                {nestedContent}
+                              </div>
+                            ) : (
+                              nestedContent
+                            )
                           )
                         })()
                       : null}
@@ -176,10 +190,18 @@ function Fixture(handle: Handle) {
                 )}
               </div>
             )
-            return popover.viewport.present ? (
-              <div mix={popover.mix.viewport()}>{content}</div>
-            ) : (
-              content
+            if (contentOpts.inline) {
+              return content
+            }
+            return placePopup(
+              options.container,
+              popover.viewport.present ? (
+                <div key="viewport" mix={popover.mix.viewport()}>
+                  {content}
+                </div>
+              ) : (
+                content
+              )
             )
           })()
         : null}
@@ -187,7 +209,11 @@ function Fixture(handle: Handle) {
       <output role="status" aria-label="Last action">
         {action}
       </output>
-      <button mix={on("click", () => controller.open())}>
+      <button
+        mix={on("click", async () => {
+          await controller.open()
+        })}
+      >
         Open with controller
       </button>
       {parts.shortcut && (
@@ -197,7 +223,7 @@ function Fixture(handle: Handle) {
           })}
         >
           {popoverFixture.shortcut.remote.trigger}
-          <kbd mix={popover.mix.shortcut()}>{popover.shortcut.label}</kbd>
+          <kbd mix={popover.mix.shortcut()} />
         </button>
       )}
     </div>

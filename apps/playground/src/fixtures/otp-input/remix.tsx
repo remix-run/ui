@@ -99,11 +99,19 @@ function Fixture(handle: Handle) {
           <input aria-label={recovery.label} mix={recoveryOtp.mix.control()} />
         </div>
         <button
-          mix={on("click", () => controller.setValue(otpInputFixture.filled))}
+          mix={on("click", () => {
+            controller.setValue(otpInputFixture.filled)
+          })}
         >
           Fill code
         </button>
-        <button mix={on("click", () => controller.clear())}>Clear code</button>
+        <button
+          mix={on("click", () => {
+            controller.clear()
+          })}
+        >
+          Clear code
+        </button>
         <button>After</button>
         <output role="status" aria-label="Last action">
           {action}

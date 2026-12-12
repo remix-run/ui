@@ -308,7 +308,7 @@ test.describe("overlays from other code", { tag: "@enhancement" }, () => {
     await addToaster(page, true)
     await renameTrigger(page).click()
     await expect(rename(page)).toBeVisible()
-    expect(await onTop(page)).toBe(true)
+    await expect.poll(() => onTop(page)).toBe(true)
     await page.locator("#toast-action").click()
     await expect(rename(page)).toBeVisible()
     expect(await inert(page, "#toast-action")).toBe(false)

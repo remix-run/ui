@@ -1,3 +1,4 @@
+import { placePopup } from "../remix-popup"
 import { createRoot, on, type Handle } from "@remix-run/component"
 import { createMenu, createMenuController } from "@ui-sdk/remix/menu"
 import { formatShortcut } from "@ui-sdk/remix/shortcuts"
@@ -6,10 +7,11 @@ import { menuOptions } from "tests/fixtures/page.ts"
 const controller = createMenuController()
 
 const counter = { commits: 0 }
-;(window as unknown as { __menuCommits: typeof counter }).__menuCommits =
-  counter
 
 function Fixture(handle: Handle) {
+  handle.queueTask(() => {
+    Object.assign(window, { __menuCommits: counter })
+  })
   let action = ""
   const opts = menuOptions()
 
@@ -41,8 +43,17 @@ function Fixture(handle: Handle) {
         <button mix={menu.mix.trigger()}>File</button>
         {menu.open
           ? (() => {
+              const trigger = menu.api.triggerElement()
+              const acrossRoots =
+                opts.container &&
+                trigger &&
+                trigger.getRootNode() !== opts.container.getRootNode()
               const content = (
-                <div class="popup" mix={menu.mix.content()}>
+                <div
+                  class="popup"
+                  aria-label={acrossRoots ? "File" : undefined}
+                  mix={menu.mix.content()}
+                >
                   <div
                     class="item"
                     mix={menu.mix.item("new", { shortcut: "mod+n" })}
@@ -149,10 +160,15 @@ function Fixture(handle: Handle) {
                   </div>
                 </div>
               )
-              return menu.viewport.present ? (
-                <div mix={menu.mix.viewport()}>{content}</div>
-              ) : (
-                content
+              return placePopup(
+                opts.container,
+                menu.viewport.present ? (
+                  <div key="viewport" mix={menu.mix.viewport()}>
+                    {content}
+                  </div>
+                ) : (
+                  content
+                )
               )
             })()
           : null}
@@ -160,7 +176,11 @@ function Fixture(handle: Handle) {
         <output role="status" aria-label="Last action">
           {action}
         </output>
-        <button mix={on("click", () => controller.open({ focus: "first" }))}>
+        <button
+          mix={on("click", async () => {
+            await controller.open({ focus: "first" })
+          })}
+        >
           Open with controller
         </button>
       </div>

@@ -5,16 +5,15 @@ import {
 } from "@ui-sdk/remix/carousel"
 import { carouselFixture, carouselOptions } from "tests/fixtures/carousel.ts"
 
-const controller = createCarouselController()
-
 function Fixture(handle: Handle) {
+  const controller = createCarouselController()
   let action = ""
   let reason = ""
   let rested = ""
   const { perView, cancel, playToggle, controlled, disabledMedia, options } =
     carouselOptions()
   let page = 1
-  let disabled = !!disabledMedia?.matches
+  let disabled = false
   let syncing = false
 
   const buildOptions = () => ({
@@ -52,24 +51,32 @@ function Fixture(handle: Handle) {
   })
 
   if (disabledMedia) {
-    const onMedia = () => {
-      disabled = !!disabledMedia.matches
-      car.instance.setOptions(buildOptions())
-      handle.update()
-    }
-    disabledMedia.addEventListener("change", onMedia)
-    handle.signal.addEventListener(
-      "abort",
-      () => disabledMedia.removeEventListener("change", onMedia),
-      { once: true }
-    )
+    handle.queueTask(() => {
+      if (handle.signal.aborted) {
+        return
+      }
+      const onMedia = () => {
+        disabled = disabledMedia.matches
+        car.instance.setOptions({ ...buildOptions(), id: car.instance.id })
+        handle.update()
+      }
+      disabledMedia.addEventListener("change", onMedia)
+      handle.signal.addEventListener(
+        "abort",
+        () => disabledMedia.removeEventListener("change", onMedia),
+        { once: true }
+      )
+      if (disabledMedia.matches) {
+        onMedia()
+      }
+    })
   }
 
   return () => {
     if (controlled) {
       syncing = true
       try {
-        car.instance.setOptions(buildOptions())
+        car.instance.setOptions({ ...buildOptions(), id: car.instance.id })
       } finally {
         syncing = false
       }
@@ -141,7 +148,11 @@ function Fixture(handle: Handle) {
         </output>
         <output aria-label="Last reason">{reason}</output>
         <output aria-label="Rested on">{rested}</output>
-        <button mix={on("click", () => controller.setPage(4))}>
+        <button
+          mix={on("click", () => {
+            controller.setPage(4)
+          })}
+        >
           Show page 4
         </button>
         {controlled ? (

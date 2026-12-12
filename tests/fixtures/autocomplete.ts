@@ -94,7 +94,10 @@ function autocompleteOptions() {
     grouped: params.has("grouped"),
     fieldset: params.has("fieldset"),
     late: params.has("late"),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
     ...presentationOption(),
   }
 }

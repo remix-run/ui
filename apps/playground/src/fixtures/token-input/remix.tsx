@@ -1,4 +1,11 @@
-import { createRoot, on, ref, type Handle } from "@remix-run/component"
+import {
+  createRoot,
+  on,
+  ref,
+  unsafeHTML,
+  type Handle,
+} from "@remix-run/component"
+import { renderStaticHtml } from "@ui-sdk/core/renderer"
 import { createTokenInput, fromText, toText } from "@ui-sdk/remix/token-input"
 import {
   createTriggerMenu,
@@ -19,7 +26,6 @@ function Fixture(handle: Handle) {
   const triggers = tokenTriggers()
   const initial = fromText(value)
   let current = initial
-  let syncing = false
 
   const tokenOptions = () => ({
     ...options,
@@ -103,12 +109,7 @@ function Fixture(handle: Handle) {
 
   return () => {
     if (controlled) {
-      syncing = true
-      try {
-        input.instance.setOptions(tokenOptions())
-      } finally {
-        syncing = false
-      }
+      input.instance.setOptions({ ...tokenOptions(), id: input.instance.id })
     }
     return (
       <div class="fixture">
@@ -128,6 +129,11 @@ function Fixture(handle: Handle) {
           <div
             aria-labelledby="prompt-label"
             class="editor"
+            innerHTML={
+              typeof document === "undefined"
+                ? unsafeHTML(renderStaticHtml(initial))
+                : undefined
+            }
             mix={[
               input.mix.editor({ placeholder: f.placeholder }),
               ref(() => {

@@ -5,6 +5,8 @@ packages:
   - tests
   - examples
   - scripts/typescript7
+patchedDependencies:
+  "@remix-run/component@1.4.0": patches/remix-component-1.4.0.patch
 allowBuilds:
   esbuild: true
 minimumReleaseAge: 1440

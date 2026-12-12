@@ -9,12 +9,13 @@ import {
 
 const controller = createTreeController()
 
-function Fixture(handle: Handle) {
+function Fixture(handle: Handle<{ data?: boolean }>) {
   let action = ""
   const { cancel, ...options } = treeOptions()
 
   const tree = createTree(handle, {
     controller,
+    items: handle.props.data ? treeFixture.items : undefined,
     ...options,
     onValueChange: (value) => {
       action = describeTree("selected", value)
@@ -105,10 +106,18 @@ function Fixture(handle: Handle) {
       <output role="status" aria-label="Last action">
         {action}
       </output>
-      <button mix={on("click", () => controller.expandAll())}>
+      <button
+        mix={on("click", () => {
+          controller.expandAll()
+        })}
+      >
         Expand all
       </button>
-      <button mix={on("click", () => controller.collapseAll())}>
+      <button
+        mix={on("click", () => {
+          controller.collapseAll()
+        })}
+      >
         Collapse all
       </button>
       <button mix={on("click", () => controller.reveal("dialog.tsx"))}>

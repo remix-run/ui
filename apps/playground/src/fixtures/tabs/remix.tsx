@@ -61,7 +61,11 @@ function Fixture(handle: Handle) {
       <output role="status" aria-label="Last action">
         {action}
       </output>
-      <button mix={on("click", () => controller.select("notifications"))}>
+      <button
+        mix={on("click", () => {
+          controller.select("notifications")
+        })}
+      >
         Show notifications
       </button>
     </div>

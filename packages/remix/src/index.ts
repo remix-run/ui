@@ -1,108 +1,114 @@
-export * from "./primitive.ts"
-export * from "./agent.ts"
-export * from "./preferences.tsx"
-export { createAccordion, createAccordionController } from "./accordion.ts"
+export * from "./primitive"
+export * from "./agent"
+export * from "./preferences"
+export { createAccordion, createAccordionController } from "./accordion"
 export {
   confirm,
   createAlertDialog,
   createAlertDialogController,
   createConfirm,
-} from "./alert-dialog.ts"
-export { createAutocomplete, createAutocompleteController } from "./autocomplete.ts"
-export { createAvatar } from "./avatar.ts"
-export { button, createButton } from "./button.ts"
-export { createCalendar, createCalendarController } from "./calendar.ts"
-export { createCarousel, createCarouselController } from "./carousel.ts"
+} from "./alert-dialog"
+export {
+  createAutocomplete,
+  createAutocompleteController,
+} from "./autocomplete"
+export { createAvatar } from "./avatar"
+export { button, createButton } from "./button"
+export { createCalendar, createCalendarController } from "./calendar"
+export { createCarousel, createCarouselController } from "./carousel"
 export {
   createCheckbox,
   createCheckboxController,
   createCheckboxGroup,
   createCheckboxGroupController,
-} from "./checkbox.ts"
-export { createCollapsible, createCollapsibleController } from "./collapsible.ts"
-export { createColorPicker, createColorPickerController } from "./color-picker.ts"
-export { createCombobox, createComboboxController } from "./combobox.ts"
-export { createCommand, createCommandController } from "./command.ts"
-export { createDateInput, createDateInputController } from "./date-input.ts"
-export { createDatePicker, createDatePickerController } from "./date-picker.ts"
-export { createDialog, createDialogController, dialogPreset } from "./dialog.ts"
-export { createDrawer, createDrawerController, sheetPhysics } from "./drawer.ts"
-export { createField, createFieldGroup, createFieldSet } from "./field.ts"
+} from "./checkbox"
+export { createCollapsible, createCollapsibleController } from "./collapsible"
+export { createColorPicker, createColorPickerController } from "./color-picker"
+export { createCombobox, createComboboxController } from "./combobox"
+export { createCommand, createCommandController } from "./command"
+export { createDateInput, createDateInputController } from "./date-input"
+export { createDatePicker, createDatePickerController } from "./date-picker"
+export { createDialog, createDialogController, dialogPreset } from "./dialog"
+export { createDrawer, createDrawerController, sheetPhysics } from "./drawer"
+export { createField, createFieldGroup, createFieldSet } from "./field"
 export {
   createFileInput,
   createFileInputController,
   formatFileSize,
   relativePath,
-} from "./file-input.ts"
+} from "./file-input"
 export {
   createHoverCard,
   createHoverCardController,
   hoverCardPreset,
-} from "./hover-card.ts"
-export { createImageCropper, createImageCropperController } from "./image-cropper.ts"
+} from "./hover-card"
+export {
+  createImageCropper,
+  createImageCropperController,
+} from "./image-cropper"
 export {
   createInput,
   createInputController,
   createInputGroup,
   input,
-} from "./input.ts"
-export { createLabel, label } from "./label.ts"
-export { createListbox, createListboxController } from "./listbox.ts"
-export { createMenu, createMenuController } from "./menu.ts"
-export { createMenubar, createMenubarController, menubar } from "./menubar.ts"
-export { createMeter } from "./meter.ts"
+} from "./input"
+export { createLabel, label } from "./label"
+export { createListbox, createListboxController } from "./listbox"
+export { createMenu, createMenuController } from "./menu"
+export { createMenubar, createMenubarController, menubar } from "./menubar"
+export { createMeter } from "./meter"
 export {
   createNavigationMenu,
   createNavigationMenuController,
-} from "./navigation-menu.ts"
-export { createNumberInput, createNumberInputController } from "./number-input.ts"
-export { createOtpInput, createOTPInputController } from "./otp-input.ts"
+} from "./navigation-menu"
+export { createNumberInput, createNumberInputController } from "./number-input"
+export { createOtpInput, createOTPInputController } from "./otp-input"
 export {
   createPagination,
   createPaginationController,
   paginationRange,
-} from "./pagination.ts"
+} from "./pagination"
 export {
   createPasswordInput,
   createPasswordInputController,
-} from "./password-input.ts"
+} from "./password-input"
 export {
   createPopover,
   createPopoverController,
   popoverPreset,
-} from "./popover.ts"
-export { createProgress } from "./progress.ts"
-export { createRadioGroup, createRadioGroupController } from "./radio.ts"
+} from "./popover"
+export { createProgress } from "./progress"
+export { createRadioGroup, createRadioGroupController } from "./radio"
 export {
   createRating,
   createRatingController,
   ratingItemValues,
-} from "./rating.ts"
+} from "./rating"
 export {
   createResizable,
   createResizableController,
   resizableStorageKey,
-} from "./resizable.ts"
-export { createScrollArea, createScrollAreaController } from "./scroll-area.ts"
+} from "./resizable"
+export { createScrollArea, createScrollAreaController } from "./scroll-area"
 export {
   createSegmentedControl,
   createSegmentedControlController,
-} from "./segmented-control.ts"
-export { createSelect, createSelectController } from "./select.ts"
-export { createSeparator, separator } from "./separator.ts"
-export { createSlider, createSliderController } from "./slider.ts"
-export { createSwitch, createSwitchController } from "./switch.ts"
-export { createTabs, createTabsController } from "./tabs.ts"
-export { createTextarea, textarea } from "./textarea.ts"
-export { createTimeInput, createTimeInputController } from "./time-input.ts"
-export { createTimeline, createTimelineController } from "./timeline.ts"
-export { createToastRegion, createToaster, toast } from "./toast.ts"
+} from "./segmented-control"
+export { createSelect, createSelectController } from "./select"
+export { createSeparator, separator } from "./separator"
+export { createSlider, createSliderController } from "./slider"
+export { createSwitch, createSwitchController } from "./switch"
+export { createTabs, createTabsController } from "./tabs"
+export { createTextarea, textarea } from "./textarea"
+export { createTimeInput, createTimeInputController } from "./time-input"
+export { createTimeline, createTimelineController } from "./timeline"
+export { createToastRegion, createToaster, toast } from "./toast"
 export {
   createToggle,
   createToggleController,
   createToggleGroup,
   createToggleGroupController,
-} from "./toggle.ts"
+} from "./toggle"
 export {
   createTokenInput,
   createTokenInputController,
@@ -110,9 +116,13 @@ export {
   fromText,
   toLabel,
   toText,
-} from "./token-input.ts"
-export { createToolbar, createToolbarController } from "./toolbar.ts"
-export { createTooltip, createTooltipController, tooltipPreset } from "./tooltip.ts"
+} from "./token-input"
+export { createToolbar, createToolbarController } from "./toolbar"
+export {
+  createTooltip,
+  createTooltipController,
+  tooltipPreset,
+} from "./tooltip"
 export {
   createTree,
   createTreeCollection,
@@ -122,25 +132,69 @@ export {
   treeDataNodes,
   treeFromPaths,
   visibleTreeRows,
-} from "./tree.ts"
+} from "./tree"
 export {
   createTriggerMenu,
   createTriggerMenuController,
   textFieldAdapter,
-} from "./trigger-menu.ts"
+} from "./trigger-menu"
 export {
   createWaterfall,
   createWaterfallController,
   visibleWaterfallRows,
-} from "./waterfall.ts"
-export * as asyncOptions from "./async-options.ts"
-export * as color from "./color.ts"
-export * as date from "./date.ts"
-export * as gesture from "./gesture.ts"
-export * as history from "./history.ts"
-export * as image from "./image.ts"
-export * as number from "./number.ts"
-export * as observe from "./observe.ts"
-export * as overlays from "./overlays.ts"
-export * as shortcuts from "./shortcuts.ts"
-export * as textMatch from "./text-match.ts"
+} from "./waterfall"
+/**
+ * Load and filter options asynchronously.
+ * @experimental
+ */
+export * as asyncOptions from "./async-options"
+/**
+ * Parse, convert and compare colors.
+ * @experimental
+ */
+export * as color from "./color"
+/**
+ * Work with calendar dates and times.
+ * @experimental
+ */
+export * as date from "./date"
+/**
+ * Track pointer gestures.
+ * @experimental
+ */
+export * as gesture from "./gesture"
+/**
+ * Track changes for undo and redo.
+ * @experimental
+ */
+export * as history from "./history"
+/**
+ * Read and transform images.
+ * @experimental
+ */
+export * as image from "./image"
+/**
+ * Format and parse numbers.
+ * @experimental
+ */
+export * as number from "./number"
+/**
+ * Observe changes to elements.
+ * @experimental
+ */
+export * as observe from "./observe"
+/**
+ * Host toasts and confirmation dialogs.
+ * @experimental
+ */
+export * as overlays from "./overlays"
+/**
+ * Register shortcuts and display key hints.
+ * @experimental
+ */
+export * as shortcuts from "./shortcuts"
+/**
+ * Match and highlight text.
+ * @experimental
+ */
+export * as textMatch from "./text-match"

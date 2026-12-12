@@ -16,9 +16,8 @@ import {
 } from "tests/fixtures/listbox.ts"
 import { serializeForm } from "tests/fixtures/select.ts"
 
-const controller = createListboxController<string, boolean>()
-
 function Fixture(handle: Handle<{ data?: boolean }>) {
+  const controller = createListboxController<string, boolean>()
   const {
     fieldset,
     grouped,
@@ -73,14 +72,19 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
     },
   })
 
-  const stopItems = onItemsChange(changedToppings, (next) => {
-    list = next
-    if (data) {
-      lb.instance.setOptions(buildOptions())
+  handle.queueTask(() => {
+    if (handle.signal.aborted) {
+      return
     }
-    handle.update()
+    const stopItems = onItemsChange(changedToppings, (next) => {
+      list = next
+      if (data) {
+        lb.instance.setOptions({ ...buildOptions(), id: lb.instance.id })
+      }
+      handle.update()
+    })
+    handle.signal.addEventListener("abort", stopItems, { once: true })
   })
-  handle.signal.addEventListener("abort", stopItems, { once: true })
 
   function renderItem(item: ListboxFixtureItem, group?: string) {
     const indProps = { id: `ind-${item.value}`, item: item.value }
@@ -144,7 +148,7 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
     if (controlled) {
       syncing = true
       try {
-        lb.instance.setOptions(buildOptions())
+        lb.instance.setOptions({ ...buildOptions(), id: lb.instance.id })
       } finally {
         syncing = false
       }
@@ -225,8 +229,18 @@ function Fixture(handle: Handle<{ data?: boolean }>) {
         <output role="status" aria-label="Submitted">
           {submitted}
         </output>
-        <button mix={on("click", () => controller.clear())}>{f.clear}</button>
-        <button mix={on("click", () => controller.selectAll())}>
+        <button
+          mix={on("click", () => {
+            controller.clear()
+          })}
+        >
+          {f.clear}
+        </button>
+        <button
+          mix={on("click", () => {
+            controller.selectAll()
+          })}
+        >
           {f.selectAll}
         </button>
       </div>

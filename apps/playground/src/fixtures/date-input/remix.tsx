@@ -11,9 +11,8 @@ import {
   dateInputOptions,
 } from "tests/fixtures/date-input.ts"
 
-const controller = createDateInputController()
-
 function Fixture(handle: Handle) {
+  const controller = createDateInputController()
   let action = ""
   let submitted = ""
   const { date, time, cancel, ...shared } = dateInputOptions()
@@ -117,10 +116,20 @@ function Fixture(handle: Handle) {
         <button type="submit">{f.form.submit}</button>
         <button type="reset">{f.form.reset}</button>
       </form>
-      <button mix={on("click", () => controller.setValue(f.filled))}>
+      <button
+        mix={on("click", () => {
+          controller.setValue(f.filled)
+        })}
+      >
         Set date
       </button>
-      <button mix={on("click", () => controller.clear())}>Clear date</button>
+      <button
+        mix={on("click", () => {
+          controller.clear()
+        })}
+      >
+        Clear date
+      </button>
       <button>After</button>
       <output role="status" aria-label="Last action">
         {action}
