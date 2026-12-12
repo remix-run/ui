@@ -1,0 +1,49 @@
+---
+title: Your First Component
+description: Wire two tabs to their panels and test the keyboard controls.
+---
+
+Put this in `settings.tsx`. Give each tab and its panel the same value. The list's accessible name tells a screen reader what the tabs control.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createTabs } from "@ui-sdk/remix/tabs"
+
+function Settings(handle: Handle) {
+  const tabs = createTabs(handle, {
+    defaultValue: "account",
+    onPresent: () => handle.update(),
+  })
+  return () => (
+    <div mix={tabs.mix.root()}>
+      <div aria-label="Settings" mix={tabs.mix.list()}>
+        <button mix={tabs.mix.tab("account")}>Account</button>
+        <button mix={tabs.mix.tab("password")}>Password</button>
+      </div>
+      {tabs.panel("account").present && (
+        <div mix={tabs.mix.panel("account")}>
+          Update your name, email address and profile photo. Your team sees
+          changes right away.
+        </div>
+      )}
+      {tabs.panel("password").present && (
+        <div mix={tabs.mix.panel("password")}>
+          Choose a new password for hollis@example.com. You stay signed in on
+          this device.
+        </div>
+      )}
+    </div>
+  )
+}
+
+export { Settings }
+```
+
+`createTabs` owns the selection. The mixins keep the tab stops and `aria-selected` up to date. The render function decides which panels exist, so `onPresent` asks Remix to render again when that changes.
+
+<ComponentExample
+  name="tabs/basic"
+  caption="Focus Account and press Right Arrow. Password becomes selected and its panel replaces the account details."
+/>
+
+Try removing the check for `panel(...).present` on a panel that should stay in the DOM. If it holds a form, set `keepMounted` on the panel to preserve its fields while hidden.

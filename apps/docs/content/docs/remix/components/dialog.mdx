@@ -1,0 +1,307 @@
+---
+title: Dialog
+description: Open a focused task over the page.
+---
+
+A dialog gives a task its own space: share a link, edit a record, or collect a few details. It manages focus, Escape, outside presses, and returning to where you started.
+
+<ComponentExample
+  name="dialog/basic"
+  caption="Open Share, then close it with either Close button, Escape, or a press outside. Focus returns to Share."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createDialog` from `@ui-sdk/remix/dialog`. Call it once in setup with the component handle and the options below.
+
+### Return Focus After Closing
+
+Give `finalFocus` a selector for the next control in the workflow. If closing a dialog would discard changes, set `dismissible: false` and ask what to do in `onDismissAttempt`.
+
+```ts
+const dialog = createDialog(handle, {
+  dismissible: false,
+  onDismissAttempt: () => askToDiscard(),
+  onPresent: () => handle.update(),
+})
+const content = { finalFocus: "#project-name" }
+const shortcutHint = dialog.shortcut.text
+```
+
+Pass `content` to `dialog.content(content)` and `dialog.mix.content(content)`. For a shortcut hint in another label, read `dialog.shortcut.text` for the platform's display text.
+
+## Examples
+
+### Scrollable Content
+
+<ComponentExample
+  name="dialog/scrollable"
+  caption="Open Scrollable Content in a short window. Scroll the terms while the title and Decline/Accept buttons stay in view."
+/>
+
+<ComponentExample
+  name="dialog/viewport"
+  caption="Open Read Terms in a short window. The whole dialog scrolls over the dimmed page, and a press beside it closes it."
+/>
+
+### Forms
+
+<ComponentExample
+  name="dialog/form"
+  caption="Open New Article and choose Save Draft or Publish. The console logs the submitted button's value. An empty title prevents submission."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="dialog/controlled"
+  caption="Check Open or press Notification Settings, then close the dialog. The console logs each change, its reason and when it finishes."
+/>
+
+### Keyboard Shortcut
+
+<ComponentExample
+  name="dialog/shortcut"
+  caption="Press Command+J or Control+J to open New contact. The button shows the keys, and Escape returns focus to it."
+/>
+
+### Animation
+
+<ComponentExample
+  name="dialog/animation"
+  caption="Open the dialog and close it. The console logs when each animation finishes; focus returns as closing starts."
+/>
+
+### Modal
+
+<ComponentExample
+  name="dialog/modal"
+  caption="Choose a mode, open Notes, and try Tab or clicking the page. Check Close on outside press to compare dismissal."
+/>
+
+### Inside a Frame
+
+<ComponentExample
+  name="dialog/inline"
+  caption="Open Delete Draft. The dialog and its dim cover only the frame, and Tab stays inside the dialog."
+/>
+
+### Warn Before Closing a Dirty Form
+
+<ComponentExample
+  name="dialog/dirty-form"
+  caption="Type a post, then press Escape or click outside. Keep editing returns to the field; Discard closes the dialog and clears the draft."
+/>
+
+### Nested Dialogs
+
+<ComponentExample
+  name="dialog/nested"
+  caption="Open Account, then Change Password. Press Escape once to return to Account, and again to close it."
+/>
+
+### Opening from a Menu Item
+
+<ComponentExample
+  name="dialog/from-menu"
+  caption="Open File Actions and choose Rename. Close the dialog to return focus to the File Actions button."
+/>
+
+### Opening from Anywhere
+
+<ComponentExample
+  name="dialog/payload"
+  caption="Open a reminder from either unpaid invoice, or press Open from Code. The same dialog shows that invoice, and the console logs how it closed."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="dialog/presentation"
+  caption="Open Edit Profile as a sheet. On a touch screen, drag it down to dismiss it, or use Cancel or Save Changes."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="dialog/custom-rendering"
+  caption="Open View Details. The trigger's label and the description come from their state, and Close renders as a link."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `dialog-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes). Use `data-open` and `data-closed` for each state, and `data-starting-style` and `data-ending-style` for transitions.
+
+### DialogContent [#styling-dialogcontent]
+
+<CssVariables component="dialog" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="dialog" part="viewport" />
+
+## Data Attributes
+
+### DialogTrigger [#data-attributes-dialogtrigger]
+
+<DataAttributes component="dialog" part="trigger" />
+
+### DialogBackdrop [#data-attributes-dialogbackdrop]
+
+<DataAttributes component="dialog" part="backdrop" />
+
+### DialogViewport [#data-attributes-dialogviewport]
+
+<DataAttributes component="dialog" part="viewport" />
+
+### DialogContent [#data-attributes-dialogcontent]
+
+<DataAttributes component="dialog" part="content" />
+
+### DialogClose [#data-attributes-dialogclose]
+
+<DataAttributes component="dialog" part="close" />
+
+## API Reference
+
+### DialogOptions
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogOptions"
+/>
+
+### DialogTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogTriggerProps"
+/>
+
+### DialogViewportProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogViewportProps"
+/>
+
+### DialogContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogContentProps"
+/>
+
+### DialogCloseProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogCloseProps"
+/>
+
+### DialogShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogShortcutProps"
+/>
+
+### DialogTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogTriggerState"
+/>
+
+### DialogBackdropState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogBackdropState"
+/>
+
+### DialogViewportState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogViewportState"
+/>
+
+### DialogContentState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogContentState"
+/>
+
+### DialogCloseState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogCloseState"
+/>
+
+### DialogShortcutState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogShortcutState"
+/>
+
+### DialogOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogOpenChangeReason"
+/>
+
+### DialogPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogPayloadChangeReason"
+/>
+
+### DialogDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogDismissReason"
+/>
+
+### DialogController
+
+<ControllerTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogController"
+/>
+
+## Keyboard
+
+| Key                  | Does                                                                 |
+| -------------------- | -------------------------------------------------------------------- |
+| Enter, Space         | On the trigger, opens the dialog                                     |
+| Tab, Shift+Tab       | Moves through the dialog's controls, staying inside while it's modal |
+| Escape               | Closes the topmost dialog and returns focus to its trigger           |
+| A trigger's shortcut | Opens its dialog from anywhere on the page                           |
+
+## Tested Behavior
+
+<SpecList
+  spec="dialog"
+  only={["trigger", "focus", "dismissal", "presses", "modal", "nested dialogs"]}
+/>
+
+<SpecList spec="dialog.enhancements" />
+
+<SpecList spec="dialog.patterns" />
+
+<SpecList spec="dialog.viewport" />
+
+<SpecList spec="dialog.sr" />

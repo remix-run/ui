@@ -1,0 +1,216 @@
+---
+title: Number Input
+description: Enter numbers, step through values, and format them for a locale.
+---
+
+Use a Number Input for quantities, prices and measurements. It keeps a numeric value while showing formatted text, and steps it with the keyboard, the step buttons, or a drag on its label.
+
+<ComponentExample
+  name="number-input/basic"
+  caption="Drag the Quantity label sideways to scrub the value, or click it to focus the input. Type a number, press ArrowUp or ArrowDown, or hold a step button. The console logs the value once each change is committed."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createNumberInput` from `@ui-sdk/remix/number-input`. Call it once in setup with the component handle and the options below.
+
+Require a quantity. Make it read-only after checkout or disable it when the item is out of stock.
+
+```ts
+const quantity = createNumberInput(handle, {
+  required: true,
+  readOnly: paid,
+  disabled: soldOut,
+})
+```
+
+## Examples
+
+### Field
+
+<ComponentExample
+  name="number-input/field"
+  caption="Click Tickets to focus the input, then type or step its value. Screen readers read the description with the field."
+/>
+
+### Min and Max
+
+<ComponentExample
+  name="number-input/min-max"
+  caption="Change Guests between 1 and 8. Type 20 and press Enter to clamp it to 8. At either bound, that direction's step button is disabled."
+/>
+
+### Step and Large Step
+
+<ComponentExample
+  name="number-input/step"
+  caption="Step Hours by 0.25. Hold Shift to move by 1, or hold Alt (Option) with an arrow key to move by 0.05. Home and End go to 0 and 24."
+/>
+
+### Format
+
+<ComponentExample
+  name="number-input/format"
+  caption="Edit Price, Discount, or Weight and leave the field to format it. Try entering 5 in Price or 25% in Discount, then use the step buttons."
+/>
+
+### Locale
+
+<ComponentExample
+  name="number-input/locale"
+  caption="Edit Preis using a comma for decimals, or step Budget to see Indian digit grouping. The displayed and accepted formats follow each field's locale."
+/>
+
+### Mouse Wheel
+
+<ComponentExample
+  name="number-input/wheel"
+  caption="Focus Font size and scroll over it to change the value. Move focus away and scroll again; the value stays unchanged."
+/>
+
+### Scrub Area
+
+<ComponentExample
+  name="number-input/scrub"
+  caption="Drag the X, Y, W or H letter sideways to change that value. Hold Shift for larger steps or Alt (Option) for smaller ones. The console logs each value when the drag ends."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="number-input/controlled"
+  caption="Hold a Servings step button. The console logs each value as it changes, then one Committed line when you let go. Clear sets the value to null, and Reset to 4 restores it."
+/>
+
+### Controller
+
+<ComponentExample
+  name="number-input/controller"
+  caption="Press Zoom In and Zoom Out to move by 100%, then Actual Size to restore 100%. Read logs the current value, and Focus moves into the field."
+/>
+
+### Form
+
+<ComponentExample
+  name="number-input/form"
+  caption="Change Quantity or Tip and press Save: the console logs the plain numeric values. Gift cards belongs to the same form through its form ID. Reset restores the defaults."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="number-input/render"
+  caption="Press End in Temperature to jump to 40°C. The increment button reads Max; hover the decrement button to see its tooltip."
+/>
+
+## Styling
+
+Style the group as the field's box, and the input and step buttons inside it. `data-disabled` on a step button also means it has reached its bound, and `data-scrubbing` marks every part while a drag changes the value. Inside Field, the native input receives validation attributes such as `data-invalid`. Use logical spacing so the layout follows the surrounding direction.
+
+Each part has a `data-slot`, such as `number-input-group`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### NumberInput [#data-attributes-numberinput]
+
+<DataAttributes component="number-input" part="root" />
+
+### NumberInputScrubArea [#data-attributes-numberinputscrubarea]
+
+<DataAttributes component="number-input" part="scrub-area" />
+
+### NumberInputScrubAreaCursor [#data-attributes-numberinputscrubareacursor]
+
+<DataAttributes component="number-input" part="scrub-area-cursor" />
+
+### NumberInputGroup [#data-attributes-numberinputgroup]
+
+<DataAttributes component="number-input" part="group" />
+
+### NumberInputDecrement [#data-attributes-numberinputdecrement]
+
+<DataAttributes component="number-input" part="decrement" />
+
+### NumberInputControl [#data-attributes-numberinputcontrol]
+
+<DataAttributes component="number-input" part="control" />
+
+### NumberInputIncrement [#data-attributes-numberinputincrement]
+
+<DataAttributes component="number-input" part="increment" />
+
+## API Reference
+
+### NumberInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputOptions"
+/>
+
+### NumberInputScrubAreaProps
+
+<TypeTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputScrubAreaProps"
+/>
+
+### NumberInputButtonProps
+
+<TypeTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputButtonProps"
+/>
+
+### NumberInputState
+
+<StateTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputState"
+/>
+
+### NumberInputButtonState
+
+<StateTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputButtonState"
+/>
+
+### NumberInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputValueChangeReason"
+/>
+
+### NumberInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/number-input/number-input.ts"
+  name="NumberInputController"
+/>
+
+## Keyboard
+
+| Input                                               | Increment                                         |
+| --------------------------------------------------- | ------------------------------------------------- |
+| ArrowUp, ArrowDown, or a step button                | `step`, which defaults to 1.                      |
+| Shift with an arrow or button; Page Up or Page Down | `largeStep`, which defaults to ten steps.         |
+| Alt (Option) with an arrow key                      | `smallStep`, which defaults to a tenth of a step. |
+| Home or End                                         | The minimum or maximum, when set.                 |
+
+Enter commits typed text. The step buttons stay out of the Tab order, because the focused input gives the same steps through its arrow keys.
+
+## Tested Behavior
+
+<SpecList spec="number-input" />
+
+<SpecList spec="number-input.enhancements" />
+
+<SpecList spec="number-input.sr" />

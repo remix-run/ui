@@ -1,0 +1,137 @@
+---
+title: Pagination
+description: Navigate pages with buttons, links, or your router.
+---
+
+Navigate pages with buttons, links, or your router.
+
+<ComponentExample
+  name="pagination/basic"
+  caption="Choose a page, or use Previous and Next. The console logs each page and its reason, and the step at either end stays focusable as a button."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createPagination` from `@ui-sdk/remix/pagination`. Call it once in setup with the component handle and the options below.
+
+Show two pages on each side of the current page and one at each end. Give each link a URL that works without JavaScript.
+
+```ts
+const pages = createPagination(handle, {
+  controller: createPaginationController(),
+  pageCount: 30,
+  defaultPage: 8,
+  siblings: 2,
+  boundaries: 1,
+  getHref: (page) => "/results?page=" + page,
+})
+```
+
+## Examples
+
+### Total and Page Size
+
+<ComponentExample
+  name="pagination/total"
+  caption="Choose a page, then change Rows per page. The console logs each change, and a new size starts again at page 1."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="pagination/render"
+  caption="Choose a page. The current page widens to say Page 3, and each arrow shows the page it goes to."
+/>
+
+## Styling
+
+Parts are unstyled. Style them through the attributes they render, which are the same in every framework: `aria-current="page"` or `data-current` on the current page's link, and `aria-disabled` or `data-disabled` on a step at its end.
+
+Each part has a `data-slot`, such as `pagination-link`, and its state attributes are listed under [Data Attributes](#data-attributes). The root, list, items and ellipsis have none.
+
+## Data Attributes
+
+### PaginationLink [#data-attributes-paginationlink]
+
+<DataAttributes component="pagination" part="link" />
+
+### PaginationPrevious [#data-attributes-paginationprevious]
+
+<DataAttributes component="pagination" part="previous" />
+
+### PaginationNext [#data-attributes-paginationnext]
+
+<DataAttributes component="pagination" part="next" />
+
+### PaginationFirst [#data-attributes-paginationfirst]
+
+<DataAttributes component="pagination" part="first" />
+
+### PaginationLast [#data-attributes-paginationlast]
+
+<DataAttributes component="pagination" part="last" />
+
+## API Reference
+
+### PaginationOptions
+
+<TypeTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationOptions"
+/>
+
+### PaginationLinkProps
+
+<TypeTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationLinkProps"
+/>
+
+### PaginationState
+
+<StateTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationState"
+/>
+
+### PaginationLinkState
+
+<StateTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationLinkState"
+/>
+
+### PaginationStepState
+
+<StateTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationStepState"
+/>
+
+### PaginationPageChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationPageChangeReason"
+/>
+
+### PaginationController
+
+<ControllerTable
+  path="../../packages/core/src/components/pagination/pagination.ts"
+  name="PaginationController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="pagination" />
+
+<SpecList spec="pagination.enhancements" />
+
+<SpecList spec="pagination.sr" />

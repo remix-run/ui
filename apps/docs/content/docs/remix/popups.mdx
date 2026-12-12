@@ -1,0 +1,71 @@
+---
+title: Popups
+description: Open a dialog and keep its content mounted through dismissal.
+---
+
+Use `onPresent` so that opening and closing the dialog updates the part of the tree that contains its content. Give it a title and put the close mixin on a button inside.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createDialog } from "@ui-sdk/remix/dialog"
+
+function Help(handle: Handle) {
+  const dialog = createDialog(handle, { onPresent: () => handle.update() })
+  const { trigger, content, title, close } = dialog.mix
+  return () => (
+    <>
+      <button mix={trigger()}>Help</button>
+      {dialog.content.present && (
+        <div mix={content()}>
+          <h2 mix={title()}>Keyboard help</h2>
+          <p>Press Escape to close this dialog.</p>
+          <button mix={close()}>Close</button>
+        </div>
+      )}
+    </>
+  )
+}
+```
+
+Press Escape and check that focus returns to Help. A popup can stay next to its trigger in your markup.
+
+## Render in Another Container
+
+A mixin sets attributes and behavior on the element you give it. It cannot move that element. Use Remix's `Portal` around the popup when it belongs in a different container. Pass an HTML element from the same document as the trigger. Leave out `container` to render in the document body.
+
+```tsx
+import { Portal } from "@remix-run/component"
+
+return () => (
+  <>
+    <button mix={dialog.mix.trigger()}>Help</button>
+    {dialog.content.present && (
+      <Portal container={panel}>
+        <div mix={dialog.mix.content()}>
+          <h2 mix={dialog.mix.title()}>Keyboard help</h2>
+          <button mix={dialog.mix.close()}>Close</button>
+        </div>
+      </Portal>
+    )}
+  </>
+)
+```
+
+Remix renders portal content in the browser. Keep the popup inline if its content needs to be in the server HTML.
+
+## Nest a Popup Without a Trigger
+
+A trigger inside a dialog tells the SDK which dialog opened a second popup. If the second popup has no trigger and renders through a separate portal, add `popupParent` from `@ui-sdk/remix/overlays` before its content mixin. This keeps the child above its parent and gives it focus first.
+
+```tsx
+<Portal container={panel}>
+  <div mix={[popupParent(dialog), advanced.mix.content()]}>
+    <h2 mix={advanced.mix.title()}>Advanced settings</h2>
+    <button mix={advanced.mix.close()}>Done</button>
+  </div>
+</Portal>
+```
+
+## Toasts and Confirmation
+
+Mount `<OverlayHost />` from `@ui-sdk/remix/overlays` once near the root. It renders requests from `toast()` and `confirm()`. To limit them to one part of the app, pass that part's registry to the host.

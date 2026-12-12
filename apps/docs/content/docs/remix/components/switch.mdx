@@ -1,0 +1,158 @@
+---
+title: Switch
+description: Turn a setting on or off.
+---
+
+Use a switch for a setting that takes effect as soon as it changes, like Airplane mode or a notification preference. Keep its label the same in both states: the label says what the setting is, and the switch shows whether it's on.
+
+<ComponentExample
+  name="switch/basic"
+  caption="Click Airplane mode, or focus the switch and press Space, to turn it on and off."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createSwitch` from `@ui-sdk/remix/switch`. Call it once in setup with the component handle and the options below.
+
+Save the new setting when someone flips the switch.
+
+```ts
+const emails = createSwitch(handle, {
+  onCheckedChange: (checked) => savePreference("weekly", checked),
+})
+```
+
+## Examples
+
+### Description
+
+<ComponentExample
+  name="switch/description"
+  caption="Click Weekly digest. The field connects the label and description to the switch."
+/>
+
+### Choice Card
+
+<ComponentExample
+  name="switch/choice-card"
+  caption="Click anywhere on the Public profile card to turn it on. Each card's switch keeps its own value."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="switch/disabled"
+  caption="Security alerts are always on, so that switch is disabled. Clicking it leaves it on, and Tab skips it."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="switch/read-only"
+  caption="Tab to Encrypt backups. Space and clicks leave it on."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="switch/controlled"
+  caption="Turn Wi-Fi off, or press Toggle. The console logs each change and its reason."
+/>
+
+### Form
+
+<ComponentExample
+  name="switch/form"
+  caption="Turn on Product updates and press Save. The console logs the submitted values, and Reset restores the defaults."
+/>
+
+### Validation
+
+<ComponentExample
+  name="switch/invalid"
+  caption="Press Continue with the switch off to see the error. Turn on Two-factor authentication and continue; the console logs the submitted value."
+/>
+
+### Saving on Toggle
+
+<ComponentExample
+  name="switch/async"
+  caption="Turn on Automatic backups. The thumb shows a spinner while it saves, then the switch turns on."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="switch/render"
+  caption="Turn on Dark mode. The thumb renders a sun or a moon from its state."
+/>
+
+## Styling
+
+Style the switch and its thumb with `data-checked` and `data-unchecked`, and use `data-disabled`, `data-readonly` and `data-required` for the rest. In an invalid field, the switch also gets `data-invalid` and `aria-invalid`; the thumb doesn't. Slide the thumb with `translate` on `data-checked`, and reverse it under `dir="rtl"`.
+
+Each part has a `data-slot`, such as `switch`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Switch [#data-attributes-switch]
+
+<DataAttributes component="switch" part="root" />
+
+### SwitchThumb [#data-attributes-switchthumb]
+
+<DataAttributes component="switch" part="thumb" />
+
+## API Reference
+
+### SwitchOptions
+
+<TypeTable
+  path="../../packages/core/src/components/switch/switch.ts"
+  name="SwitchOptions"
+/>
+
+### SwitchState
+
+<StateTable
+  path="../../packages/core/src/components/switch/switch.ts"
+  name="SwitchState"
+/>
+
+### SwitchCheckedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/switch/switch.ts"
+  name="SwitchCheckedChangeReason"
+/>
+
+### SwitchController
+
+<ControllerTable
+  path="../../packages/core/src/components/switch/switch.ts"
+  name="SwitchController"
+/>
+
+## Keyboard
+
+| Key   | Does                                   |
+| ----- | -------------------------------------- |
+| Tab   | Moves to the next switch               |
+| Space | Turns it on or off                     |
+| Enter | Submits its form, and never toggles it |
+
+## Tested Behavior
+
+<SpecList spec="switch" />
+
+<SpecList spec="forms.form" />
+
+<SpecList spec="forms.enhancements" />
+
+<SpecList spec="forms.sr" />

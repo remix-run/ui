@@ -1,0 +1,145 @@
+---
+title: Collapsible
+description: Show and hide a panel, preserve its contents, and animate its height.
+---
+
+Use a collapsible to show and hide one panel of content. For a set of panels, use an [accordion](./accordion).
+
+<ComponentExample
+  name="collapsible/basic"
+  caption="Press Order #4189, or focus it and press Enter or Space, to show the items."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCollapsible` from `@ui-sdk/remix/collapsible`. Call it once in setup with the component handle and the options below.
+
+Disable the trigger until the report is ready.
+
+```ts
+const details = createCollapsible(handle, { disabled: loading })
+```
+
+## Examples
+
+### Keep Mounted
+
+<ComponentExample
+  name="collapsible/keep-mounted"
+  caption="Open Add a delivery note, type a note, then close and reopen the panel. Your note is still there."
+/>
+
+### Find in Page
+
+<ComponentExample
+  name="collapsible/find-in-page"
+  caption="Leave Ingredients closed. Open your browser's Find command and search for cardamom to reveal the panel."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="collapsible/controlled"
+  caption="Open Recovery codes with Toggle or its trigger, then press Done. The console logs each change and its reason, and Done returns focus to the trigger."
+/>
+
+### Animation
+
+<ComponentExample
+  name="collapsible/animation"
+  caption="Open and close Release notes. The console logs when each animation finishes."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="collapsible/render"
+  caption="Press Track parcel to open the ordered list. The summary changes from Arrives Thursday to 3 updates."
+/>
+
+## Styling
+
+Use `data-open`, `data-closed` and `data-disabled` to style each state. The examples turn their chevron from the trigger's `data-open`.
+
+Each part has a `data-slot`, such as `collapsible-panel`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### CollapsiblePanel [#styling-collapsiblepanel]
+
+<CssVariables component="collapsible" part="panel" />
+
+## Data Attributes
+
+### Collapsible [#data-attributes-collapsible]
+
+<DataAttributes component="collapsible" part="root" />
+
+### CollapsibleTrigger [#data-attributes-collapsibletrigger]
+
+<DataAttributes component="collapsible" part="trigger" />
+
+### CollapsiblePanel [#data-attributes-collapsiblepanel]
+
+<DataAttributes component="collapsible" part="panel" />
+
+## API Reference
+
+### CollapsibleOptions
+
+<TypeTable
+  path="../../packages/core/src/components/collapsible/collapsible.ts"
+  name="CollapsibleOptions"
+/>
+
+### CollapsiblePanelProps
+
+<TypeTable
+  path="../../packages/core/src/components/collapsible/collapsible.ts"
+  name="CollapsiblePanelProps"
+/>
+
+### CollapsibleState
+
+<StateTable
+  path="../../packages/core/src/components/collapsible/collapsible.ts"
+  name="CollapsibleState"
+/>
+
+### CollapsibleOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/collapsible/collapsible.ts"
+  name="CollapsibleOpenChangeReason"
+/>
+
+### CollapsibleController
+
+<ControllerTable
+  path="../../packages/core/src/components/collapsible/collapsible.ts"
+  name="CollapsibleController"
+/>
+
+## Keyboard
+
+| Key          | Does                                                   |
+| ------------ | ------------------------------------------------------ |
+| Enter, Space | Opens or closes the panel. Focus stays on the trigger. |
+| Tab          | Moves from the trigger into an open panel              |
+
+Closing a panel while focus is inside it moves focus back to the trigger.
+
+## Tested Behavior
+
+<SpecList
+  spec="collapsible"
+  only={["opening and closing", "keyboard", "mounting"]}
+/>
+
+<SpecList spec="collapsible.enhancements" />
+
+<SpecList spec="collapsible.sr" />

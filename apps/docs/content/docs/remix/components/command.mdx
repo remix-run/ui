@@ -1,0 +1,329 @@
+---
+title: Command
+description: Search commands, run actions, and open pages of more choices.
+---
+
+Command puts a search field over a list of actions. The list stays open while someone searches. You can use it on its own, or put it in a dialog to build a command palette.
+
+<ComponentExample
+  name="command/demo"
+  caption="Type “bil” to find Billing. Arrow keys move the highlight; Escape clears the search."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCommand` from `@ui-sdk/remix/command`. Call it once in setup with the component handle and the options below.
+
+### Show Suggested Commands Before Typing
+
+Pass `emptyItems` for the opening list and `items` for the list that typing searches. Include the suggested commands in `items` too if they should appear in search results.
+
+```ts
+const command = createCommand(handle, {
+  items: [
+    { value: "new-note", label: "New note" },
+    { value: "print", label: "Print" },
+  ],
+  emptyItems: [{ value: "new-note", label: "New note" }],
+  onChange: () => handle.update(),
+})
+```
+
+Render `command.list.items` so the list follows the query.
+
+## Examples
+
+### Dialog
+
+<ComponentExample
+  name="command/dialog"
+  caption="Press Search or use Cmd+K / Ctrl+K. Choose a command to run it and close the palette; the console logs what ran."
+/>
+
+### Popover
+
+<ComponentExample
+  name="command/popover"
+  caption="Press Actions and type to filter. Arrow keys move through the actions, and Enter runs one and closes the popover; the console logs what ran."
+/>
+
+### Shortcuts
+
+<ComponentExample
+  name="command/shortcuts"
+  caption="Press Cmd+P / Ctrl+P to run Profile, even when the search hides it. The console logs each command that runs."
+/>
+
+### Highlight Matches
+
+<ComponentExample
+  name="command/highlight"
+  caption="Type “prf” to find Profile. Matching letters are marked even when they are not next to each other."
+/>
+
+### Filter and Keywords
+
+<ComponentExample
+  name="command/filter"
+  caption="Type “nf” with Fuzzy to find New file. Choose Words and type “zo in” for Zoom in, or type “smiley” to find Search emoji through a keyword."
+/>
+
+### Pages
+
+<ComponentExample
+  name="command/pages"
+  caption="Choose Change theme or Switch team. Use Go back, or press Backspace in an empty search field, to return."
+/>
+
+### Items as Data
+
+<ComponentExample
+  name="command/data"
+  caption="Choose Change theme to open its commands. Press Cmd+I / Ctrl+I to run Open inbox from any page; the console logs what ran."
+/>
+
+### Async Results
+
+<ComponentExample
+  name="command/async"
+  caption="Type “login” and wait for matching issues. Replace the text to start a new search; only the latest results appear."
+/>
+
+### Pending Actions
+
+<ComponentExample
+  name="command/pending"
+  caption="Run Deploy to production and try it again while it's pending. Sync with server fails and can be retried; the console logs each outcome."
+/>
+
+### Virtualized
+
+<ComponentExample
+  name="command/virtualized"
+  caption="Search 10,000 commands or move through them with the arrow keys. Only the rows near the viewport render."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="command/controlled"
+  caption="Open Change theme, search and move the highlight. The console logs each highlight, query and page change with its reason."
+/>
+
+### Controller
+
+<ComponentExample
+  name="command/controller"
+  caption="Use the buttons to open pages, search, move the highlight and run it from outside. The console logs each command that runs."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="command/custom-rendering"
+  caption="Search for Installation and press Enter. The command follows the link to that section on this page."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `command-item`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+Use `data-highlighted` for the active command and `data-pending` for an action in progress. `data-modality="keyboard"` on the root tells a keyboard highlight from a pointer one. Give the list a height limit and `overflow-y: auto` for long lists; keyboard navigation scrolls the highlighted command into view. When mixing commands with and without icons, `data-has-icons` on the list and `data-has-icon` on each item let you reserve matching space with logical padding.
+
+## Data Attributes
+
+### Command [#data-attributes-command]
+
+<DataAttributes component="command" part="root" />
+
+### CommandInput [#data-attributes-commandinput]
+
+<DataAttributes component="command" part="input" />
+
+### CommandList [#data-attributes-commandlist]
+
+<DataAttributes component="command" part="list" />
+
+### CommandItem [#data-attributes-commanditem]
+
+<DataAttributes component="command" part="item" />
+
+### CommandItemText [#data-attributes-commanditemtext]
+
+<DataAttributes component="command" part="item-text" />
+
+### CommandItemIcon [#data-attributes-commanditemicon]
+
+<DataAttributes component="command" part="item-icon" />
+
+### CommandEmpty [#data-attributes-commandempty]
+
+<DataAttributes component="command" part="empty" />
+
+### CommandStatus [#data-attributes-commandstatus]
+
+<DataAttributes component="command" part="status" />
+
+## API Reference
+
+### CommandOptions
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandOptions"
+/>
+
+### CommandPageProps
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandPageProps"
+/>
+
+### CommandItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemProps"
+/>
+
+### CommandItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemIconProps"
+/>
+
+### CommandShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandShortcutProps"
+/>
+
+### CommandDataItem
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandDataItem"
+/>
+
+### CommandState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandState"
+/>
+
+### CommandInputState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandInputState"
+/>
+
+### CommandListState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandListState"
+/>
+
+### CommandItemState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemState"
+/>
+
+### CommandEmptyState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandEmptyState"
+/>
+
+### CommandStatusState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandStatusState"
+/>
+
+### CommandShortcutState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandShortcutState"
+/>
+
+### CommandItemTextState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemTextState"
+/>
+
+### CommandItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemIconState"
+/>
+
+### CommandValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandValueChangeReason"
+/>
+
+### CommandQueryChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandQueryChangeReason"
+/>
+
+### CommandPagesChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandPagesChangeReason"
+/>
+
+### CommandController
+
+<ControllerTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandController"
+/>
+
+## Keyboard
+
+| Key                | Does                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| Typing             | Filters the commands and highlights the best match                    |
+| ArrowDown, ArrowUp | Moves the highlight. Wraps unless `loop={false}`                      |
+| Enter              | Runs the highlighted command, or follows it when it renders as a link |
+| Escape             | Clears the search, then goes back a page                              |
+| Backspace          | In an empty search, goes back a page and restores its query           |
+| An item's shortcut | Runs it while the list is mounted, even when hidden by the search     |
+
+The first available command is highlighted by default. Set `autoHighlight` to `false` to wait for an arrow key or pointer movement.
+
+## Tested Behavior
+
+<SpecList spec="command" />
+
+<SpecList spec="command.virtual" />
+
+<SpecList spec="command.enhancements" />
+
+<SpecList spec="command.sr" />

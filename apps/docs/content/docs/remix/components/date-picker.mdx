@@ -1,0 +1,289 @@
+---
+title: Date Picker
+description: Type a date or choose one from a calendar, with support for ranges and forms.
+---
+
+Date Picker combines a text field with [Calendar](./calendar). People can type a date in their language or choose it from the popup. Your application receives an ISO date string either way.
+
+<ComponentExample
+  name="date-picker/basic"
+  caption="Type a date and press Enter, or open the calendar and choose a day. The field formats the date when you commit it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createDatePicker` from `@ui-sdk/remix/date-picker`. Call it once in setup with the component handle and the options below.
+
+### Keep the Calendar Open After a Choice
+
+Set `closeOnSelect: false` to leave the calendar open after a date is selected. Use `onOpenChangeComplete` for work that should wait until the closing animation has finished.
+
+```ts
+const picker = createDatePicker(handle, {
+  closeOnSelect: false,
+  onOpenChangeComplete: (open) => {
+    if (!open) saveDraft()
+  },
+  onPresent: () => handle.update(),
+})
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the calendar in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && picker.content().present && (
+    <Portal container={container}>
+      <div mix={picker.mix.content()}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Typing a Date
+
+<ComponentExample
+  name="date-picker/invalid"
+  caption="Type not a date and press Enter to mark the field invalid. Replace it with 10/18/2026 to clear the invalid state."
+/>
+
+### Range
+
+<ComponentExample
+  name="date-picker/range"
+  caption="Choose October 20, then October 23. The calendar stays open after the first date and closes after the second."
+/>
+
+### Presets
+
+<ComponentExample
+  name="date-picker/presets"
+  caption="Open the calendar and choose Last 7 Days. Reopen it to see the selected preset."
+/>
+
+### Min, Max and Unavailable Dates
+
+<ComponentExample
+  name="date-picker/min-max"
+  caption="Try typing 11/21/2026, past the last allowed date, then 10/17/2026, a Saturday. Both are invalid and can't be picked; 10/19/2026 is accepted."
+/>
+
+### Language
+
+<ComponentExample
+  name="date-picker/locale"
+  caption="Enter 3.12.2026 and press Enter. The field, format hint, and calendar use German dates."
+/>
+
+### Clear
+
+<ComponentExample
+  name="date-picker/clear"
+  caption="Press Clear to empty the value and focus the input. The Clear button disappears until there is a value again."
+/>
+
+### Keep It Open Until Both Dates Are Picked
+
+<ComponentExample
+  name="date-picker/dismissible"
+  caption="Choose a check-in date, then press outside the calendar. The message asks for a check-out date before the popup can be dismissed."
+/>
+
+### Popup and Presentation
+
+<ComponentExample
+  name="date-picker/popup"
+  caption="Open the calendar. On a small touch screen it opens as a sheet, and the console logs each open, close and month change."
+/>
+
+### Forms
+
+<ComponentExample
+  name="date-picker/form"
+  caption="Press Submit with an empty field to see the inline error, then choose a date and submit. The console logs the ISO date."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="date-picker/controlled"
+  caption="Type or choose a date. The console logs each value and the reason for the change."
+/>
+
+### Driving It from Anywhere
+
+<ComponentExample
+  name="date-picker/controller"
+  caption="Press Choose Christmas to set the date from outside, or Open to open the calendar."
+/>
+
+## Styling
+
+The root, inputs, and trigger expose `data-disabled`. Invalid input sets `data-invalid` on that input and the root. The root and trigger expose `data-open`; presets expose `data-selected`, and Clear exposes `data-empty`. Calendar days carry [Calendar’s state attributes](./calendar#styling).
+
+Each part has a `data-slot`, such as `date-picker-input`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### DatePickerContent [#styling-datepickercontent]
+
+<CssVariables component="date-picker" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="date-picker" part="viewport" />
+
+## Data Attributes
+
+### DatePicker [#data-attributes-datepicker]
+
+<DataAttributes component="date-picker" part="root" />
+
+### DatePickerInput [#data-attributes-datepickerinput]
+
+<DataAttributes component="date-picker" part="input" />
+
+### DatePickerTrigger [#data-attributes-datepickertrigger]
+
+<DataAttributes component="date-picker" part="trigger" />
+
+### DatePickerContent [#data-attributes-datepickercontent]
+
+<DataAttributes component="date-picker" part="content" />
+
+### DatePickerClear [#data-attributes-datepickerclear]
+
+<DataAttributes component="date-picker" part="clear" />
+
+### DatePickerPreset [#data-attributes-datepickerpreset]
+
+<DataAttributes component="date-picker" part="preset" />
+
+## API Reference
+
+### DatePickerOptions
+
+<TypeTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerOptions"
+/>
+
+### DatePickerInputProps
+
+<TypeTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerInputProps"
+/>
+
+### DatePickerContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerContentProps"
+/>
+
+### DatePickerPresetProps
+
+<TypeTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerPresetProps"
+/>
+
+### DatePickerState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerState"
+/>
+
+### DatePickerInputState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerInputState"
+/>
+
+### DatePickerTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerTriggerState"
+/>
+
+### DatePickerContentState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerContentState"
+/>
+
+### DatePickerHintState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerHintState"
+/>
+
+### DatePickerPresetState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerPresetState"
+/>
+
+### DatePickerClearState
+
+<StateTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerClearState"
+/>
+
+### DatePickerValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerValueChangeReason"
+/>
+
+### DatePickerOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerOpenChangeReason"
+/>
+
+### DatePickerDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerDismissReason"
+/>
+
+### DatePickerController
+
+<ControllerTable
+  path="../../packages/core/src/components/date-picker/date-picker.ts"
+  name="DatePickerController"
+/>
+
+## Keyboard
+
+| Key             | Where   | Action                                                                        |
+| --------------- | ------- | ----------------------------------------------------------------------------- |
+| Enter           | Input   | Commit the typed date.                                                        |
+| Alt+Down Arrow  | Input   | Open the calendar.                                                            |
+| Enter / Space   | Trigger | Open or close the calendar.                                                   |
+| Escape          | Popup   | Cancel an unfinished range first; otherwise close the popup.                  |
+| Tab / Shift+Tab | Popup   | Move through controls. Leaving the popup closes it when dismissal is allowed. |
+
+Opening focuses the selected date, otherwise today, otherwise the first focusable date. The calendar’s [arrow keys and month navigation](./calendar#keyboard) work here too. An ancestor’s `dir="rtl"` reverses Left and Right Arrow to follow the visual order.
+
+## Tested Behavior
+
+<SpecList spec="date-picker" />

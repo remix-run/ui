@@ -1,0 +1,105 @@
+---
+title: Menubar
+description: Move between an application’s menus with one tab stop.
+---
+
+Wrap a few [Menus](./menu) in a Menubar to connect their triggers. Tab enters the bar once; arrow keys move between menus, and pointing at another trigger switches an open menu.
+
+<ComponentExample
+  name="menubar/demo"
+  caption="Tab into the bar and use Left and Right to choose a menu, or point at another trigger once one is open. File has submenus, Edit has shortcuts, and View has checkboxes and an appearance choice. The console logs each one."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createMenubar` from `@ui-sdk/remix/menubar`. Call it once in setup with the component handle and the options below.
+
+For a single element, pass `menubar(options)` directly to its `mix` prop. Use `createMenubar` when you also need to read state or call its API.
+
+Keep the rest of the page interactive while a menu is open and stop arrow navigation at each end.
+
+```ts
+const bar = createMenubar(handle, {
+  controller: createMenubarController(),
+  loop: false,
+  modal: false,
+})
+```
+
+## Examples
+
+### Submenu
+
+<ComponentExample
+  name="menubar/submenu"
+  caption="Open File and enter Share with the arrow key. Go back to File, then move to Edit without leaving the menubar."
+/>
+
+### Vertical
+
+<ComponentExample
+  name="menubar/vertical"
+  caption="Use Up and Down to choose Inbox, Drafts, or Archive. Right opens its menu in left-to-right text; Left returns to its trigger."
+/>
+
+## Styling
+
+The bar gets `data-open` while any menu is open; a trigger gets it only for its own menu. Use `data-orientation` for row or column layout. Style the popups and their items through the same [Menu attributes and CSS variables](./menu#styling).
+
+Each part has a `data-slot`, such as `menubar`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Menubar [#data-attributes-menubar]
+
+<DataAttributes component="menubar" part="root" />
+
+## API Reference
+
+### MenubarOptions
+
+<TypeTable
+  path="../../packages/core/src/components/menubar/menubar.ts"
+  name="MenubarOptions"
+/>
+
+### MenubarState
+
+<StateTable
+  path="../../packages/core/src/components/menubar/menubar.ts"
+  name="MenubarState"
+/>
+
+### MenubarController
+
+<ControllerTable
+  path="../../packages/core/src/components/menubar/menubar.ts"
+  name="MenubarController"
+/>
+
+## Keyboard
+
+Tab first lands on the first trigger, then remembers the last one used. While a menu is open, moving the pointer onto another enabled trigger opens its menu, unless the pointer is only passing over it on the way into the open menu. Pressing that trigger keeps it open. Moving to a disabled trigger closes the current menu without opening another.
+
+| Key             | On a Trigger              | In an Open Menu                                  |
+| --------------- | ------------------------- | ------------------------------------------------ |
+| Left / Right    | Previous or next trigger. | Previous or next menu, or enter/leave a submenu. |
+| Down            | Open at the first item.   | Next item.                                       |
+| Up              | Open at the last item.    | Previous item.                                   |
+| Enter / Space   | Open at the first item.   | Choose the focused item.                         |
+| Home / End      | First or last trigger.    | First or last item.                              |
+| A letter        | Find a trigger by name.   | Find an item by name.                            |
+| Escape          | —                         | Close and return to the trigger.                 |
+| Tab / Shift+Tab | Leave the bar.            | Close and leave the bar.                         |
+
+These directions describe a horizontal bar in left-to-right text. Right-to-left text reverses the horizontal keys and submenu side; vertical bars use Up and Down between triggers.
+
+## Tested Behavior
+
+<SpecList spec="menubar" />

@@ -1,0 +1,26 @@
+---
+title: Controllers
+description: Change a component from another control.
+---
+
+Create the controller once and pass it to the behavior. Call an action from elsewhere in your app, such as a button outside the tab list.
+
+```tsx
+import { on } from "@remix-run/component"
+import { createTabs, createTabsController } from "@ui-sdk/remix/tabs"
+
+const controller = createTabsController()
+const tabs = createTabs(handle, { controller, defaultValue: "inbox" })
+
+const showSent = (
+  <button
+    mix={on("click", () => {
+      controller.select("sent")
+    })}
+  >
+    Show Sent Mail
+  </button>
+)
+```
+
+The action goes through the same change callback as a press on a tab. If the app controls the value, [update that value](./state-and-events) in the callback.

@@ -1,0 +1,246 @@
+---
+title: Tree
+description: Browse a hierarchy of files, pages, or choices with expandable branches.
+---
+
+Use a Tree when items have children, like files in folders or pages in a docs sidebar. Start with nested parts, then add selection, checkboxes, or children loaded from a server as you need them.
+
+<ComponentExample
+  name="tree/demo"
+  caption="Expand components to see its files. Use the arrow keys to move between rows and open or close branches."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTree` from `@ui-sdk/remix/tree`. Call it once in setup with the component handle and the options below.
+
+Load a folder when it opens. Pass the signal to the request so it can stop when the tree no longer needs the result. Keep the preview separate from selection.
+
+```ts
+const files = createTree(handle, {
+  loadChildren: (id, { signal }) => loadFolder(id, signal),
+  onExpandedChange: (ids) => saveOpenFolders(ids),
+  onValueChange: (selection) => showSelection(selection),
+  onHighlight: (id) => previewFile(id),
+  onAction: (id) => openFile(id),
+})
+```
+
+## Examples
+
+### File Paths
+
+<ComponentExample
+  name="tree/paths"
+  caption="Arrow down to package.json, then press Enter. It shows a spinner while it opens, then the console logs Opened package.json."
+/>
+
+### Multiple Selection
+
+<ComponentExample
+  name="tree/multiple"
+  caption="Cmd-click or Ctrl-click Archive to add it to the selection. Shift-click or Shift+Arrow extends a range, and the console logs what's selected."
+/>
+
+### Checkboxes
+
+<ComponentExample
+  name="tree/checkboxes"
+  caption="Press Space on Vue, then on Frontend. Frontend is mixed while only some of its items are checked, and the console logs the trunk strategy's values."
+/>
+
+### Links
+
+<ComponentExample
+  name="tree/links"
+  caption="Choose Dialog. The current-page marker moves to it, and you stay on this docs page."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="tree/disabled"
+  caption="Arrow through Enterprise while Focusable when disabled is on. Turn it off and the same arrow keys skip disabled items."
+/>
+
+### Loading Children
+
+<ComponentExample
+  name="tree/lazy"
+  caption="Expand users to load its files. Archive fails on its first attempt and shows a retry icon; expand it again to load it."
+/>
+
+### Virtualized
+
+<ComponentExample
+  name="tree/virtualized"
+  caption="Expand folders or press End to focus Folder 100. The tree has 10,100 items, but only nearby rows render."
+/>
+
+### Find in Page
+
+<ComponentExample
+  name="tree/find-in-page"
+  caption="Use your browser's Find command to look for Phobos, a moon of Mars. The matching branches open to reveal it."
+/>
+
+### Controller
+
+<ComponentExample
+  name="tree/controller"
+  caption="Press Find Two-Factor to open Account and Security, then select and focus Two-factor authentication. Collapse All closes every branch."
+/>
+
+## Styling
+
+Style each row through `TreeItemLabel`, which carries its item's `data-selected`, `data-expanded`, `data-branch`, `data-current`, `data-disabled`, `data-loading`, `data-failed` and `data-pending`. An item's own background would also cover its children. Focus stays on the item, so style a focused row as a label inside an item with `:focus-visible`. Turn the indicator with its `data-expanded`, and indent rows with `--tree-level` or padding on each group.
+
+Each part has a `data-slot`, such as `tree-label`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### TreeItem [#styling-treeitem]
+
+<CssVariables component="tree" part="item" />
+
+### TreeGroup [#styling-treegroup]
+
+<CssVariables component="tree" part="group" />
+
+## Data Attributes
+
+### TreeItem [#data-attributes-treeitem]
+
+<DataAttributes component="tree" part="item" />
+
+### TreeItemLabel [#data-attributes-treeitemlabel]
+
+<DataAttributes component="tree" part="label" />
+
+### TreeItemIndicator [#data-attributes-treeitemindicator]
+
+<DataAttributes component="tree" part="indicator" />
+
+### TreeItemCheckbox [#data-attributes-treeitemcheckbox]
+
+<DataAttributes component="tree" part="checkbox" />
+
+### TreeGroup [#data-attributes-treegroup]
+
+<DataAttributes component="tree" part="group" />
+
+## API Reference
+
+### TreeOptions
+
+<TypeTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeOptions"
+/>
+
+### TreeItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeItemProps"
+/>
+
+### TreeGroupProps
+
+<TypeTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeGroupProps"
+/>
+
+### TreeItemData
+
+<TypeTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeItemData"
+/>
+
+### TreeRow
+
+<TypeTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeRow"
+/>
+
+### TreeState
+
+<StateTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeState"
+/>
+
+### TreeItemState
+
+<StateTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeItemState"
+/>
+
+### TreeGroupState
+
+<StateTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeGroupState"
+/>
+
+### TreeExpandedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeExpandedChangeReason"
+/>
+
+### TreeValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeValueChangeReason"
+/>
+
+### TreeCheckedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeCheckedChangeReason"
+/>
+
+### TreeController
+
+<ControllerTable
+  path="../../packages/core/src/components/tree/tree.ts"
+  name="TreeController"
+/>
+
+## Keyboard
+
+The tree has one tab stop. Tab enters at the current page, the selected item, or the first item, then returns to the item focused last.
+
+| Key                         | Action                                                 |
+| --------------------------- | ------------------------------------------------------ |
+| Down / Up Arrow             | Focus the next or previous visible item.               |
+| Right Arrow                 | Expand a branch, or enter its first child.             |
+| Left Arrow                  | Collapse a branch, or focus its parent.                |
+| Home / End                  | Focus the first or last visible item.                  |
+| Alt+Right / Alt+Left Arrow  | Expand or collapse a branch and its descendants.       |
+| `*`                         | Expand sibling branches.                               |
+| Enter                       | Select and run the item's action, or follow its link.  |
+| Space                       | Check the item when checkable, otherwise select it.    |
+| Shift+Down / Shift+Up Arrow | Extend a multiple selection.                           |
+| Cmd+A / Ctrl+A              | Select visible items in multiple selection mode.       |
+| Typing                      | Focus the next item whose label starts with that text. |
+
+Option is Alt on a Mac. In right-to-left text, Left and Right swap.
+
+## Tested Behavior
+
+<SpecList spec="tree" />
+
+<SpecList spec="tree.sr" />

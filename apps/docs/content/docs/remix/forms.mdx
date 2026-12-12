@@ -1,0 +1,25 @@
+---
+title: Forms
+description: Submit values with native inputs and let the browser reset them.
+---
+
+A button can act as a checkbox, but a form needs an input to submit its value. Give the behavior a name and render its input when present.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createCheckbox } from "@ui-sdk/remix/checkbox"
+
+function Updates(handle: Handle) {
+  const box = createCheckbox(handle, { name: "updates" })
+  return () => (
+    <form>
+      <button mix={box.mix.root()}>Email updates</button>
+      {box.input.present && <input mix={box.mix.input()} />}
+      <button type="reset">Reset</button>
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+Check the result with `new FormData(form)`. An unchecked checkbox has no entry. For a group of radios, render an input with the value of each radio. For a text field, put the input mixin directly on the visible input.
