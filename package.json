@@ -18,6 +18,8 @@
     "test:browser-build": "cd tests && playwright test --config browser-build.config.ts",
     "build": "pnpm -r --filter \"./packages/**\" build",
     "check:packages": "node scripts/check-packages.mjs",
+    "ratchet:remix": "node scripts/check-remix-ratchet.mjs",
+    "ratchet:remix:update": "node scripts/check-remix-ratchet.mjs --update",
     "size": "node scripts/size.mjs",
     "docs:packages": "node scripts/package-docs.mjs",
     "docs:perf": "node scripts/perf-docs.mjs",
