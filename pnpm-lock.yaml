@@ -388,6 +388,9 @@ importers:
       '@lucide/vue':
         specifier: 1.54.0
         version: 1.54.0(vue@3.5.43(typescript@5.9.3))
+      '@remix-run/component':
+        specifier: ^1.4.0
+        version: 1.4.0(patch_hash=61b52abfda1d85615c7dd6d944030a0671f4c44273c6688604bec2208b91ec6c)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.0(solid-js@2.0.0)
@@ -400,6 +403,9 @@ importers:
       '@ui-sdk/react':
         specifier: workspace:*
         version: link:../packages/react
+      '@ui-sdk/remix':
+        specifier: workspace:*
+        version: link:../packages/remix
       '@ui-sdk/solid':
         specifier: workspace:*
         version: link:../packages/solid
