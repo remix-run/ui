@@ -1,0 +1,244 @@
+---
+title: Tooltip
+description: Name a control or add a short hint on hover and keyboard focus.
+---
+
+A tooltip names a control or adds a short hint when the pointer rests on it or keyboard focus reaches it. Keep it to a few words of plain text.
+
+<ComponentExample
+  name="tooltip/basic"
+  caption="The tooltip starts open. Hover the button or reach it with Tab to show it again, and Escape closes it while focus stays on the button."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTooltip` from `@ui-sdk/remix/tooltip`. Call it once in setup with the component handle and the options below.
+
+### Set Hover Timing and Placement
+
+`delay` is the time the pointer rests on the trigger before the tip opens. `closeDelay` is the time the tip stays open after the pointer leaves. Both are in milliseconds. Use `alignOffset` to shift the tip along its edge and `collisionPadding` to give it room at the viewport edges.
+
+```ts
+const tip = createTooltip(handle, {
+  delay: 450,
+  closeDelay: 100,
+  onPresent: () => handle.update(),
+})
+const placement = { alignOffset: 4, collisionPadding: 12 }
+```
+
+Pass `placement` to both `tip.content(placement)` and `tip.mix.content(placement)`.
+
+In Remix, use `Portal` from `@remix-run/component` to render the tooltip in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && tip.content(placement).present && (
+    <Portal container={container}>
+      <div mix={tip.mix.content(placement)}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Side
+
+<ComponentExample
+  name="tooltip/side"
+  caption="Hover Top, Left, Right and Bottom. Each tooltip opens on that side of its button, or flips into the middle when there isn't room."
+/>
+
+### Anchor
+
+<ComponentExample
+  name="tooltip/anchor"
+  caption="Hover the help button. The tooltip opens below the Webhook URL field and lines up with its start, not with the button."
+/>
+
+### Keyboard Shortcut
+
+<ComponentExample
+  name="tooltip/shortcut"
+  caption="Hover Save or Share to read its shortcut, then press the button or the keys. The console logs Saved or Shared."
+/>
+
+### Disabled Buttons
+
+<ComponentExample
+  name="tooltip/disabled-button"
+  caption="Hover or focus Publish to learn what's missing. Type a title, and Publish works and its tooltip goes away."
+/>
+
+### Touch
+
+<ComponentExample
+  name="tooltip/toggleable"
+  caption="Press the info button to open the tip, including on a touch screen. Press it again or anywhere else to close it."
+/>
+
+### Keep Open on Press
+
+<ComponentExample
+  name="tooltip/copy"
+  caption="Hover the copy button and press it. The tooltip stays open and changes to Copied."
+/>
+
+### Truncated Text
+
+<ComponentExample
+  name="tooltip/truncated"
+  caption="Hover or focus each file. Only names that are cut off open a tooltip."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="tooltip/controlled"
+  caption="Check Open, or hover Export. The console logs each change and its reason."
+/>
+
+### Shared
+
+<ComponentExample
+  name="tooltip/shared"
+  caption="Move along Bold, Italic and Underline. One tooltip follows the pointer and shows each button's label."
+/>
+
+### Animation
+
+<ComponentExample
+  name="tooltip/animation"
+  caption="Hover Archive, then move away. The tooltip grows out of the button and fades, and the console logs Opening, Open, Closing and Closed."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="tooltip/custom-rendering"
+  caption="Hover Changelog. The trigger renders as a link, and its tooltip says where it goes."
+/>
+
+## Styling
+
+Use `data-side` and `data-align` to style the content and arrow for where they landed, and `data-instant` to skip the animation of a tooltip that opened at once. The trigger gets no state attributes of its own, since it's often another component's trigger too, like a menu's. Put `transform-origin: var(--transform-origin)` on the content so it scales from the trigger.
+
+Each part has a `data-slot`, such as `tooltip-content`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### TooltipContent [#styling-tooltipcontent]
+
+<CssVariables component="tooltip" part="content" />
+
+## Data Attributes
+
+`TooltipTrigger` and `TooltipShortcut` have no state attributes.
+
+### TooltipContent [#data-attributes-tooltipcontent]
+
+<DataAttributes component="tooltip" part="content" />
+
+### TooltipArrow [#data-attributes-tooltiparrow]
+
+<DataAttributes component="tooltip" part="arrow" />
+
+## API Reference
+
+### TooltipOptions
+
+<TypeTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipOptions"
+/>
+
+### TooltipTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipTriggerProps"
+/>
+
+### TooltipContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipContentProps"
+/>
+
+### TooltipShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipShortcutProps"
+/>
+
+### TooltipTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipTriggerState"
+/>
+
+### TooltipContentState
+
+<StateTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipContentState"
+/>
+
+### TooltipArrowState
+
+<StateTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipArrowState"
+/>
+
+### TooltipShortcutState
+
+<StateTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipShortcutState"
+/>
+
+### TooltipOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipOpenChangeReason"
+/>
+
+### TooltipPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipPayloadChangeReason"
+/>
+
+### TooltipController
+
+<ControllerTable
+  path="../../packages/core/src/components/tooltip/tooltip.ts"
+  name="TooltipController"
+/>
+
+## Keyboard
+
+| Key          | Does                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Tab          | Focus on the trigger opens the tooltip at once; focus leaving it closes the tooltip            |
+| Escape       | Closes the tooltip and leaves focus on the trigger, without closing a dialog or menu around it |
+| Enter, Space | Presses the trigger and closes the tooltip; on a `toggleable` trigger, opens and closes it     |
+
+## Tested Behavior
+
+<SpecList spec="tooltip" />
+
+<SpecList spec="tooltip.enhancements" />
+
+<SpecList spec="tooltip.sr" />

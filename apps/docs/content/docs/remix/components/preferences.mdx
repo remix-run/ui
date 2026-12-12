@@ -1,0 +1,28 @@
+---
+title: Preferences
+description: Apply user preferences to data attributes so your styles can follow them.
+---
+
+`Preferences` puts your preferences on `data-*` attributes and keeps them up to date. Use it around a part of your app, or apply a preference to the whole page.
+
+<ComponentExample
+  name="preferences/basic"
+  caption="Choose Grid, then reload the page. The files come back in the view you chose, and the console logs each change."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Wrap the part of the page that follows a preference in `Preferences`. Call `usePreference(handle, preference)` once in setup. Call the getter it returns inside render to read the latest value. Pass a `nonce` to allow the first-paint script under a content security policy.
+
+## API Reference
+
+<TypeTable
+  path="../../packages/remix/src/preferences.tsx"
+  name="PreferencesProps"
+/>

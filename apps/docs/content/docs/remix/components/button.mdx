@@ -1,0 +1,108 @@
+---
+title: Button
+description: Run an action, show that it's working, and keep it reachable when disabled.
+---
+
+Button renders a native `button` and adds what it doesn't do on its own: it stays pending while an async action runs, so a form can't submit twice, announces slow actions to screen readers, can stay focusable while disabled, and keeps the same behavior when it renders a link. For a plain click handler, a native `button` is enough.
+
+<ComponentExample
+  name="button/basic"
+  caption="Click Button, or focus it and press Enter or Space. The console logs each press."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createButton` from `@ui-sdk/remix/button`. Call it once in setup with the component handle and the options below.
+
+For a single element, pass `button(options)` directly to its `mix` prop. Use `createButton` when you also need to read state or call its API.
+
+## Examples
+
+### Pending
+
+<ComponentExample
+  name="button/pending"
+  caption="Press Save, then press it again while it saves. Nothing happens until the first action finishes."
+/>
+
+### Pending Content
+
+<ComponentExample
+  name="button/pending-content"
+  caption="Press Save. Its arrow turns into a spinner while it saves."
+/>
+
+### Handling Errors
+
+<ComponentExample
+  name="button/render"
+  caption="Choose Save Changes. Saving always fails here: the console shows the error and the label changes to Try Again."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="button/disabled"
+  caption="Try clicking the button. It does nothing, and Tab skips it."
+/>
+
+### Focusable When Disabled
+
+<ComponentExample
+  name="button/focusable-when-disabled"
+  caption="Focus Title, then press Tab to reach Publish while it is disabled. Enter a title to enable it, then choose Publish. The console logs what was published."
+/>
+
+### Links
+
+<ComponentExample
+  name="button/link"
+  caption="Choose Get Started to jump to Installation on this page. Changelog is disabled and does not navigate."
+/>
+
+### Forms
+
+<ComponentExample
+  name="button/form"
+  caption="Edit the email and choose Subscribe, or press Enter in the field. The console logs each submission, and Reset restores the original email."
+/>
+
+## Styling
+
+Use `data-pending` to show a spinner or waiting cursor, and `data-disabled` to style an unavailable action. The button's `data-slot` is `button`, and its attributes are listed under [Data Attributes](#data-attributes).
+
+`web.css` sizes a button with an `aria-label` and a single icon as a square icon button. It can't see text written straight inside the button, so wrap visible text beside an icon in an element, like `<span>Team</span>`, to keep the button's padding. Triggers styled as buttons, like a Menu trigger, work the same way.
+
+[Styling and Animation](/docs/remix/styling-and-animation) covers the styling patterns shared by all components.
+
+## Data Attributes
+
+### Button [#data-attributes-button]
+
+<DataAttributes component="button" part="root" />
+
+## API Reference
+
+### ButtonOptions
+
+<TypeTable
+  path="../../packages/core/src/components/button/button.ts"
+  name="ButtonOptions"
+/>
+
+### ButtonState
+
+<StateTable
+  path="../../packages/core/src/components/button/button.ts"
+  name="ButtonState"
+/>
+
+## Tested Behavior
+
+<SpecList spec="button" />

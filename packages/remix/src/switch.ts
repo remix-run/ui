@@ -1,9 +1,22 @@
 import { switchPrimitive as switchPrimitivePrimitive } from "@ui-sdk/core/switch"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(switchPrimitivePrimitive)
+/**
+ * Turn a setting on or off.
+ * @experimental
+ */
+const createSwitch = /* @__PURE__ */ createPrimitiveFactory(
+  switchPrimitivePrimitive
+)
 
-export const { Context, root, input, thumb, Present, State, useHandle } = parts
-
+export { createSwitch }
 export { createSwitchController } from "@ui-sdk/core/switch"
-export type * from "@ui-sdk/core/switch"
+export type {
+  SwitchApi,
+  SwitchCheckedChangeReason,
+  SwitchController,
+  SwitchOptions,
+  SwitchPrimitive,
+  SwitchState,
+  SwitchThumbState,
+} from "@ui-sdk/core/switch"

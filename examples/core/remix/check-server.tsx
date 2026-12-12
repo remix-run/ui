@@ -1,0 +1,73 @@
+import { on, type Handle } from "@remix-run/component"
+
+import { definePrimitive } from "@ui-sdk/core"
+import { checkServer } from "@ui-sdk/core/testing"
+import { readMore } from "./read-more"
+
+const clock = definePrimitive({
+  name: "clock",
+  state: () => ({}),
+  api: () => ({}),
+  slots: (slot) => ({
+    root: slot({ attrs: () => ({ "data-rendered": String(Date.now()) }) }),
+  }),
+})
+
+function run(broken: boolean) {
+  try {
+    const html = broken
+      ? checkServer(clock, {}, `<root>Now</root>`)
+      : checkServer(
+          readMore,
+          {},
+          `<root><trigger>Read more</trigger><panel>More</panel></root>`
+        )
+    return { ok: true, text: html }
+  } catch (error) {
+    return { ok: false, text: (error as Error).message }
+  }
+}
+
+function Example(handle: Handle) {
+  let broken = false
+  let result: { ok: boolean; text: string } | null = null
+  function setResult(next: typeof result) {
+    result = next
+    handle.update()
+  }
+  return () => (
+    <div data-slot="check">
+      <div data-slot="row">
+        <button
+          type="button"
+          data-variant="solid"
+          mix={on("click", () => setResult(run(broken)))}
+        >
+          Check the Server HTML
+        </button>
+        <label data-slot="label">
+          <input
+            type="checkbox"
+            checked={broken}
+            mix={on("change", (event) => {
+              broken = event.currentTarget.checked
+              setResult(null)
+            })}
+          />
+          Read the clock in attrs
+        </label>
+      </div>
+      {result && (
+        <pre
+          role="status"
+          data-slot="check-result"
+          data-status={result.ok ? "pass" : "fail"}
+        >
+          {result.text}
+        </pre>
+      )}
+    </div>
+  )
+}
+
+export { Example }

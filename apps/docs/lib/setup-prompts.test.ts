@@ -18,12 +18,19 @@ const site = "https://ui-sdk.dev"
 describe("setup prompts", () => {
   test.each([
     "react",
+    "remix",
     "vue",
     "svelte",
     "solid",
     "web-components",
     "angular",
   ] as const)("rebuilds the %s Quick Start prompt word for word", (stackId) => {
+    const tabs = readFileSync(
+      path.join(promptsDir, "../setup-prompt.mdx"),
+      "utf8"
+    )
+    expect(tabs).toContain(`<FrameworkTab value="${stackId}">`)
+    expect(tabs).toContain(`<include>./setup-prompt/${stackId}.mdx</include>`)
     expect(quickStartPrompt(stackId)).toBe(quickStartFile(stackId))
   })
 

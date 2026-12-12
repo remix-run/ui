@@ -1,0 +1,279 @@
+---
+title: Carousel
+description: Page through slides with native scrolling, keyboard controls, and optional rotation.
+---
+
+Use a Carousel to show a set of slides one view at a time, like product photos or featured stories. It scrolls natively, so swipes and trackpads work, and Previous and Next buttons page through the slides.
+
+<ComponentExample
+  name="carousel/basic"
+  caption="Use Previous and Next, swipe the slides, or focus the viewport and use the arrow keys."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCarousel` from `@ui-sdk/remix/carousel`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Vertical
+
+<ComponentExample
+  name="carousel/vertical"
+  caption="Scroll vertically, or use the up and down controls."
+/>
+
+### Loop
+
+<ComponentExample
+  name="carousel/loop"
+  caption="Keep moving forward or backward to wrap around the slides."
+/>
+
+### Align
+
+<ComponentExample
+  name="carousel/align"
+  caption="Choose Start, Center or End, then page through the slides. Centered slides let their neighbors peek in on both sides."
+/>
+
+### Default Page
+
+<ComponentExample
+  name="carousel/default-page"
+  caption="Start on the chosen page, then move forward or backward."
+/>
+
+### Indicators
+
+<ComponentExample
+  name="carousel/indicators"
+  caption="Choose a named indicator, then use arrows, Home, and End to move between them."
+/>
+
+### Pages
+
+<ComponentExample
+  name="carousel/pages"
+  caption="Move through groups of slides using the page controls."
+/>
+
+### Thumbnails
+
+<ComponentExample
+  name="carousel/thumbnails"
+  caption="Choose a thumbnail to change the gallery, or scroll either strip."
+/>
+
+### Autoplay
+
+<ComponentExample
+  name="carousel/autoplay"
+  caption="Start or stop rotation. Hover to pause it, or move keyboard focus inside to stop it. The console logs each change and why."
+/>
+
+### Progress
+
+<ComponentExample
+  name="carousel/progress"
+  caption="Move through the slides. The progress bar follows the scroll position, and the console logs the slide it rests on."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="carousel/controlled"
+  caption="Change the page. The console logs each page and the reason for the change."
+/>
+
+### Paging from Anywhere
+
+<ComponentExample
+  name="carousel/controller"
+  caption="Use the controls outside the carousel to change its page."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="carousel/render"
+  caption="Change slides to see each slide and control describe its current state."
+/>
+
+## Styling
+
+Use `data-disabled` on Previous and Next at their end, `data-selected` on the current indicator, `data-active` on the current page's slides, `data-in-view` on slides in view, and `data-playing` and `data-paused` on the root.
+
+Slides size themselves: give them a `flex-basis` of 100% for one to a view or a third for three, and put the gap on the content, taking it out of each basis. The viewport writes the few styles scrolling needs inline: its overflow, `scroll-snap-type` and `overscroll-behavior`. Slides get `flex-shrink: 0` and their snap alignment. The content is a flex row, or a column when vertical. To lay the slides out in a grid instead, set `--carousel-display: grid` on it. Hide the scrollbar with `scrollbar-width: none` if you like.
+
+Each part has a `data-slot`, such as `carousel-item`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### Carousel [#styling-carousel]
+
+<CssVariables component="carousel" part="root" />
+
+### CarouselContent [#styling-carouselcontent]
+
+<CssVariables component="carousel" part="content" />
+
+### CarouselItem [#styling-carouselitem]
+
+<CssVariables component="carousel" part="item" />
+
+## Data Attributes
+
+### Carousel [#data-attributes-carousel]
+
+<DataAttributes component="carousel" part="root" />
+
+### CarouselViewport [#data-attributes-carouselviewport]
+
+<DataAttributes component="carousel" part="viewport" />
+
+### CarouselContent [#data-attributes-carouselcontent]
+
+<DataAttributes component="carousel" part="content" />
+
+### CarouselItem [#data-attributes-carouselitem]
+
+<DataAttributes component="carousel" part="item" />
+
+### CarouselPrevious [#data-attributes-carouselprevious]
+
+<DataAttributes component="carousel" part="previous" />
+
+### CarouselIndicator [#data-attributes-carouselindicator]
+
+<DataAttributes component="carousel" part="indicator" />
+
+### CarouselPlayToggle [#data-attributes-carouselplaytoggle]
+
+<DataAttributes component="carousel" part="play-toggle" />
+
+## API Reference
+
+### CarouselOptions
+
+<TypeTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselOptions"
+/>
+
+### CarouselControlProps
+
+<TypeTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselControlProps"
+/>
+
+### CarouselIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselIndicatorProps"
+/>
+
+### CarouselState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselState"
+/>
+
+### CarouselViewportState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselViewportState"
+/>
+
+### CarouselContentState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselContentState"
+/>
+
+### CarouselItemState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselItemState"
+/>
+
+### CarouselStepState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselStepState"
+/>
+
+### CarouselIndicatorGroupState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselIndicatorGroupState"
+/>
+
+### CarouselIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselIndicatorState"
+/>
+
+### CarouselPlayToggleState
+
+<StateTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselPlayToggleState"
+/>
+
+### CarouselPageChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselPageChangeReason"
+/>
+
+### CarouselPlayingChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselPlayingChangeReason"
+/>
+
+### CarouselController
+
+<ControllerTable
+  path="../../packages/core/src/components/carousel/carousel.ts"
+  name="CarouselController"
+/>
+
+## Keyboard
+
+Arrow keys follow the orientation, and swap left and right in right-to-left text.
+
+| Key                                       | Does                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Tab                                       | Reaches the play toggle, links and controls in slides in view, Previous, Next and the current indicator |
+| ArrowRight, ArrowLeft                     | In the viewport, the next and previous page. ArrowDown and ArrowUp when vertical                        |
+| Home, End                                 | In the viewport or the indicators, the first and last page                                              |
+| ArrowRight, ArrowLeft, ArrowDown, ArrowUp | In the indicators, the next and previous indicator, which shows its page                                |
+| Enter, Space                              | Presses Previous, Next, an indicator or the play toggle                                                 |
+
+Fields and widgets inside slides keep their arrow keys: a text field's caret moves, and the carousel stays put. When arrow keys page away from a slide that has focus, focus moves to the slide that comes in, so it never stays on something out of view. Previous and Next stay focusable at the ends, with `aria-disabled`, so focus never drops to the page when Next reaches the last slide.
+
+## Tested Behavior
+
+<SpecList spec="carousel" />
+
+<SpecList spec="carousel.enhancements" />
+
+<SpecList spec="carousel.sr" />

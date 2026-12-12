@@ -22,6 +22,7 @@ import { sectionMarkdown } from "./section-markdown"
 const packageFrameworks: Record<string, Framework | undefined> = {
   core: undefined,
   react: "react",
+  remix: "remix",
   vue: "vue",
   svelte: "svelte",
   solid: "solid",

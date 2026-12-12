@@ -55,8 +55,8 @@ test.describe("custom rendering", () => {
     tab,
   }) => {
     test.skip(
-      !framework.startsWith("react"),
-      "Only React parts render by the state they read."
+      framework !== "remix" && !framework.startsWith("react"),
+      "These fixtures count item renders."
     )
     const renders = () =>
       page.evaluate(() => ({
@@ -72,6 +72,14 @@ test.describe("custom rendering", () => {
     await expectFocus(page, "Copy")
     const after = await renders()
     expect(after["Span tool"]).toBe(before["Span tool"])
-    expect(after.Copy).toBeGreaterThan(before.Copy)
+    if (framework === "remix") {
+      await expect(page.getByRole("button", { name: "Copy" })).toHaveAttribute(
+        "tabindex",
+        "0"
+      )
+      expect(after.Copy).toBe(before.Copy)
+    } else {
+      expect(after.Copy).toBeGreaterThan(before.Copy)
+    }
   })
 })

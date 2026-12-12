@@ -1,9 +1,39 @@
 import { fileInput as fileInputPrimitive } from "@ui-sdk/core/file-input"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(fileInputPrimitive)
+/**
+ * Choose, drop, or paste files, validate them, and submit them with a form.
+ * @experimental
+ */
+const createFileInput =
+  /* @__PURE__ */ createPrimitiveFactory(fileInputPrimitive)
 
-export const { Context, root, input, trigger, dropzone, list, item, itemRemove, Present, State, useHandle } = parts
-
-export { createFileInputController, formatFileSize, relativePath } from "@ui-sdk/core/file-input"
-export type * from "@ui-sdk/core/file-input"
+export { createFileInput }
+export {
+  createFileInputController,
+  formatFileSize,
+  relativePath,
+} from "@ui-sdk/core/file-input"
+export type {
+  FileInputApi,
+  FileInputChange,
+  FileInputChangeOptions,
+  FileInputController,
+  FileInputDropzoneProps,
+  FileInputDropzoneState,
+  FileInputDropzoneTarget,
+  FileInputItemProps,
+  FileInputItemRemoveState,
+  FileInputItemState,
+  FileInputOptions,
+  FileInputPasteTarget,
+  FileInputPrimitive,
+  FileInputState,
+  FileInputTriggerProps,
+  FileInputValueChangeDetails,
+  FileInputValueChangeReason,
+  FileLike,
+  FileRejection,
+  FileRejectionReason,
+  FileRules,
+} from "@ui-sdk/core/file-input"

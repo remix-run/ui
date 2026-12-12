@@ -1,0 +1,442 @@
+---
+title: Select
+description: Choose one value or several from a popup list.
+---
+
+Use a Select when someone needs to choose from a set of options. It handles opening the list, keyboard navigation, selection, and the value submitted with a form. You provide the parts and styles.
+
+<ComponentExample
+  name="select/demo"
+  inspect
+  caption="Open Role and choose Editor. The list closes and the trigger shows your choice."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createSelect` from `@ui-sdk/remix/select`. Call it once in setup with the component handle and the options below.
+
+### React to Opening, Searching, and Moving Through Results
+
+Handle `onOpenChange` to track opening and closing. Its details include the reason and let you cancel the transition. Handle `onQueryChange` to load results for the text in the search input. Handle `onHighlight` to keep the focused row in view when you render part of a long list.
+
+```ts
+const select = createSelect(handle, {
+  items,
+  onOpenChange: (open, details) => {
+    recordListVisibility(open, details.reason)
+  },
+  onQueryChange: (query) => {
+    updateSearch(query)
+  },
+  onHighlight: (_value, { index }) => {
+    if (index >= 0) scrollToRow(index)
+  },
+  onChange: () => handle.update(),
+})
+```
+
+## Examples
+
+### Items as Data
+
+<ComponentExample
+  name="select/data"
+  caption="Open Plan to see the options, separator, and Contact sales group. Education is disabled; choose Enterprise to update the value."
+/>
+
+### Groups
+
+<ComponentExample
+  name="select/groups"
+  caption="Open Font and choose from Sans serif, Serif or Monospace. Each group has a label that screen readers announce."
+/>
+
+### Icons
+
+<ComponentExample
+  name="select/icons"
+  caption="Choose Center or End. Both the label and the icon in the trigger update to match the selected item."
+/>
+
+### Typeahead
+
+<ComponentExample
+  name="select/typeahead"
+  caption="Focus Country and type “sw” to select Sweden without opening the list. Open it and type “g” to highlight Germany, then press Enter."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="select/disabled"
+  caption="Billing country is disabled and Shipping from is read-only. Open Shipping to and press the arrow keys: the highlight skips Denmark, which can't be chosen."
+/>
+
+### Clear Button
+
+<ComponentExample
+  name="select/clearable"
+  caption="Press the clear button. The trigger shows Unassigned, focus returns to it, and the console logs null. Choose someone to bring the button back."
+/>
+
+### Multiple
+
+<ComponentExample
+  name="select/multiple"
+  caption="Choose several languages, then choose one again to remove it. The list stays open, and the console logs the array."
+/>
+
+### Select All
+
+<ComponentExample
+  name="select/select-all"
+  caption="Open Regions and press Select all. Press it again to clear the selection, then choose one region to see the mixed state."
+/>
+
+### Search with Groups
+
+<ComponentExample
+  name="select/search-groups"
+  caption="Open Country and type “ja”. Only Asia Pacific and Japan remain. Try “zz” to see the empty message, then clear the search to show every country."
+/>
+
+### Async Search
+
+<ComponentExample
+  name="select/async-search"
+  caption="Open Country and type “an”. Results arrive after a short delay. Clear the search and move or scroll to the last result to load another page."
+/>
+
+### Object Values
+
+<ComponentExample
+  name="select/object-values"
+  caption="Inès starts selected even though the initial value is a copy of her item. Choose another assignee; the console logs the ID the form submits."
+/>
+
+### Virtualized
+
+<ComponentExample
+  name="select/virtualized"
+  caption="Open Item and press End to reach Item 10000, then Home to return to the beginning. Scroll through the list; only nearby rows render."
+/>
+
+### Align Item with Trigger
+
+<ComponentExample
+  name="select/align-item"
+  caption="Open Priority: Medium sits over the trigger. Close it, uncheck Align item with trigger, and open it again to compare placement."
+/>
+
+### Scrollable
+
+<ComponentExample
+  name="select/scrollable"
+  caption="Open Time zone and rest the pointer on the arrow at the bottom, or move down with the arrow keys. The list scrolls, and the arrow at the top appears."
+/>
+
+### Invalid
+
+<ComponentExample
+  name="select/invalid"
+  caption="Press Continue without choosing a shipping method to show the error. Choose one and continue; the console logs the submitted value."
+/>
+
+### Forms
+
+<ComponentExample
+  name="select/form"
+  caption="Choose a country and some topics, change Frequency, then press Save; the console logs all three fields. Reset restores the initial choices."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="select/presentation"
+  caption="Open Status to show the bottom sheet. Choose an option to close it, or drag down to dismiss it without changing the value."
+/>
+
+## Styling
+
+Use `data-highlighted` for the active item, `data-selected` for chosen items, and `data-placeholder` on the trigger and value while nothing is selected. `data-modality="keyboard"` on the content tells a keyboard highlight from a pointer one.
+
+`--anchor-width` matches the trigger's width, and `--available-height` says how much room the popup has. Use them to size the content.
+
+Each part has a `data-slot`, such as `select-trigger`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### SelectContent [#styling-selectcontent]
+
+<CssVariables component="select" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="select" part="viewport" />
+
+## Data Attributes
+
+`SelectList`, `SelectInput`, `SelectGroup`, `SelectGroupLabel`, `SelectSeparator` and `SelectValueIcon` have no state attributes.
+
+### SelectLabel [#data-attributes-selectlabel]
+
+<DataAttributes component="select" part="label" />
+
+### SelectTrigger [#data-attributes-selecttrigger]
+
+<DataAttributes component="select" part="trigger" />
+
+### SelectValue [#data-attributes-selectvalue]
+
+<DataAttributes component="select" part="value" />
+
+### SelectClear [#data-attributes-selectclear]
+
+<DataAttributes component="select" part="clear" />
+
+### SelectContent [#data-attributes-selectcontent]
+
+<DataAttributes component="select" part="content" />
+
+### SelectItem [#data-attributes-selectitem]
+
+<DataAttributes component="select" part="item" />
+
+### SelectItemText [#data-attributes-selectitemtext]
+
+<DataAttributes component="select" part="item-text" />
+
+### SelectItemIndicator [#data-attributes-selectitemindicator]
+
+<DataAttributes component="select" part="item-indicator" />
+
+### SelectSelectAll [#data-attributes-selectselectall]
+
+<DataAttributes component="select" part="select-all" />
+
+### SelectEmpty [#data-attributes-selectempty]
+
+<DataAttributes component="select" part="empty" />
+
+### SelectStatus [#data-attributes-selectstatus]
+
+<DataAttributes component="select" part="status" />
+
+### SelectArrow [#data-attributes-selectarrow]
+
+<DataAttributes component="select" part="arrow" />
+
+### SelectItemIcon [#data-attributes-selectitemicon]
+
+<DataAttributes component="select" part="item-icon" />
+
+## API Reference
+
+### SelectOptions
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectOptions"
+/>
+
+### SelectTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectTriggerProps"
+/>
+
+### SelectValueProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectValueProps"
+/>
+
+### SelectContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectContentProps"
+/>
+
+### SelectItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemProps"
+/>
+
+### SelectItemIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemIndicatorProps"
+/>
+
+### SelectItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemIconProps"
+/>
+
+### SelectClearProps
+
+<TypeTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectClearProps"
+/>
+
+### ListItem
+
+<TypeTable
+  path="../../packages/core/src/foundation/lists/listbox.ts"
+  name="ListItem"
+/>
+
+### SelectTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectTriggerState"
+/>
+
+### SelectValueState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectValueState"
+/>
+
+### SelectContentState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectContentState"
+/>
+
+### SelectItemState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemState"
+/>
+
+### SelectItemIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemIndicatorState"
+/>
+
+### SelectItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemIconState"
+/>
+
+### SelectClearState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectClearState"
+/>
+
+### SelectArrowState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectArrowState"
+/>
+
+### SelectInputState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectInputState"
+/>
+
+### SelectItemTextState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectItemTextState"
+/>
+
+### SelectSelectAllState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectSelectAllState"
+/>
+
+### SelectEmptyState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectEmptyState"
+/>
+
+### SelectStatusState
+
+<StateTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectStatusState"
+/>
+
+### SelectValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectValueChangeReason"
+/>
+
+### SelectOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectOpenChangeReason"
+/>
+
+### SelectDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectDismissReason"
+/>
+
+### SelectQueryChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectQueryChangeReason"
+/>
+
+### SelectController
+
+<ControllerTable
+  path="../../packages/core/src/components/select/select.ts"
+  name="SelectController"
+/>
+
+## Keyboard
+
+Arrow keys move through the open list; Home and End reach its first and last items. Set `loop={false}` to stop arrow keys at either end. The popup follows the trigger's inherited text direction; use logical CSS properties for spacing in right-to-left layouts.
+
+Set `virtualFocus` to keep focus on the trigger while the list is open, as on a native select: arrow keys, Home, End and typing move the highlight, the trigger points at it with `aria-activedescendant`, and Tab closes the list and moves on. A search field in the list still takes focus.
+
+## Tested Behavior
+
+<SpecList spec="select" />
+
+<SpecList spec="select.enhancements" />
+
+<SpecList spec="select.search" />
+
+<SpecList spec="select.sr" />

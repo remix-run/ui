@@ -1,0 +1,33 @@
+---
+title: Installation
+description: Set up TSX and mount a Remix component.
+---
+
+Install the adapter and its two peers.
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+Set the JSX runtime in `tsconfig.json`. The TypeScript mode is called `react-jsx`. The import source tells the compiler to use Remix for JSX.
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "@remix-run/component"
+  }
+}
+```
+
+For a client-only page, put `<div id="app"></div>` in the HTML and mount the [Settings component](./first-component) in your entry file.
+
+```tsx
+import { createRoot } from "@remix-run/component"
+import { Settings } from "./settings"
+
+const root = createRoot(document.getElementById("app")!)
+root.render(<Settings />)
+```
+
+Call `root.dispose()` when the app leaves the page. If the server already sent the component's HTML, follow [Server Rendering](./server-rendering) instead.

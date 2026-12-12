@@ -1,9 +1,27 @@
 import { timeline as timelinePrimitive } from "@ui-sdk/core/timeline"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(timelinePrimitive)
+/**
+ * Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.
+ * @experimental
+ */
+const createTimeline = /* @__PURE__ */ createPrimitiveFactory(timelinePrimitive)
 
-export const { Context, root, item, marker, connector, time, title, description, Present, State, useHandle } = parts
-
+export { createTimeline }
 export { createTimelineController } from "@ui-sdk/core/timeline"
-export type * from "@ui-sdk/core/timeline"
+export type {
+  TimelineApi,
+  TimelineConnectorState,
+  TimelineController,
+  TimelineDescriptionState,
+  TimelineItemProps,
+  TimelineItemState,
+  TimelineMarkerState,
+  TimelineOptions,
+  TimelineOrientation,
+  TimelinePrimitive,
+  TimelineState,
+  TimelineStatus,
+  TimelineTimeState,
+  TimelineTitleState,
+} from "@ui-sdk/core/timeline"

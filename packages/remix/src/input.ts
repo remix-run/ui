@@ -1,17 +1,41 @@
-import { input as inputPrimitive, inputGroup as inputGroupPrimitive } from "@ui-sdk/core/input"
-import { createMixins } from "./use-primitive.tsx"
+import {
+  input as inputPrimitive,
+  inputGroup as inputGroupPrimitive,
+} from "@ui-sdk/core/input"
+import { createPrimitiveFactory, createRootMixin } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(inputPrimitive)
+/**
+ * Enter text, add a clear button, and connect the value to your form or state.
+ * @experimental
+ */
+const createInput = /* @__PURE__ */ createPrimitiveFactory(inputPrimitive)
+/**
+ * Place controls and labels beside an input in a shared container.
+ * @experimental
+ */
+const createInputGroup =
+  /* @__PURE__ */ createPrimitiveFactory(inputGroupPrimitive)
+/**
+ * Bind a single-line text field directly to an input.
+ * @experimental
+ */
+const input = /* @__PURE__ */ createRootMixin(inputPrimitive)
 
-export const { Context, root, Present, State, useHandle } = parts
-
-const groupParts = /* @__PURE__ */ createMixins(inputGroupPrimitive)
-export const GroupContext = groupParts.Context
-export const groupGroup = groupParts.group
-export const groupClear = groupParts.clear
-export const GroupPresent = groupParts.Present
-export const GroupState = groupParts.State
-export const useGroupHandle = groupParts.useHandle
-
+export { createInput, createInputGroup, input }
 export { createInputController } from "@ui-sdk/core/input"
-export type * from "@ui-sdk/core/input"
+export type {
+  InputController,
+  InputGroupOptions,
+  InputGroupPrimitive,
+  InputGroupState,
+  InputOptions,
+  InputPrimitive,
+  InputProps,
+  InputState,
+  InputValueChangeReason,
+  TextareaOptions,
+  TextareaPrimitive,
+  TextareaProps,
+  TextareaState,
+  TextareaSubmitDetails,
+} from "@ui-sdk/core/input"

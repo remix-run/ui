@@ -1,9 +1,25 @@
 import { collapsible as collapsiblePrimitive } from "@ui-sdk/core/collapsible"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(collapsiblePrimitive)
+/**
+ * Show and hide a panel, preserve its contents, and animate its height.
+ * @experimental
+ */
+const createCollapsible =
+  /* @__PURE__ */ createPrimitiveFactory(collapsiblePrimitive)
 
-export const { Context, root, trigger, panel, Present, State, useHandle } = parts
-
+export { createCollapsible }
 export { createCollapsibleController } from "@ui-sdk/core/collapsible"
-export type * from "@ui-sdk/core/collapsible"
+export type {
+  CollapsibleApi,
+  CollapsibleChangeOptions,
+  CollapsibleController,
+  CollapsibleOpenChangeReason,
+  CollapsibleOptions,
+  CollapsiblePanelProps,
+  CollapsiblePanelState,
+  CollapsiblePrimitive,
+  CollapsibleState,
+  CollapsibleTriggerProps,
+  CollapsibleTriggerState,
+} from "@ui-sdk/core/collapsible"

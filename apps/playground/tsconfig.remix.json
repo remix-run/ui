@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src/fixtures/*/remix*.tsx", "src/ssr/remix*.ts"],
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "jsxImportSource": "@remix-run/component",
+    "types": ["vite/client"]
+  }
+}

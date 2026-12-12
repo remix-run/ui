@@ -1,56 +1,75 @@
 import { select as selectPrimitive } from "@ui-sdk/core/select"
-import { learnLabels } from "./learn-labels.ts"
-import { createMixins } from "./use-primitive.tsx"
+import {
+  selectArrow,
+  selectClear,
+  selectEmpty,
+  selectItemIcons,
+  selectItemIndicator,
+  selectItemText,
+  selectSearch,
+  selectSelectAll,
+  selectStatus,
+} from "@ui-sdk/core/renderer"
+import { createPrimitiveFactory } from "./use-primitive"
 
-let itemType: unknown
-
-const parts = /* @__PURE__ */ createMixins(selectPrimitive, {
-  onContextRender: (instance, children, mixins) => {
-    itemType ??= mixins.item({ value: "" }).type
-    learnLabels(instance.api.internal, children, itemType)
-  },
+/**
+ * Choose one value or several from a popup list.
+ * @experimental
+ */
+const createSelect = /* @__PURE__ */ createPrimitiveFactory(selectPrimitive, {
+  features: [
+    selectArrow,
+    selectClear,
+    selectEmpty,
+    selectItemIcons,
+    selectItemIndicator,
+    selectItemText,
+    selectSearch,
+    selectSelectAll,
+    selectStatus,
+  ],
 })
 
-const {
-  Context,
-  root,
-  label,
-  trigger,
-  value,
-  content,
-  viewport,
-  item,
-  group,
-  groupLabel,
-  separator,
-  scrollUpArrow,
-  scrollDownArrow,
-  formInput,
-  valueInput,
-  Present,
-  State,
-  useHandle,
-} = parts
-
-export {
-  Context,
-  root,
-  label,
-  trigger,
-  value,
-  content,
-  viewport,
-  item,
-  group,
-  groupLabel,
-  separator,
-  scrollUpArrow,
-  scrollDownArrow,
-  formInput,
-  valueInput,
-  Present,
-  State,
-  useHandle,
-}
+export { createSelect }
 export { createSelectController } from "@ui-sdk/core/select"
-export type * from "@ui-sdk/core/select"
+export type {
+  ListAnnouncement,
+  ListData,
+  ListFilter,
+  ListGroup,
+  ListHighlightDetails,
+  ListItem,
+  ListSeparator,
+  MatchSegment,
+  SelectApi,
+  SelectArrowState,
+  SelectChangeOptions,
+  SelectClearProps,
+  SelectClearState,
+  SelectContentProps,
+  SelectContentState,
+  SelectController,
+  SelectDismissReason,
+  SelectEmptyState,
+  SelectInputState,
+  SelectItemIconProps,
+  SelectItemIconState,
+  SelectItemIndicatorProps,
+  SelectItemIndicatorState,
+  SelectItemProps,
+  SelectItemState,
+  SelectItemTextState,
+  SelectOpenChangeReason,
+  SelectOptions,
+  SelectPrimitive,
+  SelectQueryChangeReason,
+  SelectSelectAllState,
+  SelectSharedOptions,
+  SelectStatusState,
+  SelectTriggerProps,
+  SelectTriggerState,
+  SelectValue,
+  SelectValueChangeReason,
+  SelectValueProps,
+  SelectValueState,
+} from "@ui-sdk/core/select"

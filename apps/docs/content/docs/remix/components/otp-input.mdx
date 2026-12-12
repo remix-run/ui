@@ -1,0 +1,159 @@
+---
+title: OTP Input
+description: Enter a one-time code with support for pasting, autofill, and native form validation.
+---
+
+Use an OTP Input for a short code sent by text or email, like a sign-in or verification code. Each character gets its own slot, and a pasted or autofilled code fills them all at once.
+
+<ComponentExample
+  name="otp-input/basic"
+  caption="Type a six-digit code or paste 123-456. Click a slot to edit it, use the arrow keys to move, and use your usual undo shortcut to undo a change."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createOtpInput` from `@ui-sdk/remix/otp-input`. Call it once in setup with the component handle and the options below.
+
+Keep a code readable while it is being checked. Disable the field when the code expires.
+
+```ts
+const code = createOtpInput(handle, {
+  controller: createOTPInputController(),
+  disabled: expired,
+  readOnly: checking,
+  onValueChange: (value) => checkLength(value),
+})
+```
+
+## Examples
+
+### Four Digits
+
+<ComponentExample
+  name="otp-input/four-digits"
+  caption="Enter four digits in PIN. Once it is full, typing another digit replaces the selected slot. Click another slot to edit it."
+/>
+
+### Alphanumeric
+
+<ComponentExample
+  name="otp-input/alphanumeric"
+  caption="Type letters and digits into Recovery code, or paste ab12-cd34. The hyphen is removed and the eight characters fill the slots."
+/>
+
+### Custom Pattern
+
+<ComponentExample
+  name="otp-input/pattern"
+  caption="Try typing 12zzab into Device code. The z characters are rejected; the accepted value is 12ab, displayed as 12AB."
+/>
+
+### Validation
+
+<ComponentExample
+  name="otp-input/invalid"
+  caption="Verification code is marked invalid, and the error below explains why. Edit any digit to clear the error."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="otp-input/controlled"
+  caption="Enter, paste, or delete digits in One-time password. The console logs each new code and its reason."
+/>
+
+### On Complete
+
+<ComponentExample
+  name="otp-input/complete"
+  caption="Fill all six slots. The console logs the complete code and the change reason. Replace a digit to log it again; deleting one logs nothing."
+/>
+
+### Forms
+
+<ComponentExample
+  name="otp-input/form"
+  caption="Choose Verify with an empty or partial code to see validation. Enter all six digits and choose Verify to log the form values. Recovery code sits outside the form but submits with it. Reset clears both fields."
+/>
+
+## Styling
+
+Draw the active slot and caret with `data-active` and `data-fake-caret`. The examples include the caret animation and disable it for reduced motion. Keep `position: relative` on each slot so its caret stays inside it.
+
+Each part has a `data-slot`, such as `otp-input-slot`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### OTPInput [#data-attributes-otpinput]
+
+<DataAttributes component="otp-input" part="root" />
+
+### OTPInputGroup [#data-attributes-otpinputgroup]
+
+<DataAttributes component="otp-input" part="group" />
+
+### OTPInputSlot [#data-attributes-otpinputslot]
+
+<DataAttributes component="otp-input" part="slot" />
+
+### OTPInputSeparator [#data-attributes-otpinputseparator]
+
+<DataAttributes component="otp-input" part="separator" />
+
+## API Reference
+
+### OTPInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputOptions"
+/>
+
+### OTPInputSlotProps
+
+<TypeTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputSlotProps"
+/>
+
+### OTPInputState
+
+<StateTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputState"
+/>
+
+### OTPInputSlotState
+
+<StateTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputSlotState"
+/>
+
+### OTPInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputValueChangeReason"
+/>
+
+### OTPInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputController"
+/>
+
+## Keyboard
+
+The input keeps its native keys. Arrow keys, Home, and End move the selection between slots, Backspace deletes, and your usual shortcuts undo and redo. Pasting a code such as `123-456` removes the separators.
+
+## Tested Behavior
+
+<SpecList spec="otp-input" />

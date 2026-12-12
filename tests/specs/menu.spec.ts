@@ -58,9 +58,19 @@ test.describe("trigger", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true")
   })
 
-  test("click opens the menu and moves focus into it", async ({ page }) => {
+  test("click opens the menu and moves focus into it", async ({
+    page,
+    fixtureOptions,
+  }) => {
     await page.getByRole("button", { name: "File" }).click()
     await expect(menuNamed(page, "File")).toBeVisible()
+    if (fixtureOptions.container) {
+      await expect(
+        page
+          .locator("#" + fixtureOptions.container)
+          .getByRole("menu", { name: "File" })
+      ).toBeVisible()
+    }
     await expect.poll(() => focusIsWithin(page, "menu")).toBe(true)
   })
 

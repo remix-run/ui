@@ -120,7 +120,10 @@ function comboboxOptions() {
     cancel: params.get("cancel"),
     // ?labels-from-items leaves out `itemToLabel`, so only the items know the labels.
     labelsFromItems: params.has("labels-from-items"),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
     // ?modal=false, for a sheet that leaves the page usable.
     ...(params.get("modal") === "false" && { modal: false as const }),
     ...presentationOption(),

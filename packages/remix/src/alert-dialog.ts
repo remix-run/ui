@@ -1,9 +1,35 @@
 import { alertDialog as alertDialogPrimitive } from "@ui-sdk/core/alert-dialog"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(alertDialogPrimitive)
+/**
+ * Ask someone to confirm an action before you continue.
+ * @experimental
+ */
+const createAlertDialog =
+  /* @__PURE__ */ createPrimitiveFactory(alertDialogPrimitive)
 
-export const { Context, trigger, backdrop, content, title, description, close, shortcut, Present, State, useHandle } = parts
-
-export { confirm, createAlertDialogController, createConfirm } from "@ui-sdk/core/alert-dialog"
-export type * from "@ui-sdk/core/alert-dialog"
+export { createAlertDialog }
+export {
+  confirm,
+  createAlertDialogController,
+  createConfirm,
+} from "@ui-sdk/core/alert-dialog"
+export type {
+  AlertDialogBackdropState,
+  AlertDialogCloseActionDetails,
+  AlertDialogCloseProps,
+  AlertDialogCloseState,
+  AlertDialogContentProps,
+  AlertDialogContentState,
+  AlertDialogController,
+  AlertDialogOpenChangeReason,
+  AlertDialogOptions,
+  AlertDialogPayloadChangeReason,
+  AlertDialogPrimitive,
+  AlertDialogShortcutProps,
+  AlertDialogShortcutState,
+  AlertDialogTriggerProps,
+  AlertDialogTriggerState,
+  ConfirmEntry,
+  ConfirmOptions,
+} from "@ui-sdk/core/alert-dialog"

@@ -54,6 +54,42 @@ React.useLayoutEffect(
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+Use a `ref` mixin to bind the picker to the list element. Run the picker’s cleanup when the ref signal aborts.
+
+```tsx
+import { ref, type Handle } from "@remix-run/component"
+import { bindScrollPicker } from "@ui-sdk/core"
+import { createListbox, createListboxController } from "@ui-sdk/remix/listbox"
+
+function HourPicker(handle: Handle) {
+  const controller = createListboxController<string>()
+  const listbox = createListbox(handle, {
+    controller,
+    keepInView: false,
+    defaultValue: hours[0],
+  })
+  const picker = ref((element: HTMLDivElement, signal) => {
+    const unbind = bindScrollPicker(element, {
+      onSelect: (index) => controller.setValue(hours[index]),
+    })
+    signal.addEventListener("abort", unbind, { once: true })
+  })
+
+  return () => (
+    <div aria-label="Hour" mix={[listbox.mix.root(), picker]}>
+      {hours.map((hour) => (
+        <div key={hour} mix={listbox.mix.item(hour)}>
+          {hour}
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue

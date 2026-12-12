@@ -144,6 +144,8 @@ const htmlSinkAllowlist = {
     "Writes the editor's markup, which core builds from escaped text.",
   "packages/react/src/preferences.tsx":
     "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
+  "packages/remix/src/preferences.tsx":
+    "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
   "packages/solid/src/preferences.tsx":
     "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
   "packages/svelte/src/preferences/preferences.svelte":
@@ -214,7 +216,7 @@ const publicNameAllowlist = {
 const registries = ["registerShortcut", "registerTools"]
 
 // The packages that render primitives, which import core only through its entries.
-const renderers = ["react", "vue", "solid", "svelte", "web", "angular"]
+const renderers = ["react", "remix", "vue", "solid", "svelte", "web", "angular"]
 
 // Renderer entries whose component lives in a core entry of another name, each with why.
 const coreEntryOf = {

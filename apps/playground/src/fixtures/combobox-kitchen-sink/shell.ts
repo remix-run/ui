@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createComboboxController,
   type ComboboxController,
@@ -12,14 +13,6 @@ type Env = {
   controller?: ComboboxController<any, any>
   // Set for portaled variants.
   container?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // A short, readable form of a value for the log: strings, lists and country objects.

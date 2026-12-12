@@ -12,6 +12,7 @@ type Renderer = {
 const renderers: Record<string, string> = {
   svelte: "/src/ssr.ts",
   vue: "/src/ssr/vue.ts",
+  remix: "/src/ssr/remix.ts",
   angular: "/src/ssr/angular.ts",
 }
 

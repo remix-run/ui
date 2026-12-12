@@ -1,7 +1,22 @@
 import { separator as separatorPrimitive } from "@ui-sdk/core/separator"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory, createRootMixin } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(separatorPrimitive)
+/**
+ * Divide groups of content with a horizontal or vertical line.
+ * @experimental
+ */
+const createSeparator =
+  /* @__PURE__ */ createPrimitiveFactory(separatorPrimitive)
+/**
+ * Mark a boundary between groups of content.
+ * @experimental
+ */
+const separator = /* @__PURE__ */ createRootMixin(separatorPrimitive)
 
-export const { Context, root, Present, State, useHandle } = parts
-export type * from "@ui-sdk/core/separator"
+export { createSeparator, separator }
+export type {
+  SeparatorOptions,
+  SeparatorOrientation,
+  SeparatorPrimitive,
+  SeparatorState,
+} from "@ui-sdk/core/separator"

@@ -1,0 +1,397 @@
+---
+title: Autocomplete
+description: Suggest text while someone types, without limiting what they can enter.
+---
+
+Use Autocomplete for a text field with helpful suggestions. Choosing one fills in the field, but any text is a valid value. Use [Combobox](./combobox) when the value should be a selected option instead.
+
+<ComponentExample
+  name="autocomplete/demo"
+  caption="Type “man”, press Down Arrow, then Enter to fill in Mango. You can also leave text that is not in the list."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createAutocomplete` from `@ui-sdk/remix/autocomplete`. Call it once in setup with the component handle and the options below.
+
+### Run a Search From a Suggestion
+
+`onSubmit` receives the search text. Set `submitOnSelect: true` when choosing a suggestion should run the search at once as well.
+
+```ts
+const autocomplete = createAutocomplete(handle, {
+  submitOnSelect: true,
+  onSubmit: (value) => {
+    search(value)
+  },
+  announcement: (change) => {
+    return change.type === "results" ? `${change.count} suggestions` : null
+  },
+  onChange: () => handle.update(),
+})
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the suggestion list in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && autocomplete.content().present && (
+    <Portal container={container}>
+      <div mix={autocomplete.mix.content()}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Disabled
+
+<ComponentExample
+  name="autocomplete/disabled"
+  caption="Try the Disabled and Read-only fields. In Disabled suggestion, type “b”: arrow keys skip Banana and a press cannot choose it."
+/>
+
+### Clear and Trigger
+
+<ComponentExample
+  name="autocomplete/clear"
+  caption="Clear Mango, then press Show fruits to open the suggestions. The clear button disappears while the field is empty."
+/>
+
+### Open on Focus
+
+<ComponentExample
+  name="autocomplete/open-on-focus"
+  caption="Focus Search docs to see recent searches before typing. Escape closes them; pressing the field opens them again."
+/>
+
+### Auto Highlight
+
+<ComponentExample
+  name="autocomplete/auto-highlight"
+  caption="Type “pe” and press Enter to choose the first match. Arrow keys stop at the ends because this example disables looping."
+/>
+
+### Inline Completion
+
+<ComponentExample
+  name="autocomplete/inline"
+  caption="Type “bl” to complete blackberry inline. Backspace removes the completion; Down Arrow fills in Blueberry. Press End to accept the text."
+/>
+
+### Highlight Matches
+
+<ComponentExample
+  name="autocomplete/highlight"
+  caption="Type “berry”. The matching letters are bold while each suggestion keeps its original spelling."
+/>
+
+### Filter and Keywords
+
+<ComponentExample
+  name="autocomplete/filter"
+  caption="Type “bug” to find fix through its keywords. Type “re” to find labels or keywords that start with those letters."
+/>
+
+### Groups
+
+<ComponentExample
+  name="autocomplete/groups"
+  caption="Type “an”. Banana and Mango remain in Tropical; groups with no matches disappear."
+/>
+
+### Icons
+
+<ComponentExample
+  name="autocomplete/icons"
+  caption="Type “rep” and choose Replies. The icon stays out of the text put in the field."
+/>
+
+### Items as Data
+
+<ComponentExample
+  name="autocomplete/data"
+  caption="Open the list to see three fruit groups. Type “an” to narrow them to Banana and Mango."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="autocomplete/controlled"
+  caption="Type more than 12 characters and the extra text is refused. The console shows each change and its reason."
+/>
+
+### Controller
+
+<ComponentExample
+  name="autocomplete/controller"
+  caption="Use the buttons to open the suggestions, type Pea, clear the field or focus it from outside."
+/>
+
+### Positioning
+
+<ComponentExample
+  name="autocomplete/positioning"
+  caption="Open the suggestions. They appear above the card, aligned to its end."
+/>
+
+### Animation
+
+<ComponentExample
+  name="autocomplete/animation"
+  caption="Type to open the suggestions. They slide and fade in, and fade out before they unmount."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="autocomplete/presentation"
+  caption="Open the field to see a sheet. On touch, tap the field in its header to show the keyboard, or swipe down to close it."
+/>
+
+### Forms
+
+<ComponentExample
+  name="autocomplete/form"
+  caption="Submit Apple, then choose Mango. Choosing it fills the field without submitting. Reset restores Apple."
+/>
+
+### Search
+
+<ComponentExample
+  name="autocomplete/search"
+  caption="Type “kotlin” and press Enter to search. Choose a suggestion to search for that text instead."
+/>
+
+### Recent Searches
+
+<ComponentExample
+  name="autocomplete/recent"
+  caption="Focus the empty field to see Recent searches. Type “react” to search all topics, then clear the text to return to recent searches."
+/>
+
+### Async Suggestions
+
+<ComponentExample
+  name="autocomplete/async"
+  caption="Type “b” and wait for the city suggestions. Keep typing to replace the search; the status describes the latest results."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="autocomplete/custom-rendering"
+  caption="Type “sty” and press Enter to jump to the Styling section of this page."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `autocomplete-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+The popup exposes sizing and animation variables. `--anchor-width` is the input’s width; use `--available-height` on the content to keep a long list in the viewport.
+
+While focus stays in the input, use the content’s `data-modality="keyboard"` with an item’s `data-highlighted` to show a keyboard focus indicator on the highlighted suggestion.
+
+### AutocompleteContent [#styling-autocompletecontent]
+
+<CssVariables component="autocomplete" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="autocomplete" part="viewport" />
+
+## Data Attributes
+
+### AutocompleteLabel [#data-attributes-autocompletelabel]
+
+<DataAttributes component="autocomplete" part="label" />
+
+### AutocompleteInput [#data-attributes-autocompleteinput]
+
+<DataAttributes component="autocomplete" part="input" />
+
+### AutocompleteTrigger [#data-attributes-autocompletetrigger]
+
+<DataAttributes component="autocomplete" part="trigger" />
+
+### AutocompleteClear [#data-attributes-autocompleteclear]
+
+<DataAttributes component="autocomplete" part="clear" />
+
+### AutocompleteContent [#data-attributes-autocompletecontent]
+
+<DataAttributes component="autocomplete" part="content" />
+
+### AutocompleteItem [#data-attributes-autocompleteitem]
+
+<DataAttributes component="autocomplete" part="item" />
+
+### AutocompleteItemText [#data-attributes-autocompleteitemtext]
+
+<DataAttributes component="autocomplete" part="item-text" />
+
+### AutocompleteEmpty [#data-attributes-autocompleteempty]
+
+<DataAttributes component="autocomplete" part="empty" />
+
+### AutocompleteStatus [#data-attributes-autocompletestatus]
+
+<DataAttributes component="autocomplete" part="status" />
+
+### AutocompleteArrow [#data-attributes-autocompletearrow]
+
+<DataAttributes component="autocomplete" part="arrow" />
+
+### AutocompleteItemIcon [#data-attributes-autocompleteitemicon]
+
+<DataAttributes component="autocomplete" part="item-icon" />
+
+## API Reference
+
+### AutocompleteOptions
+
+<TypeTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteOptions"
+/>
+
+### AutocompleteClearProps
+
+<TypeTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteClearProps"
+/>
+
+### AutocompleteContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteContentProps"
+/>
+
+### AutocompleteItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteItemProps"
+/>
+
+### AutocompleteItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteItemIconProps"
+/>
+
+### ListItem
+
+<TypeTable
+  path="../../packages/core/src/foundation/lists/listbox.ts"
+  name="ListItem"
+/>
+
+### AutocompleteInputState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteInputState"
+/>
+
+### AutocompleteContentState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteContentState"
+/>
+
+### AutocompleteItemState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteItemState"
+/>
+
+### AutocompleteEmptyState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteEmptyState"
+/>
+
+### AutocompleteStatusState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteStatusState"
+/>
+
+### AutocompleteClearState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteClearState"
+/>
+
+### AutocompleteArrowState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteArrowState"
+/>
+
+### AutocompleteItemTextState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteItemTextState"
+/>
+
+### AutocompleteItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteItemIconState"
+/>
+
+### AutocompleteValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteValueChangeReason"
+/>
+
+### AutocompleteOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteOpenChangeReason"
+/>
+
+### AutocompleteDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteDismissReason"
+/>
+
+### AutocompleteController
+
+<ControllerTable
+  path="../../packages/core/src/components/autocomplete/autocomplete.ts"
+  name="AutocompleteController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="autocomplete" />
+
+<SpecList spec="autocomplete.enhancements" />
+
+<SpecList spec="autocomplete.sr" />

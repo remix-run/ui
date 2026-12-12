@@ -1,0 +1,83 @@
+---
+title: Meter
+description: Show a measurement within a known range, such as storage used or an account quota.
+---
+
+Use a Meter for a value within a known range, such as storage used, a battery level or an account quota. It fills a track to show the value, and screen readers announce the same value.
+
+<ComponentExample
+  name="meter/basic"
+  caption="Read the storage meter. The label names it, and both the visible value and screen reader value report 68%."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createMeter` from `@ui-sdk/remix/meter`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Bounds
+
+<ComponentExample
+  name="meter/min-max"
+  caption="Compare the score with the filled track. The number shows 720; the fill shows its position between 300 and 850."
+/>
+
+### Format and Locale
+
+<ComponentExample
+  name="meter/format"
+  caption="Compare the readings. Each meter formats its own value as a unit, currency, custom text, or localized percentage."
+/>
+
+### Value Label
+
+<ComponentExample
+  name="meter/value-label"
+  caption="Read API requests with a screen reader. It announces 750 of 1000 requests and 75%, while the visible value stays compact."
+/>
+
+## Styling
+
+Give the track a height, background, and width. The indicator sets its width as an inline percentage of the track. Both styling options are shown in each example's Code tab.
+
+Each part has a `data-slot`, such as `meter-indicator`, and no state attributes: the reading is in `--meter-value` and the indicator's width.
+
+### Meter [#styling-meter]
+
+The root exposes a CSS variable for positioning other content alongside the reading.
+
+<CssVariables component="meter" part="root" />
+
+## API Reference
+
+### MeterOptions
+
+<TypeTable
+  path="../../packages/core/src/components/meter/meter.ts"
+  name="MeterOptions"
+/>
+
+### MeterState
+
+<StateTable
+  path="../../packages/core/src/components/meter/meter.ts"
+  name="MeterState"
+/>
+
+### MeterValueState
+
+<StateTable
+  path="../../packages/core/src/components/meter/meter.ts"
+  name="MeterValueState"
+/>
+
+## Tested Behavior
+
+<SpecList spec="meter" />

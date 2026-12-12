@@ -23,6 +23,18 @@ const agent = createAgent({
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { createAgent } from "@ui-sdk/remix/agent"
+
+const agent = createAgent({
+  allow: ({ component, label, action }) =>
+    component === "select" && label === "Region" && action === "setValue",
+})
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts
@@ -98,6 +110,23 @@ To ask the person before changing Region, return their answer from `allow`:
 
 ```ts
 import { createAgent } from "@ui-sdk/react/agent"
+
+const agent = createAgent({
+  allow: ({ component, label, action, args }) => {
+    if (component !== "select" || label !== "Region" || action !== "setValue") {
+      return false
+    }
+
+    return window.confirm(`Change Region to ${args[0]}?`)
+  },
+})
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { createAgent } from "@ui-sdk/remix/agent"
 
 const agent = createAgent({
   allow: ({ component, label, action, args }) => {

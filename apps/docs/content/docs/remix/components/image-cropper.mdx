@@ -1,0 +1,169 @@
+---
+title: Image Cropper
+description: Choose the part of an image to keep by moving and resizing a selection, or by panning and zooming the image under it.
+---
+
+Use an image cropper to choose the part of a photo to keep, like a profile picture or a cover image. The crop is a box in the image's own pixels, with a quarter-turn rotation and a flip, ready to pass to [`cropImage`](../../core/image).
+
+<ComponentExample
+  name="image-cropper/basic"
+  inspect
+  caption="Pick a ratio, drag the selection or one of its handles, then press Crop. Tab to the selection and use the arrow keys, with Shift to move further."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createImageCropper` from `@ui-sdk/remix/image-cropper`. Call it once in setup with the component handle and the options below.
+
+Keep a preview up to date during a drag and save the crop when the drag ends. Give the initial crop in image pixels.
+
+```ts
+const controller = createImageCropperController()
+const cropper = createImageCropper(handle, {
+  controller,
+  src: photo,
+  defaultCrop: { x: 40, y: 20, width: 240, height: 240 },
+  disabled: uploading,
+  onCropChange: (crop) => updatePreview(crop),
+  onCropCommit: (crop) => saveCrop(crop),
+})
+```
+
+## Examples
+
+### Aspect Ratio
+
+<ComponentExample
+  name="image-cropper/aspect-ratio"
+  caption="Choose Square or Wide, then drag an edge. Flip mirrors the image and the crop with it."
+/>
+
+### Frame Mode
+
+<ComponentExample
+  name="image-cropper/avatar"
+  caption="Drag the image or move the zoom, then press Save Avatar. The new avatar shows beside the button."
+/>
+
+## Styling
+
+Parts are unstyled, apart from the positions they need: the viewport is `position: relative` with `overflow: hidden`, and the image, the selection and each handle get their place as inline styles in pixels. A handle's place is the point on its edge or corner, so give it a size and center it with `translate: -50% -50%`. Give the viewport a size too.
+
+A box viewport fits the whole image, so set its `aspect-ratio` to `--image-cropper-aspect-ratio`. A wide `box-shadow` on the selection dims the image outside it. Show the grid only while `data-dragging` is on it.
+
+Each part has a `data-slot`, such as `image-cropper-selection`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### ImageCropperViewport [#styling-imagecropperviewport]
+
+<CssVariables component="image-cropper" part="viewport" />
+
+## Data Attributes
+
+### ImageCropper [#data-attributes-imagecropper]
+
+<DataAttributes component="image-cropper" part="root" />
+
+### ImageCropperViewport [#data-attributes-imagecropperviewport]
+
+<DataAttributes component="image-cropper" part="viewport" />
+
+### ImageCropperImage [#data-attributes-imagecropperimage]
+
+<DataAttributes component="image-cropper" part="image" />
+
+### ImageCropperSelection [#data-attributes-imagecropperselection]
+
+<DataAttributes component="image-cropper" part="selection" />
+
+### ImageCropperGrid [#data-attributes-imagecroppergrid]
+
+<DataAttributes component="image-cropper" part="grid" />
+
+### ImageCropperHandle [#data-attributes-imagecropperhandle]
+
+<DataAttributes component="image-cropper" part="handle" />
+
+### ImageCropperZoom [#data-attributes-imagecropperzoom]
+
+<DataAttributes component="image-cropper" part="zoom" />
+
+### ImageCropperRotate [#data-attributes-imagecropperrotate]
+
+<DataAttributes component="image-cropper" part="rotate" />
+
+### ImageCropperFlip [#data-attributes-imagecropperflip]
+
+<DataAttributes component="image-cropper" part="flip" />
+
+## API Reference
+
+### ImageCropperOptions
+
+<TypeTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperOptions"
+/>
+
+### ImageCropperHandleProps
+
+<TypeTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperHandleProps"
+/>
+
+### ImageCropperFlipProps
+
+<TypeTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperFlipProps"
+/>
+
+### ImageCropperState
+
+<StateTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperState"
+/>
+
+### ImageCropperHandleState
+
+<StateTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperHandleState"
+/>
+
+### ImageCropperCropChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperCropChangeReason"
+/>
+
+### ImageCropperController
+
+<ControllerTable
+  path="../../packages/core/src/components/image-cropper/image-cropper.ts"
+  name="ImageCropperController"
+/>
+
+## Keyboard
+
+| Key                 | Does                                                     |
+| ------------------- | -------------------------------------------------------- |
+| Arrow keys          | Move the selection, or on a handle, move its edges       |
+| Shift with an arrow | Moves ten times as far                                   |
+| Plus or Minus       | Zooms in or out, about the crop's middle                 |
+| R                   | Turns the image a quarter clockwise, or back with Shift  |
+| Escape              | During a drag, puts the crop back where the drag started |
+
+Each key press commits, like the end of a drag.
+
+## Tested Behavior
+
+<SpecList spec="image-cropper" />

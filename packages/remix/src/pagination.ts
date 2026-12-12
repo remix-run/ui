@@ -1,9 +1,28 @@
 import { pagination as paginationPrimitive } from "@ui-sdk/core/pagination"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(paginationPrimitive)
+/**
+ * Navigate pages with buttons, links, or your router.
+ * @experimental
+ */
+const createPagination =
+  /* @__PURE__ */ createPrimitiveFactory(paginationPrimitive)
 
-export const { Context, root, list, item, link, previous, next, first, last, ellipsis, Present, State, useHandle } = parts
-
-export { createPaginationController, paginationRange } from "@ui-sdk/core/pagination"
-export type * from "@ui-sdk/core/pagination"
+export { createPagination }
+export {
+  createPaginationController,
+  paginationRange,
+} from "@ui-sdk/core/pagination"
+export type {
+  PaginationChangeOptions,
+  PaginationController,
+  PaginationLinkProps,
+  PaginationLinkState,
+  PaginationOptions,
+  PaginationPageChangeReason,
+  PaginationPrimitive,
+  PaginationRangeItem,
+  PaginationRangeOptions,
+  PaginationState,
+  PaginationStepState,
+} from "@ui-sdk/core/pagination"

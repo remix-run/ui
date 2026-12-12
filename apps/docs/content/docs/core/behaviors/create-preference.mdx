@@ -74,6 +74,23 @@ export { App }
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import type { Handle, RemixNode } from "@remix-run/component"
+import { Preferences } from "@ui-sdk/remix/preferences"
+import { skinTone } from "./preferences"
+
+function App(handle: Handle<{ children?: RemixNode }>) {
+  return () => (
+    <Preferences preferences={[skinTone]}>{handle.props.children}</Preferences>
+  )
+}
+
+export { App }
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue
@@ -174,6 +191,20 @@ import { skinTone } from "./preferences"
 function CurrentTone() {
   const { value } = usePreference(skinTone)
   return <span>Selected tone: {value}</span>
+}
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { usePreference } from "@ui-sdk/remix/preferences"
+import { skinTone } from "./preferences"
+
+function CurrentTone(handle: Handle) {
+  const current = usePreference(handle, skinTone)
+  return () => <span>Selected tone: {current().value}</span>
 }
 ```
 
@@ -321,6 +352,24 @@ function Sidebar() {
   const { value } = usePreference(sidebarPreference)
 
   return <aside hidden={value === "closed"}>Sidebar content</aside>
+}
+
+export { Sidebar }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx title="sidebar.tsx"
+import type { Handle } from "@remix-run/component"
+import { usePreference } from "@ui-sdk/remix/preferences"
+import { sidebarPreference } from "./sidebar-preference"
+
+function Sidebar(handle: Handle) {
+  const current = usePreference(handle, sidebarPreference)
+  return () => (
+    <aside hidden={current().value === "closed"}>Sidebar content</aside>
+  )
 }
 
 export { Sidebar }

@@ -1,0 +1,248 @@
+---
+title: Color Picker
+description: Choose a color by dragging across an area and along sliders, typing any CSS color, or picking a preset.
+---
+
+Use a color picker to choose a color, like a brand or theme color. The value is a CSS color string, and every part edits it: an area for two channels at once, a slider per channel, a text input that reads any CSS color, and presets.
+
+<ComponentExample
+  name="color-picker/basic"
+  inspect
+  caption="Drag across the area or along the sliders, or choose a preset. Choose HSL to write the color another way, or type one like rebeccapurple and press Enter."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createColorPicker` from `@ui-sdk/remix/color-picker`. Call it once in setup with the component handle and the options below.
+
+Choose the two channels the area controls. Read the remaining channel in render to show its value next to a vertical slider.
+
+```ts
+const picker = createColorPicker(handle, {
+  gamut: "srgb",
+  readOnly: locked,
+  onChange: () => handle.update(),
+})
+const area = picker.mix.area({ x: "saturation", y: "brightness" })
+const hue = picker.mix.slider({ channel: "hue", orientation: "vertical" })
+const degrees = () => picker.slider({ channel: "hue" }).channelValue
+```
+
+## Examples
+
+### OKLCH
+
+<ComponentExample
+  name="color-picker/oklch"
+  caption="Drag the thumb right, past the painted edge, and let go. The thumb moves back to the closest color inside."
+/>
+
+### Presets and Channel Inputs
+
+<ComponentExample
+  name="color-picker/swatches"
+  caption="Choose a preset, or use the arrow keys between them. Type 255 into the first number to set red."
+/>
+
+### Popover
+
+<ComponentExample
+  name="color-picker/popover"
+  caption="Press the Background swatch to open the picker, then drag to change the color."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="color-picker/disabled"
+  caption="The thumbs can't be focused or dragged."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="color-picker/controlled"
+  caption="Drag across the area and let go, or press Use Purple. The console logs each committed color and its reason."
+/>
+
+### Form
+
+<ComponentExample
+  name="color-picker/form"
+  caption="Change the color and press Save to log the submitted value. Reset restores the orange."
+/>
+
+## Styling
+
+Parts are unstyled, apart from the positions they need: thumbs get `position: absolute` and their place in percent, as inline styles. Give the area and sliders a size and their background variable, and center each thumb on its point with `translate: -50% -50%`.
+
+Each part has a `data-slot`, such as `color-picker-area`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### ColorPicker [#styling-colorpicker]
+
+<CssVariables component="color-picker" part="root" />
+
+### ColorPickerArea [#styling-colorpickerarea]
+
+<CssVariables component="color-picker" part="area" />
+
+### ColorPickerAreaThumb [#styling-colorpickerareathumb]
+
+<CssVariables component="color-picker" part="area-thumb" />
+
+### ColorPickerSlider [#styling-colorpickerslider]
+
+<CssVariables component="color-picker" part="slider" />
+
+### ColorPickerSliderThumb [#styling-colorpickersliderthumb]
+
+<CssVariables component="color-picker" part="slider-thumb" />
+
+### ColorPickerSwatch [#styling-colorpickerswatch]
+
+<CssVariables component="color-picker" part="swatch" />
+
+### ColorPickerSwatchItem [#styling-colorpickerswatchitem]
+
+<CssVariables component="color-picker" part="swatch-item" />
+
+## Data Attributes
+
+### ColorPicker [#data-attributes-colorpicker]
+
+<DataAttributes component="color-picker" part="root" />
+
+### ColorPickerArea [#data-attributes-colorpickerarea]
+
+<DataAttributes component="color-picker" part="area" />
+
+### ColorPickerAreaThumb [#data-attributes-colorpickerareathumb]
+
+<DataAttributes component="color-picker" part="area-thumb" />
+
+### ColorPickerSlider [#data-attributes-colorpickerslider]
+
+<DataAttributes component="color-picker" part="slider" />
+
+### ColorPickerSliderThumb [#data-attributes-colorpickersliderthumb]
+
+<DataAttributes component="color-picker" part="slider-thumb" />
+
+### ColorPickerInput [#data-attributes-colorpickerinput]
+
+<DataAttributes component="color-picker" part="input" />
+
+### ColorPickerChannelInput [#data-attributes-colorpickerchannelinput]
+
+<DataAttributes component="color-picker" part="channel-input" />
+
+### ColorPickerSwatch [#data-attributes-colorpickerswatch]
+
+<DataAttributes component="color-picker" part="swatch" />
+
+### ColorPickerEyeDropper [#data-attributes-colorpickereyedropper]
+
+<DataAttributes component="color-picker" part="eye-dropper" />
+
+### ColorPickerSwatches [#data-attributes-colorpickerswatches]
+
+<DataAttributes component="color-picker" part="swatches" />
+
+### ColorPickerSwatchItem [#data-attributes-colorpickerswatchitem]
+
+<DataAttributes component="color-picker" part="swatch-item" />
+
+## API Reference
+
+### ColorPickerOptions
+
+<TypeTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerOptions"
+/>
+
+### ColorPickerAreaProps
+
+<TypeTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerAreaProps"
+/>
+
+### ColorPickerSliderProps
+
+<TypeTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerSliderProps"
+/>
+
+### ColorPickerChannelInputProps
+
+<TypeTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerChannelInputProps"
+/>
+
+### ColorPickerSwatchItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerSwatchItemProps"
+/>
+
+### ColorPickerState
+
+<StateTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerState"
+/>
+
+### ColorPickerSliderState
+
+<StateTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerSliderState"
+/>
+
+### ColorPickerSwatchItemState
+
+<StateTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerSwatchItemState"
+/>
+
+### ColorPickerValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerValueChangeReason"
+/>
+
+### ColorPickerController
+
+<ControllerTable
+  path="../../packages/core/src/components/color-picker/color-picker.ts"
+  name="ColorPickerController"
+/>
+
+## Keyboard
+
+| Key                  | Does                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| Arrow keys           | Move a thumb one step. On the area, Left and Right move across, Up and Down move up and down. |
+| Shift with an arrow  | Moves ten steps                                                                               |
+| Page Up or Page Down | Moves a tenth of the range, up the area or along a slider                                     |
+| Home or End          | Moves to the start or end, across the area or along a slider                                  |
+| Enter                | Reads the text in the input, or picks the focused preset                                      |
+| Escape               | Puts the input's text back to the value                                                       |
+
+Each key press commits, like the end of a drag.
+
+## Tested Behavior
+
+<SpecList spec="color-picker" />

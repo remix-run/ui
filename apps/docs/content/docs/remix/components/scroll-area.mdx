@@ -1,0 +1,191 @@
+---
+title: Scroll Area
+description: Add styled scrollbars, edge indicators, and follow-to-end behavior to native scrolling.
+---
+
+Use a scroll area when content needs its own scrolling region with scrollbars that match your design. The browser still does the scrolling, so the wheel, touch, keyboard and find in page work as usual.
+
+<ComponentExample
+  name="scroll-area/basic"
+  caption="Scroll the tags with the wheel, the keyboard or the scrollbar thumb. The scrollbar shows while the pointer is over the list."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createScrollArea` from `@ui-sdk/remix/scroll-area`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Horizontal
+
+<ComponentExample
+  name="scroll-area/horizontal"
+  caption="Drag the scrollbar, or use Shift and the wheel, to scroll the palette from Sand to Ink."
+/>
+
+### Both Axes
+
+<ComponentExample
+  name="scroll-area/both-axes"
+  caption="Scroll the releases down and across. The header row stays in place, and the scrollbars stop short of the corner."
+/>
+
+### Edge Fades
+
+<ComponentExample
+  name="scroll-area/edge-fade"
+  caption="Scroll the release notes. The top fade grows in as you leave the top, and the bottom fade shrinks away at the end."
+/>
+
+### Native Scrollbars
+
+<ComponentExample
+  name="scroll-area/native-scrollbars"
+  caption="Scroll the inbox with the browser's own scrollbar. The scroll area still tracks its edges and state."
+/>
+
+### When Scrollbars Show
+
+<ComponentExample
+  name="scroll-area/type"
+  caption="Hover and scroll each list to compare. The auto and always scrollbars show from the start; hover waits for the pointer and scroll for scrolling."
+/>
+
+### Hide Delay
+
+<ComponentExample
+  name="scroll-area/hide-delay"
+  caption="Scroll each list and stop. The scrollbar on the left hides at once; the one on the right waits 2000 milliseconds."
+/>
+
+### Controller
+
+<ComponentExample
+  name="scroll-area/controller"
+  caption="Press Jump to the End, then Back to Top. The console logs each end of the list as the view reaches it."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="scroll-area/render"
+  caption="Scroll the releases. The hint under the list reads the root's state, changes once you leave the top, and disappears at the end."
+/>
+
+## Styling
+
+Give the root a size and the viewport its full width and height; the parts set the positioning and overflow they need. Give each scrollbar a width or height and show it under `data-visible`. The thumb sizes and moves itself. Fades and shadows read the root's CSS variables.
+
+Each part has a `data-slot`, such as `scroll-area-thumb`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### ScrollArea [#styling-scrollarea]
+
+<CssVariables component="scroll-area" part="root" />
+
+### ScrollAreaScrollbar [#styling-scrollareascrollbar]
+
+<CssVariables component="scroll-area" part="scrollbar" />
+
+## Data Attributes
+
+`ScrollAreaCorner` has no state attributes.
+
+### ScrollArea [#data-attributes-scrollarea]
+
+<DataAttributes component="scroll-area" part="root" />
+
+### ScrollAreaViewport [#data-attributes-scrollareaviewport]
+
+<DataAttributes component="scroll-area" part="viewport" />
+
+### ScrollAreaContent [#data-attributes-scrollareacontent]
+
+<DataAttributes component="scroll-area" part="content" />
+
+### ScrollAreaScrollbar [#data-attributes-scrollareascrollbar]
+
+<DataAttributes component="scroll-area" part="scrollbar" />
+
+### ScrollAreaThumb [#data-attributes-scrollareathumb]
+
+<DataAttributes component="scroll-area" part="thumb" />
+
+### ScrollAreaScrollToEnd [#data-attributes-scrollareascrolltoend]
+
+<DataAttributes component="scroll-area" part="scroll-to-end" />
+
+## API Reference
+
+### ScrollAreaOptions
+
+<TypeTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaOptions"
+/>
+
+### ScrollAreaScrollbarProps
+
+<TypeTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaScrollbarProps"
+/>
+
+### ScrollAreaState
+
+<StateTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaState"
+/>
+
+### ScrollAreaScrollbarState
+
+<StateTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaScrollbarState"
+/>
+
+### ScrollAreaThumbState
+
+<StateTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaThumbState"
+/>
+
+### ScrollAreaScrollToEndState
+
+<StateTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaScrollToEndState"
+/>
+
+### ScrollAreaController
+
+<ControllerTable
+  path="../../packages/core/src/components/scroll-area/scroll-area.ts"
+  name="ScrollAreaController"
+/>
+
+### ScrollAreaScrollOptions
+
+<TypeTable
+  path="../../packages/core/src/components/scroll-area/scroll-area-view.ts"
+  name="ScrollAreaScrollOptions"
+/>
+
+## Keyboard
+
+The viewport scrolls natively, so arrow keys, Page Up and Down, Home, End and Space work once focus is inside it. A viewport that scrolls and holds nothing focusable is a tab stop itself, so keyboard users can reach it; one with links or fields inside isn't, since Tab reaches them and they scroll it.
+
+## Tested Behavior
+
+<SpecList spec="scroll-area" />
+
+<SpecList spec="scroll-area.enhancements" />
+
+<SpecList spec="scroll-area.sr" />

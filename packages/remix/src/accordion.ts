@@ -1,9 +1,29 @@
 import { accordion as accordionPrimitive } from "@ui-sdk/core/accordion"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(accordionPrimitive)
+/**
+ * Show and hide sections of content from their headings.
+ * @experimental
+ */
+const createAccordion =
+  /* @__PURE__ */ createPrimitiveFactory(accordionPrimitive)
 
-export const { Context, root, item, header, trigger, panel, Present, State, useHandle } = parts
-
+export { createAccordion }
 export { createAccordionController } from "@ui-sdk/core/accordion"
-export type * from "@ui-sdk/core/accordion"
+export type {
+  AccordionApi,
+  AccordionChangeOptions,
+  AccordionController,
+  AccordionHeaderProps,
+  AccordionHeaderState,
+  AccordionItemProps,
+  AccordionItemState,
+  AccordionOptions,
+  AccordionPanelProps,
+  AccordionPanelState,
+  AccordionPrimitive,
+  AccordionState,
+  AccordionTriggerProps,
+  AccordionTriggerState,
+  AccordionValueChangeReason,
+} from "@ui-sdk/core/accordion"

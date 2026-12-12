@@ -1,0 +1,166 @@
+---
+title: Token Input
+description: Mix editable text with tokens for files, people, tags, and other references.
+---
+
+A token input is a text field that holds tokens alongside the text, like the people mentioned in a message or the files attached to a prompt. Each token moves, deletes and copies as one piece.
+
+<ComponentExample
+  name="token-input/demo"
+  caption="Type @ and choose a person with the arrow keys and Enter. Remove a token with Backspace, or press its remove button."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTokenInput` from `@ui-sdk/remix/token-input`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Prompt Input
+
+<ComponentExample
+  name="token-input/prompt-input"
+  caption="Type @ for files or / at the start for skills. For /search, enter a query and press Enter to insert the command. Press Enter again to send, and the console logs the message."
+/>
+
+### Deleting Tokens
+
+<ComponentExample
+  name="token-input/deletion"
+  caption="Choose a Backspace behavior, click just after routes.ts, and press Backspace. Undo to try another behavior."
+/>
+
+### Codec
+
+<ComponentExample
+  name="token-input/codec"
+  caption="Edit the message. The console logs it in the custom format, with each mention as <@id>."
+/>
+
+### Form
+
+<ComponentExample
+  name="token-input/form"
+  caption="Press Submit to log the prompt's serialized value. Try Disabled and Read-only, then Reset."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="token-input/controlled"
+  caption="Type, add a file with @, or remove a token. The console logs the value and the reason for each change."
+/>
+
+### Controller
+
+<ComponentExample
+  name="token-input/controller"
+  caption="Attach a file and watch it load. Show the first token's full path or remove it, then use Undo or Clear."
+/>
+
+### Submit Shortcut
+
+<ComponentExample
+  name="token-input/submit-shortcut"
+  caption="Write a message. Enter adds a line; Command+Enter on a Mac or Control+Enter elsewhere sends it to the console."
+/>
+
+## Styling
+
+Style the editor, the tokens and their remove buttons. The editor shows `data-empty` while it holds nothing; show the placeholder with `content: attr(aria-placeholder)` on its `::before`. Tokens show `data-token-type`, `data-pending`, `data-unresolved` and `data-selected`. Without a custom token renderer, the element that holds each token, `token-input-host`, carries the same attributes, so you can style tokens without `renderToken`.
+
+Each part has a `data-slot`, such as `token-input-token`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### TokenInputEditor [#data-attributes-tokeninputeditor]
+
+<DataAttributes component="token-input" part="editor" />
+
+### TokenInputToken [#data-attributes-tokeninputtoken]
+
+<DataAttributes component="token-input" part="token" />
+
+### TokenInputTokenRemove [#data-attributes-tokeninputtokenremove]
+
+<DataAttributes component="token-input" part="token-remove" />
+
+## API Reference
+
+### TokenInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputOptions"
+/>
+
+### TokenInputEditorProps
+
+<TypeTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputEditorProps"
+/>
+
+### Token
+
+<TypeTable
+  path="../../packages/core/src/foundation/text/text-editor.ts"
+  name="Token"
+/>
+
+### TokenCodec
+
+<TypeTable
+  path="../../packages/core/src/components/token-input/token-input-model.ts"
+  name="TokenCodec"
+/>
+
+### TokenInputEditorState
+
+<StateTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputEditorState"
+/>
+
+### TokenInputTokenState
+
+<StateTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputTokenState"
+/>
+
+### TokenInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputValueChangeReason"
+/>
+
+### TokenInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/token-input/token-input.ts"
+  name="TokenInputController"
+/>
+
+## Keyboard
+
+| Key                          | Does                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| Backspace, Delete            | Removes the token before or after the caret, as `tokenDeletion` says         |
+| ArrowLeft, ArrowRight        | Moves the caret past a token in one press; the caret never stops inside one  |
+| Enter                        | Submits. While a trigger menu is open, chooses the highlighted suggestion    |
+| Shift+Enter                  | Starts a new line                                                            |
+| Command+Enter, Control+Enter | Submits when `submitShortcut` is `"mod+enter"`; Enter then starts a new line |
+| Command+Z, Control+Z         | Undoes the last step. Typing is grouped; pastes and token changes are steps  |
+| Shift+Command+Z, Control+Y   | Redoes the last undone step                                                  |
+
+## Tested Behavior
+
+<SpecList spec="token-input" />

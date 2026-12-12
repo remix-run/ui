@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import type { Locator, Page } from "@playwright/test"
 import {
   variants,
@@ -337,10 +338,7 @@ const kitchenSink = (framework: string) =>
   `/?fixture=navigation-menu-kitchen-sink&framework=${framework}`
 
 async function load(page: Page, framework: string) {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   await page.goto(kitchenSink(framework))
   await page.locator("body[data-mounted]").waitFor({ state: "attached" })
   // Each card mounts its own root, so wait for all of them.

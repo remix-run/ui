@@ -213,6 +213,25 @@ Every change the rating makes goes through `change`, which calls `onValueChange`
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+const stars = createRating(handle, {
+  onValueChange(_value, details) {
+    if (saving) {
+      details.cancel()
+    }
+  },
+})
+
+return () => (
+  <div aria-label="Rating" mix={stars.mix.root()}>
+    {children}
+  </div>
+)
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue
@@ -310,6 +329,27 @@ Say the rating sits in a table row, where Up and Down move between rows. Take th
     }
   }}
 />
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import { on } from "@remix-run/component"
+
+;<button
+  mix={[
+    on("keydown", (event) => {
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault()
+        moveRow(event.key)
+      }
+    }),
+    stars.mix.star("3"),
+  ]}
+>
+  ★
+</button>
 ```
 
 </FrameworkContent>

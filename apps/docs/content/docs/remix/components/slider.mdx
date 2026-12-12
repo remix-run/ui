@@ -1,0 +1,242 @@
+---
+title: Slider
+description: Adjust a number or a range with draggable thumbs and keyboard controls.
+---
+
+Use a slider to pick a number or a range along a scale, like a volume or a price range, by dragging a thumb or with the arrow keys.
+
+<ComponentExample
+  name="slider/basic"
+  inspect
+  caption="Drag the thumb, or focus it and use the arrow keys, to adjust Volume."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createSlider` from `@ui-sdk/remix/slider`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Range
+
+<ComponentExample
+  name="slider/range"
+  caption="Move either end of Price. The thumbs stay in order."
+/>
+
+### Multiple Thumbs
+
+<ComponentExample
+  name="slider/multiple"
+  caption="Adjust Low, Medium and High independently, without moving one past another."
+/>
+
+### Vertical
+
+<ComponentExample
+  name="slider/vertical"
+  caption="Drag up or down, or use the arrow keys, to adjust Bass and Treble."
+/>
+
+### Field
+
+<ComponentExample
+  name="slider/field"
+  caption="Click the Volume label to focus the thumb, then use the arrow keys to change the value."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="slider/disabled"
+  caption="Brightness keeps its value, but can't be focused or dragged."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="slider/controlled"
+  caption="Drag either Temperature thumb to log the range and its reason. Reset sets the value from outside."
+/>
+
+### Step and Bounds
+
+<ComponentExample
+  name="slider/step"
+  caption="Move Year in steps of five, and Opacity in steps of 0.05."
+/>
+
+### Large Step
+
+<ComponentExample
+  name="slider/large-step"
+  caption="Focus Zoom and press an arrow key to move 1%, then Page Up, Page Down or Shift with an arrow key to move 25%."
+/>
+
+### Distance Between Thumbs
+
+<ComponentExample
+  name="slider/min-steps"
+  caption="Move either end of Opening hours. The thumbs stay at least four hours apart."
+/>
+
+### Thumb Alignment
+
+<ComponentExample
+  name="slider/edge"
+  caption="Drag Brightness to either end. The thumb stops flush with the track."
+/>
+
+### Format and Locale
+
+<ComponentExample
+  name="slider/format"
+  caption="Adjust Budget, Opacity, Weight, Duration and Preis to compare currency, a percentage, a unit, a custom function and German formatting."
+/>
+
+### Saving on Commit
+
+<ComponentExample
+  name="slider/commit"
+  caption="Drag Brightness and release it, or press an arrow key. The console logs the value once, when you let go."
+/>
+
+### Controller
+
+<ComponentExample
+  name="slider/controller"
+  caption="Use Mute, Louder and Focus to operate Volume from outside the slider. The console logs each change with the imperative reason, and Read logs the value."
+/>
+
+### Form
+
+<ComponentExample
+  name="slider/form"
+  caption="Adjust the filters and press Save to log the submitted values. Distance sits outside the form and joins it by id. Reset restores the defaults."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="slider/render"
+  caption="Focus or drag the Brightness thumb to show its value above it."
+/>
+
+## Styling
+
+Parts are unstyled, apart from the positions they need: thumbs and the indicator get `position: absolute` and their place along the track in percent, as inline styles. Give the control some height around a thin track, the track a size and a background, and each thumb a size. The thumb's range input is what takes focus, so draw the focus ring on the thumb with `:has(:focus-visible)`, and style a drag with `data-dragging`.
+
+Each part has a `data-slot`, such as `slider-thumb`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+The indicator and thumbs also write CSS variables, for anything else that should follow them, like a label above a thumb.
+
+### SliderIndicator [#styling-sliderindicator]
+
+<CssVariables component="slider" part="indicator" />
+
+### SliderThumb [#styling-sliderthumb]
+
+<CssVariables component="slider" part="thumb" />
+
+## Data Attributes
+
+### Slider [#data-attributes-slider]
+
+<DataAttributes component="slider" part="root" />
+
+### SliderValue [#data-attributes-slidervalue]
+
+<DataAttributes component="slider" part="value" />
+
+### SliderControl [#data-attributes-slidercontrol]
+
+<DataAttributes component="slider" part="control" />
+
+### SliderTrack [#data-attributes-slidertrack]
+
+<DataAttributes component="slider" part="track" />
+
+### SliderIndicator [#data-attributes-sliderindicator]
+
+<DataAttributes component="slider" part="indicator" />
+
+### SliderThumb [#data-attributes-sliderthumb]
+
+<DataAttributes component="slider" part="thumb" />
+
+## API Reference
+
+### SliderOptions
+
+<TypeTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderOptions"
+/>
+
+### SliderThumbProps
+
+<TypeTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderThumbProps"
+/>
+
+### SliderState
+
+<StateTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderState"
+/>
+
+### SliderThumbState
+
+<StateTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderThumbState"
+/>
+
+### SliderValueState
+
+<StateTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderValueState"
+/>
+
+### SliderValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderValueChangeReason"
+/>
+
+### SliderController
+
+<ControllerTable
+  path="../../packages/core/src/components/slider/slider.ts"
+  name="SliderController"
+/>
+
+## Keyboard
+
+Focus a thumb to use these keys. Tab moves through the thumbs in order.
+
+| Key                                        | Moves the thumb                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| ArrowRight or ArrowUp                      | One `step` up. In right to left, ArrowRight moves down.               |
+| ArrowLeft or ArrowDown                     | One `step` down. In right to left, ArrowLeft moves up.                |
+| Page Up, Page Down, or Shift with an arrow | By `largeStep`, ten steps by default.                                 |
+| Home or End                                | To the minimum or maximum, or as far as a neighbouring thumb lets it. |
+| Escape during a drag                       | Back to where the drag started, with no commit.                       |
+
+## Tested Behavior
+
+<SpecList spec="slider" />
+
+<SpecList spec="slider.enhancements" />
+
+<SpecList spec="slider.sr" />

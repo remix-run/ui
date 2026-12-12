@@ -94,8 +94,8 @@ test("the server markup submits the default value before hydration", async ({
   open,
 }) => {
   test.skip(
-    !framework.startsWith("react"),
-    "React's fixture records the server markup."
+    !["react-ssr", "remix-ssr"].includes(framework),
+    "These fixtures record the form before hydration."
   )
   await open("select", { value: "banana" })
   const value = await page.evaluate(

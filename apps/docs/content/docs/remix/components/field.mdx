@@ -1,0 +1,152 @@
+---
+title: Field
+description: Connect a form control to its label, description, and validation errors.
+---
+
+A field connects a form control to its label, its description and the errors it shows, and wires up `id`, `for` and `aria-describedby` for you.
+
+<ComponentExample
+  name="field/input"
+  caption="Press Username to focus the input, then type a name."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createField` from `@ui-sdk/remix/field`. Call it once in setup with the component handle and the options below.
+
+Share form options across related fields with `createFieldGroup`.
+
+Name related controls with a legend and disable them together with `createFieldSet`.
+
+Disable a whole set of fields while saving. Mark individual fields invalid when the server returns errors.
+
+```ts
+const address = createFieldSet(handle, { disabled: saving })
+const postcode = createField(handle, {
+  disabled: noPostalCodes,
+  invalid: Boolean(errors.postcode),
+})
+```
+
+## Examples
+
+### Validation
+
+<ComponentExample
+  name="field/validation"
+  caption="Press Subscribe with an empty or invalid email, then correct it to clear the error."
+/>
+
+### Field Sets
+
+<ComponentExample
+  name="field/field-set"
+  caption="Move through the address fields. Their legend and description name the group."
+/>
+
+## Styling
+
+Use `data-invalid` and `data-valid` for validation, and `data-focused`, `data-required` and `data-disabled` for the rest. Every part of a field gets the same attributes, so a label can turn red with its control.
+
+Each part has a `data-slot`, such as `field-label`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Field [#data-attributes-field]
+
+<DataAttributes component="field" part="root" />
+
+### FieldLabel [#data-attributes-fieldlabel]
+
+<DataAttributes component="field" part="label" />
+
+### FieldControl [#data-attributes-fieldcontrol]
+
+<DataAttributes component="field" part="control" />
+
+### FieldDescription [#data-attributes-fielddescription]
+
+<DataAttributes component="field" part="description" />
+
+### FieldError [#data-attributes-fielderror]
+
+<DataAttributes component="field" part="error" />
+
+### FieldSet [#data-attributes-fieldset]
+
+`FieldGroup` has `data-slot="field-group"` and no state attributes.
+
+<DataAttributes component="field-set" part="set" />
+
+### FieldLegend [#data-attributes-fieldlegend]
+
+<DataAttributes component="field-set" part="legend" />
+
+### FieldDescription in a FieldSet [#data-attributes-fieldset-description]
+
+<DataAttributes component="field-set" part="description" />
+
+## API Reference
+
+### FieldOptions
+
+<TypeTable
+  path="../../packages/core/src/components/field/field.ts"
+  name="FieldOptions"
+/>
+
+### FieldErrorProps
+
+<TypeTable
+  path="../../packages/core/src/components/field/field.ts"
+  name="FieldErrorProps"
+/>
+
+### FieldSetOptions
+
+<TypeTable
+  path="../../packages/core/src/components/field/field-set.ts"
+  name="FieldSetOptions"
+/>
+
+### FieldState
+
+<StateTable
+  path="../../packages/core/src/components/field/field.ts"
+  name="FieldState"
+/>
+
+### FieldErrorState
+
+<StateTable
+  path="../../packages/core/src/components/field/field.ts"
+  name="FieldErrorState"
+/>
+
+### FieldDescriptionState
+
+<StateTable
+  path="../../packages/core/src/components/field/field.ts"
+  name="FieldDescriptionState"
+/>
+
+### FieldSetState
+
+<StateTable
+  path="../../packages/core/src/components/field/field-set.ts"
+  name="FieldSetState"
+/>
+
+## Tested Behavior
+
+<SpecList spec="field" />
+
+<SpecList spec="field.set" />
+
+<SpecList spec="forms.form" />

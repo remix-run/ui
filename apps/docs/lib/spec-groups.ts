@@ -5,7 +5,15 @@ import ts from "typescript"
 import { repoRoot } from "./repo-root"
 
 // The playground projects the specs run in (tests/playwright.config.ts).
-const tested = { react: "React", vue: "Vue", web: "web components" }
+const tested = {
+  react: "React",
+  remix: "Remix",
+  vue: "Vue",
+  svelte: "Svelte",
+  solid: "Solid",
+  angular: "Angular",
+  web: "web components",
+}
 type Tested = keyof typeof tested
 const allTested = Object.keys(tested) as Tested[]
 
@@ -267,7 +275,6 @@ async function readSpec(spec: string) {
 
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
 
-// "React, Vue and web components".
 function listOf(frameworks: Tested[]) {
   const names = frameworks.map((framework) => tested[framework])
   return names.length < 2

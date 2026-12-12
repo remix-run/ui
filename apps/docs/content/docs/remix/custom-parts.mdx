@@ -1,0 +1,29 @@
+---
+title: Custom Parts
+description: Update a part’s children when one piece of state changes.
+---
+
+Use `usePart` when the contents of an element depend on its state. Here the button label follows the pressed state. The root mixin still handles keyboard input and `aria-pressed`.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { usePart } from "@ui-sdk/remix/primitive"
+import { createToggle } from "@ui-sdk/remix/toggle"
+
+function BoldToggle(handle: Handle) {
+  const toggle = createToggle(handle, { defaultPressed: true })
+  const root = usePart(handle, toggle, "root", {}, (state) => state.pressed)
+
+  return () => (
+    <button mix={root.mix} aria-label="Bold">
+      {root.value ? "On" : "Off"}
+    </button>
+  )
+}
+
+export { BoldToggle }
+```
+
+Call `usePart(handle, behavior, slot, props, select)` once in setup. Put its `mix` descriptor on the element and read `value` in render. The selector shares the mixin's subscription. Remix updates the component only when the selected value changes according to `Object.is`.
+
+Use a stable key when a part belongs to a list item. A new key gives the new item its own setup and props. Select a boolean, number or string when possible. Returning a new object on each call asks Remix to render on every notification.
