@@ -5,7 +5,16 @@ import { execFileSync } from "node:child_process"
 import { writeFile } from "node:fs/promises"
 import { build } from "vite"
 
-const all = ["react", "vue", "svelte", "solid", "web", "angular", "styles"]
+const all = [
+  "react",
+  "remix",
+  "vue",
+  "svelte",
+  "solid",
+  "web",
+  "angular",
+  "styles",
+]
 const named = process.argv.slice(2)
 const unknown = named.filter((framework) => !all.includes(framework))
 if (unknown.length) {

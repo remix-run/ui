@@ -70,8 +70,8 @@ test.describe("custom rendering", () => {
     framework,
   }) => {
     test.skip(
-      !framework.startsWith("react"),
-      "Only React parts render by the state they read."
+      framework !== "remix" && !framework.startsWith("react"),
+      "These fixtures count item renders."
     )
     const renders = () =>
       page.evaluate(() => ({
@@ -84,6 +84,11 @@ test.describe("custom rendering", () => {
     await expect(option(page, "Cheese")).toBeFocused()
     const after = await renders()
     expect(after.Garlic).toBe(before.Garlic)
-    expect(after.Cheese).toBeGreaterThan(before.Cheese)
+    if (framework === "remix") {
+      await expect(option(page, "Cheese")).toHaveAttribute("tabindex", "0")
+      expect(after.Cheese).toBe(before.Cheese)
+    } else {
+      expect(after.Cheese).toBeGreaterThan(before.Cheese)
+    }
   })
 })

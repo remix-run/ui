@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createConfirm,
   createDialogController,
@@ -12,14 +13,6 @@ type Env = {
   controller?: DialogController
   // Set for portaled variants.
   container?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one dialog per card.

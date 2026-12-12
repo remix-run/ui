@@ -1,0 +1,30 @@
+--- a/dist/runtime/vdom.js
++++ b/dist/runtime/vdom.js
+@@ -82,7 +82,7 @@
+         if (signal === undefined && tasks.some((task) => task.length >= 1)) {
+             renderController ??= new AbortController();
+         }
+-        let resolved = signal ?? renderController?.signal ?? (sharedAbortedSignal ??= AbortSignal.abort());
++        let resolved = signal ?? renderController?.signal ?? sharedAbortedSignal;
+         return tasks.splice(0).map((task) => () => task(resolved));
+     }
+     return {
+@@ -120,7 +120,7 @@
+             connectedController?.abort();
+             renderController?.abort();
+             renderController = undefined;
+-            return dequeueTasks((sharedAbortedSignal ??= AbortSignal.abort()));
++            return dequeueTasks(sharedAbortedSignal);
+         },
+         setScheduleUpdate(queue, vnode, domParent) {
+             updateQueue = queue;
+@@ -134,7 +134,8 @@
+ // Shared empty result and aborted signal so the common no-task removal path
+ // (large subtree teardowns dispose many components at once) allocates nothing.
+ const EMPTY_TASKS = [];
+-let sharedAbortedSignal;
++// Creating this on first unmount retains that component through the error stack.
++const sharedAbortedSignal = AbortSignal.abort();
+ function syncProps(target, next) {
+     for (let key in target) {
+         if (!Object.hasOwn(next, key)) {

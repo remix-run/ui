@@ -1,12 +1,10 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import { expect, test } from "../fixtures"
 
 // Opens every kitchen sink variant. The page is for manual testing, so this
 // only proves every variant renders, positions and closes without errors.
 test("every kitchen sink variant opens", async ({ page, framework }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(90_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))

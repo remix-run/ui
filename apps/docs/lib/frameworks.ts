@@ -6,6 +6,13 @@ const frameworks = {
     ext: "tsx",
     lang: "tsx",
   },
+  remix: {
+    label: "Remix",
+    short: "Remix",
+    example: "remix",
+    ext: "tsx",
+    lang: "tsx",
+  },
   vue: { label: "Vue", short: "Vue", example: "vue", ext: "vue", lang: "vue" },
   svelte: {
     label: "Svelte",

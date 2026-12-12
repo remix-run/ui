@@ -26,6 +26,15 @@ npm add @ui-sdk/core @ui-sdk/react
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```bash
+npm add @ui-sdk/core @ui-sdk/remix @remix-run/component
+```
+
+Use the [Remix JSX runtime](/docs/remix/installation) in your TypeScript config.
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```bash
@@ -115,6 +124,33 @@ function MessageReactions() {
       <Reaction value="laugh">😂</Reaction>
       <Reaction value="celebrate">🎉</Reaction>
     </Reactions>
+  )
+}
+
+export { MessageReactions }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Create a factory from the primitive. Call it during setup, then apply each part to an element with `mix`. The render function returns the markup.
+
+```tsx title="components/message-reactions.tsx"
+import type { Handle } from "@remix-run/component"
+import { createPrimitiveFactory } from "@ui-sdk/remix/primitive"
+import { reactions } from "../lib/reactions"
+
+const createReactions = createPrimitiveFactory(reactions)
+
+function MessageReactions(handle: Handle) {
+  const bar = createReactions(handle)
+  return () => (
+    <div mix={bar.mix.root()}>
+      <button mix={bar.mix.reaction({ value: "thumbs-up" })}>👍</button>
+      <button mix={bar.mix.reaction({ value: "heart" })}>❤️</button>
+      <button mix={bar.mix.reaction({ value: "laugh" })}>😂</button>
+      <button mix={bar.mix.reaction({ value: "celebrate" })}>🎉</button>
+    </div>
   )
 }
 
@@ -489,6 +525,45 @@ function MessageReactions() {
         🎉
       </Reaction>
     </Reactions>
+  )
+}
+
+export { MessageReactions }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx title="components/message-reactions.tsx"
+import type { Handle } from "@remix-run/component"
+import { createPrimitiveFactory } from "@ui-sdk/remix/primitive"
+import { reactions } from "../lib/reactions"
+
+const createReactions = createPrimitiveFactory(reactions)
+
+function MessageReactions(handle: Handle) {
+  const bar = createReactions(handle)
+  return () => (
+    <div aria-label="Reactions" mix={bar.mix.root()}>
+      <button
+        aria-label="Thumbs up"
+        mix={bar.mix.reaction({ value: "thumbs-up" })}
+      >
+        👍
+      </button>
+      <button aria-label="Heart" mix={bar.mix.reaction({ value: "heart" })}>
+        ❤️
+      </button>
+      <button aria-label="Laugh" mix={bar.mix.reaction({ value: "laugh" })}>
+        😂
+      </button>
+      <button
+        aria-label="Celebrate"
+        mix={bar.mix.reaction({ value: "celebrate" })}
+      >
+        🎉
+      </button>
+    </div>
   )
 }
 

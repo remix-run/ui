@@ -1,9 +1,54 @@
 import { dialog as dialogPrimitive } from "@ui-sdk/core/dialog"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(dialogPrimitive)
+/**
+ * Open a focused task over the page.
+ * @experimental
+ */
+const createDialog = /* @__PURE__ */ createPrimitiveFactory(dialogPrimitive)
 
-export const { Context, trigger, backdrop, content, title, description, close, shortcut, viewport, Present, State, useHandle } = parts
-
-export { confirm, createAlertDialogController, createConfirm, createDialogController, dialogPreset } from "@ui-sdk/core/dialog"
-export type * from "@ui-sdk/core/dialog"
+export { createDialog }
+export { createDialogController, dialogPreset } from "@ui-sdk/core/dialog"
+export type {
+  AlertDialogBackdropState,
+  AlertDialogCloseActionDetails,
+  AlertDialogCloseProps,
+  AlertDialogCloseState,
+  AlertDialogContentProps,
+  AlertDialogContentState,
+  AlertDialogController,
+  AlertDialogOpenChangeReason,
+  AlertDialogOptions,
+  AlertDialogPayloadChangeReason,
+  AlertDialogPrimitive,
+  AlertDialogShortcutProps,
+  AlertDialogShortcutState,
+  AlertDialogTriggerProps,
+  AlertDialogTriggerState,
+  ConfirmEntry,
+  ConfirmOptions,
+  DialogApi,
+  DialogBackdropState,
+  DialogCloseActionDetails,
+  DialogCloseProps,
+  DialogCloseState,
+  DialogContentProps,
+  DialogContentState,
+  DialogController,
+  DialogDismissAttemptDetails,
+  DialogDismissReason,
+  DialogFinalFocus,
+  DialogInitialFocus,
+  DialogOpenChangeDetails,
+  DialogOpenChangeReason,
+  DialogOptions,
+  DialogPayloadChangeReason,
+  DialogPrimitive,
+  DialogSharedOptions,
+  DialogShortcutProps,
+  DialogShortcutState,
+  DialogTriggerProps,
+  DialogTriggerState,
+  DialogViewportProps,
+  DialogViewportState,
+} from "@ui-sdk/core/dialog"

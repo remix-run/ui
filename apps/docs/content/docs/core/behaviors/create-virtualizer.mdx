@@ -232,6 +232,22 @@ Then render that text through `findableText`, one empty element per piece, from 
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import { ref } from "@remix-run/component"
+
+const text = (part: number) =>
+  ref((el: HTMLSpanElement, signal) => {
+    const unbind = virtual.findableText(item.index, el, part)
+    signal.addEventListener("abort", unbind, { once: true })
+  })
+
+<span mix={text(0)} />
+<span mix={text(1)} />
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue

@@ -1,9 +1,48 @@
 import { autocomplete as autocompletePrimitive } from "@ui-sdk/core/autocomplete"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(autocompletePrimitive)
+/**
+ * Suggest text while someone types, without limiting what they can enter.
+ * @experimental
+ */
+const createAutocomplete = /* @__PURE__ */ createPrimitiveFactory(
+  autocompletePrimitive
+)
 
-export const { Context, label, input, trigger, clear, content, viewport, header, list, item, itemText, itemIcon, group, groupLabel, separator, empty, status, arrow, Present, State, useHandle } = parts
-
+export { createAutocomplete }
 export { createAutocompleteController } from "@ui-sdk/core/autocomplete"
-export type * from "@ui-sdk/core/autocomplete"
+export type {
+  AutocompleteApi,
+  AutocompleteArrowState,
+  AutocompleteChangeOptions,
+  AutocompleteClearProps,
+  AutocompleteClearState,
+  AutocompleteContentProps,
+  AutocompleteContentState,
+  AutocompleteController,
+  AutocompleteDismissReason,
+  AutocompleteEmptyState,
+  AutocompleteInputState,
+  AutocompleteItemIconProps,
+  AutocompleteItemIconState,
+  AutocompleteItemProps,
+  AutocompleteItemState,
+  AutocompleteItemTextState,
+  AutocompleteOpenChangeReason,
+  AutocompleteOptions,
+  AutocompletePrimitive,
+  AutocompleteStatusState,
+  AutocompleteSubmitDetails,
+  AutocompleteTriggerState,
+  AutocompleteValueChangeDetails,
+  AutocompleteValueChangeReason,
+  ListAnnouncement,
+  ListData,
+  ListFilter,
+  ListGroup,
+  ListHighlightDetails,
+  ListItem,
+  ListSeparator,
+  MatchSegment,
+  SearchFilter,
+} from "@ui-sdk/core/autocomplete"

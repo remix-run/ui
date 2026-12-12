@@ -24,8 +24,10 @@ test.describe("custom rendering", () => {
 
   test("class names follow the part's state", async ({ page, framework }) => {
     test.skip(
-      !framework.startsWith("react") && !framework.startsWith("solid"),
-      "Class functions are React and Solid only. Vue uses slot state."
+      framework !== "remix" &&
+        !framework.startsWith("react") &&
+        !framework.startsWith("solid"),
+      "This fixture reads state for its class."
     )
     const box = page.getByRole("textbox", { name: "Class from state" })
     await expect(box).toHaveClass(/is-empty/)

@@ -1,9 +1,25 @@
 import { radioGroup as radioGroupPrimitive } from "@ui-sdk/core/radio"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(radioGroupPrimitive)
+/**
+ * Choose one option, move the selection with arrow keys, and submit it with a form.
+ * @experimental
+ */
+const createRadioGroup =
+  /* @__PURE__ */ createPrimitiveFactory(radioGroupPrimitive)
 
-export const { Context, group, root, input, indicator, Present, State, useHandle } = parts
-
+export { createRadioGroup }
 export { createRadioGroupController } from "@ui-sdk/core/radio"
-export type * from "@ui-sdk/core/radio"
+export type {
+  RadioGroupApi,
+  RadioGroupChangeOptions,
+  RadioGroupController,
+  RadioGroupOptions,
+  RadioGroupPrimitive,
+  RadioGroupState,
+  RadioGroupValueChangeReason,
+  RadioIndicatorProps,
+  RadioIndicatorState,
+  RadioProps,
+  RadioState,
+} from "@ui-sdk/core/radio"

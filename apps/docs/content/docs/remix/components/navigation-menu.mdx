@@ -1,0 +1,379 @@
+---
+title: Navigation Menu
+description: Groups site links into panels that open from a row of triggers.
+---
+
+Use a Navigation Menu for a site's main links, grouped into panels that open from a row of triggers. For a list of actions, use a [Menu](./menu).
+
+<ComponentExample
+  name="navigation-menu/basic"
+  caption="Open each section, then use Tab or the arrow keys to move through its links."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createNavigationMenu` from `@ui-sdk/remix/navigation-menu`. Call it once in setup with the component handle and the options below.
+
+### Open a Panel From Another Control
+
+Keep a controller in setup. Call `controller.setValue("products")` to open the Products panel. Set `closeOnSelect: false` if your route changes in place and the panel should stay open.
+
+```ts
+const controller = createNavigationMenuController()
+const navigation = createNavigationMenu(handle, {
+  controller,
+  delay: 120,
+  closeDelay: 200,
+  closeOnSelect: false,
+  onChange: () => handle.update(),
+})
+```
+
+The two delays set how many milliseconds hover waits before opening and closing. Pass the panel's position to its content part. Use `hiddenUntilFound` when browser Find should be able to reveal text in a closed panel. Render such a panel even while its trigger is closed.
+
+```ts
+const products = {
+  value: "products",
+  side: "bottom",
+  align: "start",
+  anchor: "#site-navigation",
+  collisionPadding: 16,
+  hiddenUntilFound: true,
+} as const
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the navigation menu in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && navigation.content(products).present && (
+    <Portal container={container}>
+      <div mix={navigation.mix.content(products)}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Link Component
+
+<ComponentExample
+  name="navigation-menu/link-component"
+  caption="Choose a link to update the current page without reloading the example."
+/>
+
+### Vertical
+
+<ComponentExample
+  name="navigation-menu/vertical"
+  caption="Use Up and Down between the sidebar items, then open a panel beside its trigger."
+/>
+
+### Click Only
+
+<ComponentExample
+  name="navigation-menu/click-only"
+  caption="Click a trigger to open it. Moving the pointer between triggers does not open another panel."
+/>
+
+### Nested
+
+<ComponentExample
+  name="navigation-menu/nested"
+  caption="Open Components, then open Overlays or Forms. Escape closes the inner panel first."
+/>
+
+### Animation
+
+<ComponentExample
+  name="navigation-menu/animation"
+  caption="Switch between Guides and Components to see the viewport resize and the panels slide."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="navigation-menu/custom-rendering"
+  caption="Open Guides to see its render state, then compare the current link and disabled trigger."
+/>
+
+## Styling
+
+Parts are unstyled. Style them through the attributes they render, which are the same in every framework. Each part has a `data-slot`, such as `navigation-menu-trigger`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### Contents in the Viewport
+
+The viewport is one popup that holds whichever content is open. For it to take that content's size:
+
+- Place contents at the viewport's corner, with their own width: `position: absolute; top: 0; inset-inline-start: 0`, and a width like `400px` or `max-content`. Contents of different widths make the viewport resize as it switches.
+- Put padding on the contents, not the viewport. `--viewport-width` and `--viewport-height` are the open content's size plus the viewport's own border.
+- Size the viewport with those variables and clip it, so contents sliding in and out stay inside.
+- Copy `--available-height` to an inheriting variable such as `--panel-height`, then use it to cap the content and let long panels scroll. The positioning variables themselves do not inherit.
+
+In plain CSS:
+
+```css
+[data-slot="navigation-menu-viewport"] {
+  --panel-height: var(--available-height);
+  width: var(--viewport-width);
+  height: var(--viewport-height);
+  overflow: hidden;
+  transition:
+    width 200ms,
+    height 200ms,
+    left 200ms,
+    top 200ms,
+    opacity 200ms;
+}
+
+[data-slot="navigation-menu-viewport"] > [data-slot="navigation-menu-content"] {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  max-height: var(--available-height, var(--panel-height));
+  overflow-y: auto;
+}
+
+[data-slot="navigation-menu-content"][data-motion="from-end"][data-starting-style],
+[data-slot="navigation-menu-content"][data-motion="to-end"][data-ending-style] {
+  translate: 48px 0;
+}
+
+[data-slot="navigation-menu-content"][data-motion="from-start"][data-starting-style],
+[data-slot="navigation-menu-content"][data-motion="to-start"][data-ending-style] {
+  translate: -48px 0;
+}
+
+[data-slot="navigation-menu-content"]:dir(
+    rtl
+  )[data-motion="from-end"][data-starting-style],
+[data-slot="navigation-menu-content"]:dir(
+    rtl
+  )[data-motion="to-end"][data-ending-style] {
+  translate: -48px 0;
+}
+
+[data-slot="navigation-menu-content"]:dir(
+    rtl
+  )[data-motion="from-start"][data-starting-style],
+[data-slot="navigation-menu-content"]:dir(
+    rtl
+  )[data-motion="to-start"][data-ending-style] {
+  translate: 48px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="navigation-menu-viewport"],
+  [data-slot="navigation-menu-content"] {
+    transition: none;
+  }
+}
+```
+
+### NavigationMenuContent [#styling-navigationmenucontent]
+
+<CssVariables component="navigation-menu" part="content" />
+
+### NavigationMenuViewport [#styling-navigationmenuviewport]
+
+<CssVariables component="navigation-menu" part="viewport" />
+
+### NavigationMenuIndicator [#styling-navigationmenuindicator]
+
+<CssVariables component="navigation-menu" part="indicator" />
+
+## Data Attributes
+
+### NavigationMenu [#data-attributes-navigationmenu]
+
+<DataAttributes component="navigation-menu" part="root" />
+
+### NavigationMenuList [#data-attributes-navigationmenulist]
+
+<DataAttributes component="navigation-menu" part="list" />
+
+### NavigationMenuItem [#data-attributes-navigationmenuitem]
+
+<DataAttributes component="navigation-menu" part="item" />
+
+### NavigationMenuTrigger [#data-attributes-navigationmenutrigger]
+
+<DataAttributes component="navigation-menu" part="trigger" />
+
+### NavigationMenuContent [#data-attributes-navigationmenucontent]
+
+<DataAttributes component="navigation-menu" part="content" />
+
+### NavigationMenuLink [#data-attributes-navigationmenulink]
+
+<DataAttributes component="navigation-menu" part="link" />
+
+### NavigationMenuLinkIcon [#data-attributes-navigationmenulinkicon]
+
+<DataAttributes component="navigation-menu" part="link-icon" />
+
+### NavigationMenuViewport [#data-attributes-navigationmenuviewport]
+
+<DataAttributes component="navigation-menu" part="viewport" />
+
+### NavigationMenuIndicator [#data-attributes-navigationmenuindicator]
+
+<DataAttributes component="navigation-menu" part="indicator" />
+
+## API Reference
+
+### NavigationMenuOptions
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuOptions"
+/>
+
+### NavigationMenuItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuItemProps"
+/>
+
+### NavigationMenuTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuTriggerProps"
+/>
+
+### NavigationMenuContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuContentProps"
+/>
+
+### NavigationMenuLinkProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuLinkProps"
+/>
+
+### NavigationMenuLinkIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuLinkIconProps"
+/>
+
+### NavigationMenuViewportProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuViewportProps"
+/>
+
+### NavigationMenuIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuIndicatorProps"
+/>
+
+### NavigationMenuState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuState"
+/>
+
+### NavigationMenuListState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuListState"
+/>
+
+### NavigationMenuItemState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuItemState"
+/>
+
+### NavigationMenuTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuTriggerState"
+/>
+
+### NavigationMenuContentState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuContentState"
+/>
+
+### NavigationMenuLinkState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuLinkState"
+/>
+
+### NavigationMenuLinkIconState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuLinkIconState"
+/>
+
+### NavigationMenuViewportState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuViewportState"
+/>
+
+### NavigationMenuIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuIndicatorState"
+/>
+
+### NavigationMenuValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuValueChangeReason"
+/>
+
+### NavigationMenuController
+
+<ControllerTable
+  path="../../packages/core/src/components/navigation-menu/navigation-menu.ts"
+  name="NavigationMenuController"
+/>
+
+## Keyboard
+
+Tab moves through the triggers and top-level links in order, like any links on a page. Enter or Space on a trigger opens its panel and leaves focus on the trigger, and Tab from an open trigger moves into its panel, wherever the panel renders. Tab past the panel's last link moves on to the next item, and Shift+Tab from its first link returns to the trigger. Escape closes the panel and returns focus to its trigger, and focus leaving the navigation closes it.
+
+The arrow keys add to Tab, as the pattern allows: Left and Right move between the top-level items (Up and Down in a vertical menu), Home and End go to the first and last, Down (the inline end in a vertical menu) opens a trigger's panel and moves into it, and in a panel Up and Down, or Left and Right, move between the links and Home and End go to the first and last. Nothing wraps, and keys pressed with a modifier, like Alt+Left for Back, are left to the browser.
+
+Touch screens have no hover: a tap on a trigger opens its panel and another tap closes it.
+
+## Tested Behavior
+
+<SpecList spec="navigation-menu" />
+
+<SpecList spec="navigation-menu.enhancements" />
+
+<SpecList spec="navigation-menu.sr" />

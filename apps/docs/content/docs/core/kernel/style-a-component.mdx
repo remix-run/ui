@@ -50,6 +50,18 @@ With Tailwind, use the attribute as a variant:
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+<button
+  mix={copy.mix.root()}
+  class="data-copied:bg-neutral-900 data-copied:text-white"
+>
+  {copy.state.copied ? "Copied" : "Copy"}
+</button>
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue

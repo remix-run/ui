@@ -1,7 +1,18 @@
 import { avatar as avatarPrimitive } from "@ui-sdk/core/avatar"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(avatarPrimitive)
+/**
+ * Show an image with a fallback while it loads or if it fails.
+ * @experimental
+ */
+const createAvatar = /* @__PURE__ */ createPrimitiveFactory(avatarPrimitive)
 
-export const { Context, root, image, fallback, Present, State, useHandle } = parts
-export type * from "@ui-sdk/core/avatar"
+export { createAvatar }
+export type {
+  AvatarFallbackProps,
+  AvatarLoadingStatus,
+  AvatarLoadingStatusChangeReason,
+  AvatarOptions,
+  AvatarPrimitive,
+  AvatarState,
+} from "@ui-sdk/core/avatar"

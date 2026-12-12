@@ -1,0 +1,253 @@
+---
+title: Accordion
+description: Show and hide sections of content from their headings.
+---
+
+Use an Accordion for content people can explore one section at a time, such as answers, settings, or a course outline. Each heading is a button that opens its panel.
+
+<ComponentExample
+  name="accordion/basic"
+  caption="Press “What is your return policy?”. Its answer opens and the shipping answer closes. Press the same heading again to close it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createAccordion` from `@ui-sdk/remix/accordion`. Call it once in setup with the component handle and the options below.
+
+Wait until the panel finishes opening before scrolling it into view.
+
+```ts
+const item = accordion.mix.item({
+  value: "shipping",
+  onOpenChangeComplete: (open) => {
+    if (open) shipping.scrollIntoView({ block: "nearest" })
+  },
+})
+```
+
+## Examples
+
+### Multiple
+
+<ComponentExample
+  name="accordion/multiple"
+  caption="Open Privacy and security. Notification settings stays open; close either section independently."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="accordion/disabled"
+  caption="Tab to Premium feature information. It stays focusable, and pressing it leaves its panel closed. Try “How do I update my email address?” instead."
+/>
+
+### Collapsible
+
+<ComponentExample
+  name="accordion/collapsible"
+  caption="Open Timeline, then press it again. It stays open until you choose another heading."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="accordion/controlled"
+  caption="Press Security to open it, then press it again. Cancel the confirmation and Security stays open; accept it and the section closes."
+/>
+
+### Keep Mounted
+
+<ComponentExample
+  name="accordion/keep-mounted"
+  caption="Write a message, switch to Formatting, then return to Reply to this thread. Your draft is still there."
+/>
+
+### Find in Page
+
+<ComponentExample
+  name="accordion/find-in-page"
+  caption="Use your browser’s Find command to search for “pineapple”. The closed “Which fruit do you stock?” panel opens to reveal the match."
+/>
+
+<ComponentExample
+  name="accordion/deep-link"
+  caption="Press Jump to the refund timeline. The closed Refunds panel opens and the browser moves to the linked paragraph."
+/>
+
+### Animation
+
+<ComponentExample
+  name="accordion/animation"
+  caption="Open or close an item. Its panel animates its height."
+/>
+
+### Expand All
+
+<ComponentExample
+  name="accordion/expand-all"
+  caption="Press Expand all or Collapse all. Open an individual week near the bottom to scroll it into view after its panel opens."
+/>
+
+### Nested
+
+<ComponentExample
+  name="accordion/nested"
+  caption="Open Billing, then Invoices inside it. The inner accordion changes without closing Billing."
+/>
+
+### FAQ Search
+
+<ComponentExample
+  name="accordion/search"
+  caption="Search for “refund” to show and open matching answers. Try “zzz” for the empty result, then clear the search to restore all questions."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="accordion/render"
+  caption="Each step is an h4 with its number and a Show or Hide hint that follows its open state. Open Import the parts to see it update."
+/>
+
+## Styling
+
+Style the parts with the attributes below. This turns the chevron as its panel opens, mirrors it in right to left with `:dir(rtl)`, and dims disabled triggers:
+
+<StyleTabs>
+
+```css
+[data-slot="accordion-trigger"] {
+  & > svg {
+    rotate: -90deg;
+
+    &:dir(rtl) {
+      rotate: 90deg;
+    }
+  }
+
+  &[data-open] > svg {
+    rotate: 0deg;
+  }
+
+  &[data-disabled] {
+    color: gray;
+  }
+}
+```
+
+```tsx
+<button
+  mix={accordion.mix.trigger({ value: "shipping" })}
+  class="data-disabled:text-gray-500 [&>svg]:-rotate-90 rtl:[&>svg]:rotate-90 data-open:[&>svg]:rotate-0"
+/>
+```
+
+</StyleTabs>
+
+### AccordionPanel [#styling-accordionpanel]
+
+<CssVariables component="accordion" part="panel" />
+
+## Data Attributes
+
+### Accordion [#data-attributes-accordion]
+
+<DataAttributes component="accordion" part="root" />
+
+### AccordionItem [#data-attributes-accordionitem]
+
+<DataAttributes component="accordion" part="item" />
+
+### AccordionHeader [#data-attributes-accordionheader]
+
+<DataAttributes component="accordion" part="header" />
+
+### AccordionTrigger [#data-attributes-accordiontrigger]
+
+<DataAttributes component="accordion" part="trigger" />
+
+### AccordionPanel [#data-attributes-accordionpanel]
+
+<DataAttributes component="accordion" part="panel" />
+
+## API Reference
+
+### AccordionOptions
+
+<TypeTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionOptions"
+/>
+
+### AccordionItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionItemProps"
+/>
+
+### AccordionTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionTriggerProps"
+/>
+
+### AccordionPanelProps
+
+<TypeTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionPanelProps"
+/>
+
+### AccordionState
+
+<StateTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionState"
+/>
+
+### AccordionItemState
+
+<StateTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionItemState"
+/>
+
+### AccordionValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionValueChangeReason"
+/>
+
+### AccordionController
+
+<ControllerTable
+  path="../../packages/core/src/components/accordion/accordion.ts"
+  name="AccordionController"
+/>
+
+## Tested Behavior
+
+<SpecList
+  spec="accordion"
+  only={[
+    "expanding and collapsing",
+    "multiple",
+    "disabled",
+    "keyboard",
+    "structure",
+    "mounting",
+  ]}
+/>
+
+<SpecList spec="accordion.enhancements" />
+
+<SpecList spec="accordion.sr" />

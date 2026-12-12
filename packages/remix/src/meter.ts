@@ -1,7 +1,18 @@
 import { meter as meterPrimitive } from "@ui-sdk/core/meter"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(meterPrimitive)
+/**
+ * Show a measurement within a known range, such as storage used or an account quota.
+ * @experimental
+ */
+const createMeter = /* @__PURE__ */ createPrimitiveFactory(meterPrimitive)
 
-export const { Context, root, track, indicator, label, value, Present, State, useHandle } = parts
-export type * from "@ui-sdk/core/meter"
+export { createMeter }
+export type {
+  MeterLabelDetails,
+  MeterOptions,
+  MeterPrimitive,
+  MeterState,
+  MeterValueState,
+  NumberFormat,
+} from "@ui-sdk/core/meter"

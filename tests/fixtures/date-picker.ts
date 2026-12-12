@@ -47,7 +47,10 @@ function datePickerOptions() {
     minDays: number("minDays"),
     maxDays: number("maxDays"),
     lang: string("lang"),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
   }
 }
 

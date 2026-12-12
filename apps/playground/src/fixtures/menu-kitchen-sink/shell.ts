@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import { createMenuController, type MenuController } from "@ui-sdk/core/menu"
 import "./styles.css"
 import type { Variant } from "./variants"
@@ -8,14 +9,6 @@ type Env = {
   controller?: MenuController
   // Set for portaled variants.
   container?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one menu per card.

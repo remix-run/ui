@@ -1,0 +1,213 @@
+---
+title: Waterfall
+description: Show a trace or a page's requests as bars on a shared time axis, with spans that expand to show what they started.
+---
+
+Use a Waterfall for anything with a start and a duration that nests: a browser's network requests, an OpenTelemetry trace, the steps of a build. Each span is a row with its own bar, placed on one time axis, and screen reader and keyboard users get a treegrid they can walk span by span.
+
+<ComponentExample
+  name="waterfall/network"
+  caption="Use the arrow keys to move between requests. Press Right to move into a row's cells, where each bar reads out when its request starts and how long it takes."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createWaterfall` from `@ui-sdk/remix/waterfall`. Call it once in setup with the component handle and the options below.
+
+Preview the highlighted request and keep the selected requests in the details pane.
+
+```ts
+const trace = createWaterfall(handle, {
+  items: requests,
+  onValueChange: (selection) => showDetails(selection),
+  onExpandedChange: (ids) => saveOpenGroups(ids),
+  onHighlight: (id) => previewRequest(id),
+})
+```
+
+## Examples
+
+### Nested Spans
+
+<ComponentExample
+  name="waterfall/trace"
+  caption="Expand payments.charge with Right, then press Enter on gateway.capture. The console logs the selected span. Collapse All closes every span."
+/>
+
+### Zoom
+
+<ComponentExample
+  name="waterfall/zoom"
+  caption="Press Zoom In twice. The axis shows smaller steps, and the metrics span stretches past the edges."
+/>
+
+### Large Traces
+
+<ComponentExample
+  name="waterfall/virtualized"
+  caption="Press End to focus job 2000, or Page Down to move a page at a time. The trace has 10,000 spans, but only nearby rows render."
+/>
+
+## Styling
+
+Style a row's state from its `data-selected`, `data-expanded`, `data-branch` and `data-level`, which its header, indicator, cells and bar carry too. Focus moves between rows and cells, so style a focused one with `:focus-visible`. Indent a row's header with `--waterfall-level`, and place its bar with `--waterfall-start` and `--waterfall-size`.
+
+Each part has a `data-slot`, such as `waterfall-row`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### WaterfallTick [#styling-waterfalltick]
+
+<CssVariables component="waterfall" part="tick" />
+
+### WaterfallMark [#styling-waterfallmark]
+
+<CssVariables component="waterfall" part="mark" />
+
+### WaterfallRow [#styling-waterfallrow]
+
+<CssVariables component="waterfall" part="row" />
+
+## Data Attributes
+
+### WaterfallMark [#data-attributes-waterfallmark]
+
+<DataAttributes component="waterfall" part="mark" />
+
+### WaterfallRow [#data-attributes-waterfallrow]
+
+<DataAttributes component="waterfall" part="row" />
+
+### WaterfallRowHeader [#data-attributes-waterfallrowheader]
+
+<DataAttributes component="waterfall" part="row-header" />
+
+### WaterfallIndicator [#data-attributes-waterfallindicator]
+
+<DataAttributes component="waterfall" part="indicator" />
+
+### WaterfallCell [#data-attributes-waterfallcell]
+
+<DataAttributes component="waterfall" part="cell" />
+
+### WaterfallBar [#data-attributes-waterfallbar]
+
+<DataAttributes component="waterfall" part="bar" />
+
+## API Reference
+
+### WaterfallOptions
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallOptions"
+/>
+
+### WaterfallAxisProps
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallAxisProps"
+/>
+
+### WaterfallTimeProps
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallTimeProps"
+/>
+
+### WaterfallRowProps
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallRowProps"
+/>
+
+### WaterfallDataItem
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallDataItem"
+/>
+
+### WaterfallDataRow
+
+<TypeTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallDataRow"
+/>
+
+### WaterfallState
+
+<StateTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallState"
+/>
+
+### WaterfallAxisState
+
+<StateTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallAxisState"
+/>
+
+### WaterfallTimeState
+
+<StateTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallTimeState"
+/>
+
+### WaterfallRowState
+
+<StateTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallRowState"
+/>
+
+### WaterfallExpandedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallExpandedChangeReason"
+/>
+
+### WaterfallValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallValueChangeReason"
+/>
+
+### WaterfallController
+
+<ControllerTable
+  path="../../packages/core/src/components/waterfall/waterfall.ts"
+  name="WaterfallController"
+/>
+
+## Keyboard
+
+The waterfall has one tab stop. Tab enters at the selected row, or the first row, then returns to the row or cell focused last.
+
+| Key                  | Action                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Down / Up Arrow      | Focus the next or previous row. In a cell, keep the column.                             |
+| Right Arrow          | On a row, expand it, or move into its first cell. In a cell, move right.                |
+| Left Arrow           | In a cell, move left, then back to the row. On a row, collapse it, or focus its parent. |
+| Home / End           | Focus the first or last row. In a cell, the row's first or last cell.                   |
+| Ctrl+Home / Ctrl+End | Focus the first or last row, keeping the column.                                        |
+| Page Up / Page Down  | Move a page of rows.                                                                    |
+| Enter / Space        | Select the row.                                                                         |
+| Typing               | Focus the next row whose label starts with that text.                                   |
+
+Command replaces Ctrl on a Mac. In right-to-left text, Left and Right swap.
+
+## Tested Behavior
+
+<SpecList spec="waterfall" />

@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "../fixtures"
 
@@ -25,10 +26,7 @@ async function expectClosed(page: Page, label: string) {
 }
 
 test("every kitchen sink variant opens", async ({ page, framework, tab }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))

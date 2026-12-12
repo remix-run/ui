@@ -1,0 +1,32 @@
+---
+title: State and Events
+description: Choose who owns a value and when Remix should render again.
+---
+
+Use `defaultValue` for the initial selection. The behavior then owns it. Use `onValueChange` to respond to a change. The second argument explains why it changed and lets you cancel it.
+
+```tsx
+const tabs = createTabs(handle, {
+  defaultValue: "draft",
+  onValueChange(next, details) {
+    if (next !== "draft" && hasUnsavedChanges()) {
+      details.cancel()
+    }
+  },
+})
+```
+
+## Control a Value
+
+Pass `value` when the app owns the selection. On a change, send the new options back to the instance. Keep its ID and the other options, including the callback.
+
+<ComponentExample
+  name="tabs/controlled"
+  caption="Choose a folder, then press Show Sent Mail. Both changes go through the same callback."
+/>
+
+## Update the Markup
+
+A mixin updates its own attributes. Use `onPresent: () => handle.update()` when render checks whether to include a part, and `onChange` when it reads other state. Avoid calling `handle.update()` while rendering. Apply changed options from the event that changed them.
+
+A child with a shorter lifetime can use `tabs.on(handle, { change: () => handle.update() })`. The listener stops when the child leaves. Call the returned function to stop it sooner.

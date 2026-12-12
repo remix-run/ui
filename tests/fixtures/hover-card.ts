@@ -22,7 +22,10 @@ function hoverCardOptions() {
     delay: number("delay") ?? 100,
     closeDelay: number("closeDelay") ?? 100,
     ...(params.has("open") && { defaultOpen: true }),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
   }
 }
 

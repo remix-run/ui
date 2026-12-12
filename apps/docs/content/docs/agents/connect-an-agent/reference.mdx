@@ -20,6 +20,15 @@ const agent = createAgent()
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { createAgent } from "@ui-sdk/remix/agent"
+
+const agent = createAgent()
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts
@@ -339,6 +348,17 @@ Registers the three tools with `document.modelContext.registerTool` when the bro
 
 ```ts
 import { registerTools } from "@ui-sdk/react/agent"
+
+const unregister = registerTools(agent, {
+  allow: (step) => step.action !== "press" || confirm(`Press ${step.args[0]}?`),
+})
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { registerTools } from "@ui-sdk/remix/agent"
 
 const unregister = registerTools(agent, {
   allow: (step) => step.action !== "press" || confirm(`Press ${step.args[0]}?`),

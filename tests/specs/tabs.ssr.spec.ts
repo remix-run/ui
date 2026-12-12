@@ -92,3 +92,31 @@ test("the indicator gets data-visible only once it has a position", async ({
   )
   expect(await hydrationErrors(page)).toEqual([])
 })
+
+test("hydration keeps the selected tab, its id and its panel", async ({
+  page,
+  framework,
+  open,
+}) => {
+  test.skip(framework !== "remix-ssr", "Requires manual tab hydration.")
+  await open("tabs", { hydrate: "manual" })
+  const result = await page.evaluate(async () => {
+    const tab = document.querySelector('[role="tab"][aria-selected="true"]')!
+    const id = tab.id
+    const panel = document.querySelector('[role="tabpanel"]')!
+    await (window as unknown as { hydrate: () => Promise<void> }).hydrate()
+    return {
+      tab: !!id && document.getElementById(id) === tab,
+      panel:
+        !!panel &&
+        document.getElementById(tab.getAttribute("aria-controls")!) === panel,
+      label: panel?.getAttribute("aria-labelledby"),
+      id,
+    }
+  })
+  expect(result.tab).toBe(true)
+  expect(result.panel).toBe(true)
+  expect(result.label).toBe(result.id)
+  await tabNamed(page, "Password").click()
+  await expect(panelNamed(page, "Password")).toBeVisible()
+})

@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import { expect, test } from "../fixtures"
 
 // Types into every OTP input kitchen sink variant and checks the code it
@@ -8,10 +9,7 @@ test("every OTP input kitchen sink variant takes a code", async ({
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
@@ -111,10 +109,7 @@ test("a controlled OTP input keeps the caret where a character was deleted or ty
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   await page.goto(`/?fixture=otp-input-kitchen-sink&framework=${framework}`)
   await page.locator("body[data-mounted]").waitFor({ state: "attached" })
   const input = page.locator('[data-variant="controlled"] input')
@@ -139,10 +134,7 @@ test("a partial code the owner rewrites, like into capitals, is still invalid", 
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   await page.goto(`/?fixture=otp-input-kitchen-sink&framework=${framework}`)
   await page.locator("body[data-mounted]").waitFor({ state: "attached" })
   const input = page.locator('[data-variant="controlled-uppercase"] input')

@@ -11,9 +11,10 @@ const frameworks = [
   "web-components",
   "svelte",
   "solid",
+  "remix",
   "angular",
 ]
-const folders = ["react", "vue", "web", "svelte", "solid", "angular"]
+const folders = ["remix", "react", "vue", "web", "svelte", "solid", "angular"]
 const examplesIn = (folder: string) =>
   readdirSync(path.join(root, folder)).map((file) => file.replace(/\.\w+$/, ""))
 const examples = examplesIn("react")
@@ -29,6 +30,7 @@ const triggers: Record<string, string | RegExp> = {
   checkboxes: "View",
   "radio-group": "Panel",
   "context-menu": /long-press here\s*$/i,
+  arrow: "Share",
   disabled: "Document",
   animation: "Animated",
   presentation: "Options",

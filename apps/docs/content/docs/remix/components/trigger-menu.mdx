@@ -1,0 +1,302 @@
+---
+title: Trigger Menu
+description: "Opens suggestions at the caret when you type a trigger such as @, /, or #."
+---
+
+A trigger menu suggests what to insert when someone types a trigger character, like `@` for people or `/` for commands. It opens at the caret, narrows as they type, and inserts the choice into the text.
+
+<ComponentExample
+  name="trigger-menu/demo"
+  caption="Type @, narrow the list with a name, and press Enter to insert the highlighted person."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTriggerMenu` from `@ui-sdk/remix/trigger-menu`. Call it once in setup with the component handle and the options below.
+
+### Track the Active Match
+
+Use `onOpenChange` to see which trigger opened the menu and why it wants to change. Use `onHighlight` when the highlighted row needs to scroll into view.
+
+```ts
+const menu = createTriggerMenu(handle, {
+  triggers: [{ char: "@", items: people }],
+  onOpenChange: (open, details) => {
+    recordVisibility(open, details.trigger, details.reason)
+  },
+  onHighlight: (_value, { index }) => {
+    if (index >= 0) scrollToRow(index)
+  },
+  onChange: () => handle.update(),
+})
+```
+
+## Examples
+
+### Triggers as Data
+
+<ComponentExample
+  name="trigger-menu/data"
+  caption="Type @ for people, / at the start for commands, or # to load channels."
+/>
+
+### Commands with Arguments
+
+<ComponentExample
+  name="trigger-menu/commands"
+  caption="Type /status, then press Tab to choose a status and an optional time, and Enter to finish. Choose /away to send it at once. The console logs each command."
+/>
+
+### Icons
+
+<ComponentExample
+  name="trigger-menu/icons"
+  caption="Type / to open the commands, then type re to narrow them. Each icon sits before its name, and filtering ignores it."
+/>
+
+### Loading Items
+
+<ComponentExample
+  name="trigger-menu/async"
+  caption="Type # and a channel name. The list says it's loading, and older results fade while newer ones load."
+/>
+
+### Virtualized
+
+<ComponentExample
+  name="trigger-menu/virtualized"
+  caption="Type # to list 10,000 issues, then press ArrowUp to wrap to Issue 10000. Type 42 to narrow the list. Only the nearby rows render."
+/>
+
+### Custom Items
+
+<ComponentExample
+  name="trigger-menu/custom-items"
+  caption="Type @ and the start of a first name to insert it, or choose Notify everyone here to insert @here. Deactivated people can't be chosen."
+/>
+
+### Input
+
+<ComponentExample
+  name="trigger-menu/input"
+  caption="Type @ in the empty task. Nothing is highlighted until you press ArrowDown, then Enter assigns the person."
+/>
+
+### Positioning
+
+<ComponentExample
+  name="trigger-menu/positioning"
+  caption="Type @ in the comment. The list opens above the field, lined up with its label."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="trigger-menu/controlled"
+  caption="Type @ and a name, press Escape, then Control+J to reopen the list. The console logs each callback with its reason."
+/>
+
+### Controller
+
+<ComponentExample
+  name="trigger-menu/controller"
+  caption="Press Mention and choose a person. The console logs why the list closed. Insert Date adds today's date at the caret."
+/>
+
+### Any Editor
+
+<ComponentExample
+  name="trigger-menu/editor"
+  caption="Type @ in the notes, a textarea connected through an editor adapter, and choose a person."
+/>
+
+## Styling
+
+Style the field, the popup and its items. The content shows `data-trigger`, so each trigger's list can look different, like commands in a monospace font. Items show `data-highlighted` and `data-disabled`, and `data-has-icon` when they hold a `TriggerMenuItemIcon`; the list shows `data-has-icons` while any item has one. `data-modality="keyboard"` on the content tells a keyboard highlight from a pointer one. Fade a loading list with `aria-busy`, and style the hint as ghost text: it's positioned at the caret for you.
+
+Each part has a `data-slot`, such as `trigger-menu-item`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+### TriggerMenuContent [#styling-triggermenucontent]
+
+<CssVariables component="trigger-menu" part="content" />
+
+## Data Attributes
+
+### TriggerMenuInput [#data-attributes-triggermenuinput]
+
+<DataAttributes component="trigger-menu" part="input" />
+
+### TriggerMenuContent [#data-attributes-triggermenucontent]
+
+<DataAttributes component="trigger-menu" part="content" />
+
+### TriggerMenuItem [#data-attributes-triggermenuitem]
+
+<DataAttributes component="trigger-menu" part="item" />
+
+### TriggerMenuEmpty [#data-attributes-triggermenuempty]
+
+<DataAttributes component="trigger-menu" part="empty" />
+
+### TriggerMenuItemIcon [#data-attributes-triggermenuitemicon]
+
+<DataAttributes component="trigger-menu" part="item-icon" />
+
+## API Reference
+
+### TextEditorAdapter
+
+<TypeTable
+  path="../../packages/core/src/foundation/text/text-editor.ts"
+  name="TextEditorAdapter"
+/>
+
+### TriggerMenuOptions
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuOptions"
+/>
+
+### TriggerDefinition
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerDefinition"
+/>
+
+### TriggerMenuDataItem
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuDataItem"
+/>
+
+### TriggerArgument
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerArgument"
+/>
+
+### TriggerMenuContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuContentProps"
+/>
+
+### TriggerMenuItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuItemProps"
+/>
+
+### TriggerMenuItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuItemIconProps"
+/>
+
+### TriggerMenuInputState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuInputState"
+/>
+
+### TriggerMenuContentState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuContentState"
+/>
+
+### TriggerMenuItemState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuItemState"
+/>
+
+### TriggerMenuItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuItemIconState"
+/>
+
+### TriggerMenuEmptyState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuEmptyState"
+/>
+
+### TriggerMenuStatusState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuStatusState"
+/>
+
+### TriggerMenuHintState
+
+<StateTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuHintState"
+/>
+
+### TriggerMenuOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuOpenChangeReason"
+/>
+
+### TriggerMenuDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuDismissReason"
+/>
+
+### TriggerMenuQueryChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuQueryChangeReason"
+/>
+
+### TriggerMenuController
+
+<ControllerTable
+  path="../../packages/core/src/components/trigger-menu/trigger-menu.ts"
+  name="TriggerMenuController"
+/>
+
+## Keyboard
+
+| Key                  | Does                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| ArrowDown, ArrowUp   | Moves the highlight while the list is open; the caret stays in the field                          |
+| Enter                | Chooses the highlighted item. In a command's arguments, finishes once only optional ones are left |
+| Tab                  | Chooses the highlighted item, or accepts an argument and moves to the next                        |
+| Escape               | Closes the list and dismisses the match, so typing on doesn't reopen it                           |
+| Control+Space        | Reopens a dismissed match with the caret in it; `shortcut` changes the key                        |
+| Backspace            | Past an argument's start, goes back to the previous argument                                      |
+| Command+Z, Control+Z | Undoes the insertion and brings back the query                                                    |
+
+## Tested Behavior
+
+<SpecList spec="trigger-menu" />
+
+<SpecList spec="trigger-menu.a11y" />

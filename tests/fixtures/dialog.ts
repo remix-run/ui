@@ -75,6 +75,7 @@ function dialogOptions() {
     }),
     ...(params.get("outside") === "false" && { closeOnOutsidePress: false }),
     ...(container &&
+      typeof document !== "undefined" &&
       !params.has("inline") && {
         container: document.getElementById(container),
       }),
@@ -84,7 +85,8 @@ function dialogOptions() {
 
 // ?nested-container renders the nested dialog into the body.
 function nestedDialogOptions() {
-  return new URLSearchParams(location.search).has("nested-container")
+  return typeof document !== "undefined" &&
+    new URLSearchParams(location.search).has("nested-container")
     ? { container: document.body }
     : {}
 }
@@ -95,7 +97,10 @@ function alertDialogOptions() {
   const container = params.get("container")
   return {
     ...(params.has("alert-open") && { defaultOpen: true }),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
   }
 }
 

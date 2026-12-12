@@ -1,0 +1,33 @@
+---
+title: Styling and Animation
+description: Style the DOM a mixin already updates.
+---
+
+Use the part's `data-slot` and state attributes in CSS. Inspect a tab as you move focus to see the attributes change.
+
+```css
+[data-slot="tabs-tab"][aria-selected="true"] {
+  border-bottom: 2px solid currentColor;
+}
+
+[data-slot="tabs-tab"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+```
+
+## Exit Animations
+
+Keep a popup in the tree while `content.present` is true. It can still be present after it closes, while its exit animation plays. Use the part's open and closed attributes to choose the animation and honor reduced motion.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="dialog-content"] {
+    transition: opacity 150ms;
+  }
+
+  [data-slot="dialog-content"][data-closed] {
+    opacity: 0;
+  }
+}
+```

@@ -6,50 +6,64 @@ import {
   type RemixNode,
 } from "@remix-run/component"
 
-export type PreferencesProps = {
-  /** The preferences to show, from `createPreference` or `createColorScheme`. */
+/**
+ * Preferences to apply, the script nonce and the content they wrap.
+ * @experimental
+ */
+type PreferencesProps = {
   preferences: readonly PreferenceLike[]
-  /** The nonce your Content Security Policy gives inline scripts. */
   nonce?: string
   children?: RemixNode
 }
 
 /**
- * Shows preferences on `data-*` attributes so CSS styles by them from the first
- * paint: global preferences on `<html>`, the rest on a `display: contents`
- * wrapper element. On the server it renders one inline script as its first
- * child so saved values are applied before hydration.
+ * Apply preferences before first paint and keep their attributes in sync.
+ * @experimental
  */
-export function Preferences(handle: Handle<PreferencesProps>): () => RemixNode {
+function Preferences(handle: Handle<PreferencesProps>) {
   let mounted = false
   let element: HTMLDivElement | undefined
-  let values = handle.props.preferences.map((p) => p.initialState.value)
+  const values = new Map<PreferenceLike, string>()
   let currentList: readonly PreferenceLike[] = []
   let stop = () => {}
+
+  function apply(list: readonly PreferenceLike[], shouldUpdate: boolean) {
+    let localChanged = false
+    for (const preference of list) {
+      const next = preference.get().value
+      if (!preference.global && values.get(preference) !== next) {
+        localChanged = true
+      }
+      values.set(preference, next)
+      ;(preference.global ? document.documentElement : element)?.setAttribute(
+        preference.attribute,
+        next
+      )
+    }
+    if (shouldUpdate && localChanged) {
+      handle.update()
+    }
+  }
 
   function follow(list: readonly PreferenceLike[]) {
     stop()
     currentList = list
-    const read = () => {
-      values = list.map((p) => p.get().value)
-      for (const preference of list) {
-        ;(preference.global ? document.documentElement : element)?.setAttribute(
-          preference.attribute,
-          preference.get().value
-        )
-      }
-      handle.update()
-    }
-    const stops = list.map((p) => p.subscribe(read))
-    read()
+    let subscribing = true
+    const stops = list.map((p) =>
+      p.subscribe(() => apply(currentList, !subscribing))
+    )
+    subscribing = false
+    apply(list, true)
     stop = () => stops.forEach((fn) => fn())
   }
 
   handle.queueTask(() => {
-    if (handle.signal.aborted) return
+    if (handle.signal.aborted) {
+      return
+    }
     mounted = true
     follow(handle.props.preferences)
-    handle.signal.addEventListener("abort", () => stop())
+    handle.signal.addEventListener("abort", () => stop(), { once: true })
   })
 
   return () => {
@@ -60,17 +74,19 @@ export function Preferences(handle: Handle<PreferencesProps>): () => RemixNode {
         preferences.some((p, i) => p !== currentList[i]))
     ) {
       handle.queueTask(() => {
-        if (!handle.signal.aborted) follow(preferences)
+        if (!handle.signal.aborted) {
+          follow(handle.props.preferences)
+        }
       })
     }
 
     const attrs: Record<string, string> = {}
-    preferences.forEach((preference, index) => {
+    for (const preference of preferences) {
       if (!preference.global) {
         attrs[preference.attribute] =
-          values[index] ?? preference.initialState.value
+          values.get(preference) ?? preference.initialState.value
       }
-    })
+    }
 
     return (
       <div
@@ -94,33 +110,40 @@ export function Preferences(handle: Handle<PreferencesProps>): () => RemixNode {
 }
 
 /**
- * Subscribes a Remix component to a preference and triggers `handle.update()`
- * when its value changes after mount. Returns a getter for the current state
- * (`initialState` on the server and first render, then live browser state).
+ * Read a preference in render, starting with the server value until mount.
+ * @experimental
  */
-export function usePreference<State>(
+function usePreference<State>(
   handle: Handle<any, any>,
   preference: {
     get: () => State
     initialState: State
     subscribe: (listener: () => void) => () => void
   }
-): () => State {
+) {
   let state = preference.initialState
 
   handle.queueTask(() => {
-    if (handle.signal.aborted) return
+    if (handle.signal.aborted) {
+      return
+    }
     const stop = preference.subscribe(() => {
       state = preference.get()
       handle.update()
     })
+    if (handle.signal.aborted) {
+      stop()
+      return
+    }
     const current = preference.get()
     if (current !== state) {
       state = current
       handle.update()
     }
-    handle.signal.addEventListener("abort", () => stop())
+    handle.signal.addEventListener("abort", () => stop(), { once: true })
   })
 
   return () => state
 }
+
+export { Preferences, usePreference, type PreferencesProps }

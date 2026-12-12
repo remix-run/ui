@@ -1,0 +1,176 @@
+---
+title: File Input
+description: Choose, drop, or paste files, validate them, and submit them with a form.
+---
+
+A file input holds the files someone chooses, drops, or pastes, checks them against your rules, and submits them with a form. Uploading them to a server is up to your app.
+
+<ComponentExample
+  name="file-input/basic"
+  caption="Browse Files or drop a few files on the zone, then remove one. Tab to the list to move between files with the arrow keys, and press Delete to remove the focused one."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createFileInput` from `@ui-sdk/remix/file-input`. Call it once in setup with the component handle and the options below.
+
+Limit uploads to three nonempty images of up to 5 MB each. Report rejected files separately so users can keep the ones that passed.
+
+```ts
+const controller = createFileInputController()
+const images = createFileInput(handle, {
+  controller,
+  accept: "image/*",
+  multiple: true,
+  maxFiles: 3,
+  minSize: 1,
+  maxSize: 5_000_000,
+  required: true,
+  defaultValue: savedFiles,
+  validate: (file) =>
+    file.name.startsWith(".") ? "Choose a visible file" : null,
+  onValueChange: (files) => updatePreview(files),
+  onReject: (rejections) => showErrors(rejections),
+  announcement: (change) => (change.added.length ? "Images added" : undefined),
+  onChange: () => handle.update(),
+})
+const zone = images.mix.dropzone({ pasteTarget: "document" })
+const canDrop = () => images.dropzone().dragAccept
+```
+
+Use a separate picker for folders. For a photo on a phone, ask for the camera that faces away from the user.
+
+```ts
+const folder = createFileInput(handle, { directory: true, multiple: true })
+const photo = createFileInput(handle, {
+  accept: "image/*",
+  capture: "environment",
+})
+```
+
+## Examples
+
+### Page-Wide Drop
+
+<ComponentExample
+  name="file-input/page"
+  caption="Drag a file over this page to see the overlay, then drop it. The file joins the Attachments list; a drop on the first example's zone stays there."
+/>
+
+## Styling
+
+Use `data-dragging`, `data-drag-accept`, and `data-drag-reject` on the drop zone to show what a drop would do. Drag acceptance reflects the file information the browser exposes before a drop. Inside a Field, the trigger also gets the field's attributes, such as `data-invalid`.
+
+Each part has a `data-slot`, such as `file-input-dropzone`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### FileInput [#data-attributes-fileinput]
+
+<DataAttributes component="file-input" part="root" />
+
+### FileInputTrigger [#data-attributes-fileinputtrigger]
+
+<DataAttributes component="file-input" part="trigger" />
+
+### FileInputDropzone [#data-attributes-fileinputdropzone]
+
+<DataAttributes component="file-input" part="dropzone" />
+
+### FileInputList [#data-attributes-fileinputlist]
+
+<DataAttributes component="file-input" part="list" />
+
+### FileInputItem [#data-attributes-fileinputitem]
+
+<DataAttributes component="file-input" part="item" />
+
+### FileInputItemRemove [#data-attributes-fileinputitemremove]
+
+<DataAttributes component="file-input" part="item-remove" />
+
+## API Reference
+
+### FileInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputOptions"
+/>
+
+### FileInputTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputTriggerProps"
+/>
+
+### FileInputDropzoneProps
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputDropzoneProps"
+/>
+
+### FileInputItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemProps"
+/>
+
+### FileInputState
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputState"
+/>
+
+### FileInputDropzoneState
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputDropzoneState"
+/>
+
+### FileInputItemState
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemState"
+/>
+
+### FileInputItemRemoveState
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemRemoveState"
+/>
+
+### FileInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputValueChangeReason"
+/>
+
+### FileInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="file-input" />
+
+<SpecList spec="file-input.list" />
+
+<SpecList spec="file-input.a11y" />

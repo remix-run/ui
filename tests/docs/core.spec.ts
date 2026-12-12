@@ -20,6 +20,9 @@ const pages = [
   ["/core/image", "Images"],
   ["/core/testing", "Testing"],
   ["/core/observe", "Observe"],
+  ["/remix/custom-parts", "Custom Parts"],
+  ["/remix/utilities/async-options", "Async Options"],
+  ["/remix/utilities/shortcuts", "Shortcuts"],
   ["/react/custom-parts", "Custom Parts"],
   ["/react/hooks/async-options", "Async Options"],
   ["/react/hooks/shortcuts", "Shortcuts"],
@@ -285,6 +288,7 @@ test("Core and Agents Markdown preserves the reference and every framework's exa
   expect(text).toContain('addDays("2026-12-24", 3)')
   for (const [label, entry] of [
     ["React", "@ui-sdk/react/primitive"],
+    ["Remix", "@ui-sdk/remix/primitive"],
     ["Vue", "@ui-sdk/vue/primitive"],
     ["Svelte", "@ui-sdk/svelte/primitive"],
     ["Solid", "@ui-sdk/solid/primitive"],
@@ -302,6 +306,7 @@ test("Core and Agents Markdown preserves the reference and every framework's exa
   expect(agents).toContain("# Observe Changes")
   expect(agents).toContain("# History and Undo")
   expect(agents).toContain("@ui-sdk/vue/agent")
+  expect(agents).toContain("@ui-sdk/remix/agent")
   const old = await request.get("/docs/vue/core.md")
   expect(old.url()).toMatch(/\/docs\/core\.md$/)
 })

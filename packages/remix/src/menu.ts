@@ -1,41 +1,57 @@
+import { menu as menuPrimitive } from "@ui-sdk/core/menu"
 import {
-  menu as menuPrimitive,
-  type MenuCheckboxItemProps,
-  type MenuItemIndicatorProps,
-} from "@ui-sdk/core/menu"
-import { menuCheckable } from "@ui-sdk/core/renderer"
-import { createMixins, createPartMixin, type SlotMixin } from "./use-primitive.tsx"
+  menuArrow,
+  menuCheckable,
+  menuContextTrigger,
+  menuItemIcons,
+} from "@ui-sdk/core/renderer"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(menuPrimitive)
+/**
+ * Choose actions and settings from a button or a context menu.
+ * @experimental
+ */
+const createMenu = /* @__PURE__ */ createPrimitiveFactory(menuPrimitive, {
+  features: [menuArrow, menuCheckable, menuContextTrigger, menuItemIcons],
+})
 
-export const {
-  Context,
-  trigger,
-  content,
-  viewport,
-  item,
-  group,
-  groupLabel,
-  separator,
-  shortcut,
-  Present,
-  State,
-  useHandle,
-} = parts
-
-export const checkboxItem = /* @__PURE__ */ createPartMixin(
-  menuPrimitive,
-  "checkbox-item" as never,
-  Context,
-  menuCheckable
-) as unknown as SlotMixin<MenuCheckboxItemProps>
-
-export const itemIndicator = /* @__PURE__ */ createPartMixin(
-  menuPrimitive,
-  "item-indicator" as never,
-  Context,
-  menuCheckable
-) as unknown as SlotMixin<MenuItemIndicatorProps>
-
+export { createMenu }
 export { createMenuController } from "@ui-sdk/core/menu"
-export type * from "@ui-sdk/core/menu"
+export type {
+  MenuApi,
+  MenuArrowState,
+  MenuCheckboxItemProps,
+  MenuCheckboxItemState,
+  MenuActionDetails,
+  MenuCheckedChangeDetails,
+  MenuCheckedChangeReason,
+  MenuContentProps,
+  MenuContentState,
+  MenuContextTriggerProps,
+  MenuContextTriggerState,
+  MenuController,
+  MenuData,
+  MenuDataItem,
+  MenuDismissReason,
+  MenuFinalFocus,
+  MenuItemIconProps,
+  MenuItemIconState,
+  MenuItemIndicatorProps,
+  MenuItemIndicatorState,
+  MenuItemProps,
+  MenuItemState,
+  MenuOpenChangeReason,
+  MenuOpenOptions,
+  MenuOptions,
+  MenuPayloadChangeReason,
+  MenuPrimitive,
+  MenuRadioGroupProps,
+  MenuRadioGroupState,
+  MenuRadioItemProps,
+  MenuRadioItemState,
+  MenuSubTriggerProps,
+  MenuTriggerProps,
+  MenuTriggerState,
+  MenuValueChangeDetails,
+  MenuValueChangeReason,
+} from "@ui-sdk/core/menu"

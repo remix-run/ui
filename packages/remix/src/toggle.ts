@@ -1,16 +1,42 @@
-import { toggle as togglePrimitive, toggleGroup as toggleGroupPrimitive } from "@ui-sdk/core/toggle"
-import { createMixins } from "./use-primitive.tsx"
+import {
+  toggle as togglePrimitive,
+  toggleGroup as toggleGroupPrimitive,
+} from "@ui-sdk/core/toggle"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(togglePrimitive)
+/**
+ * Keep a button pressed, or group toggles with a shared value and arrow-key navigation.
+ * @experimental
+ */
+const createToggle = /* @__PURE__ */ createPrimitiveFactory(togglePrimitive)
+/**
+ * Group toggle buttons for single or multiple selection.
+ * @experimental
+ */
+const createToggleGroup =
+  /* @__PURE__ */ createPrimitiveFactory(toggleGroupPrimitive)
 
-export const { Context, root, icon, Present, State, useHandle } = parts
-
-const groupParts = /* @__PURE__ */ createMixins(toggleGroupPrimitive)
-export const GroupContext = groupParts.Context
-export const groupGroup = groupParts.group
-export const GroupPresent = groupParts.Present
-export const GroupState = groupParts.State
-export const useGroupHandle = groupParts.useHandle
-
-export { createToggleController, createToggleGroupController } from "@ui-sdk/core/toggle"
-export type * from "@ui-sdk/core/toggle"
+export { createToggle, createToggleGroup }
+export {
+  createToggleController,
+  createToggleGroupController,
+} from "@ui-sdk/core/toggle"
+export type {
+  ToggleApi,
+  ToggleChangeOptions,
+  ToggleController,
+  ToggleGroupApi,
+  ToggleGroupChangeOptions,
+  ToggleGroupController,
+  ToggleGroupOptions,
+  ToggleGroupOrientation,
+  ToggleGroupPrimitive,
+  ToggleGroupState,
+  ToggleGroupValueChangeReason,
+  ToggleIconProps,
+  ToggleIconState,
+  ToggleOptions,
+  TogglePressedChangeReason,
+  TogglePrimitive,
+  ToggleState,
+} from "@ui-sdk/core/toggle"

@@ -108,6 +108,28 @@ const { hover } = usePreference(pointerKind)
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+Call `usePreference` in setup. It returns a function that reads the current preference in each render.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createPointerKind } from "@ui-sdk/core"
+import { usePreference } from "@ui-sdk/remix/preferences"
+
+const pointerKind = createPointerKind()
+
+function PointerHint(handle: Handle) {
+  const current = usePreference(handle, pointerKind)
+  return () => (
+    <span>
+      {current().hover === "hover" ? "Hover or click" : "Tap or click"}
+    </span>
+  )
+}
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts
