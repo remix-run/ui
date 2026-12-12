@@ -2,6 +2,7 @@
 // shortcut, for people to see. Screen readers hear `aria-keyshortcuts` on the
 // trigger instead, so the part is hidden from them.
 import { formatShortcut, isApple } from "../platform/platform"
+import { afterBind } from "../kernel/after-bind"
 import { elements } from "../kernel/elements"
 import { partsOf } from "../kernel/part"
 import type { Part, SlotFactory } from "../kernel/primitive-types"
@@ -124,8 +125,18 @@ function shortcutSlot<State extends { apple: boolean }, Api>(
         )
       }
       write()
+      let active = true
+      // The trigger may not be connected yet when its child binds.
+      if (!props.shortcut && !el.textContent) {
+        afterBind(() => {
+          if (active && !el.textContent) {
+            write()
+          }
+        })
+      }
       const off = store.subscribe(write)
       return () => {
+        active = false
         off()
         el.textContent = ""
       }
