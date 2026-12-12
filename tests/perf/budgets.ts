@@ -50,7 +50,12 @@ const budgets = {
     // event reports, like an anchor moved by the Web Animations API. Each
     // check reads the anchor's rectangle and the popup's size once.
     checkEvery: 500,
-    counts: { getBoundingClientRect: 1, offsetWidth: 1, offsetHeight: 1 },
+    counts: {
+      getClientRects: 1,
+      getBoundingClientRect: 1,
+      offsetWidth: 1,
+      offsetHeight: 1,
+    },
   },
   "menu.scroll": {
     measures:

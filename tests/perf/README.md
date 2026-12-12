@@ -194,6 +194,7 @@ cd tests && PLAYGROUND_PORT=5310 ../scripts/test-slot.sh npx playwright test spe
 **Budget:**
 
 - Positioning checks for unreported moves every 500 ms.
+- At most 1 `getClientRects` call per check.
 - At most 1 `getBoundingClientRect` call per check.
 - At most 1 `offsetWidth` call per check.
 - At most 1 `offsetHeight` call per check.

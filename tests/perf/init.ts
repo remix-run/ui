@@ -47,6 +47,7 @@ function countDomCalls() {
   // `applyAttrs` reads one attribute per written one, so this shows how many
   // parts a store change reached (C5).
   count(Element.prototype, "getAttribute")
+  count(Element.prototype, "getClientRects")
   count(Element.prototype, "getBoundingClientRect")
   // Style reads, which force a style recalculation after a write.
   count(window, "getComputedStyle")
