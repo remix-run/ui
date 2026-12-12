@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createSelectController,
   type SelectController,
@@ -14,14 +15,6 @@ type Env = {
   container?: HTMLElement
   // Set for variants that position against something other than the trigger.
   anchor?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // A short, readable form of a value for the log: strings, lists and country objects.

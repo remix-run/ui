@@ -36,9 +36,9 @@ test("a drawer open from the start hydrates without mismatches and rests at its 
   await open("drawer", { open: "", snap: "0.5,1", scroll: "" })
   await expect(drawerDialog(page)).toBeVisible()
   await waitForRest(page)
-  expect((await sheetRect(page)).top).toBe(
-    Math.round(page.viewportSize()!.height * 0.5)
-  )
+  await expect
+    .poll(async () => (await sheetRect(page)).top)
+    .toBe(Math.round(page.viewportSize()!.height * 0.5))
   expect(await hydrationErrors(page)).toEqual([])
 })
 

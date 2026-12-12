@@ -178,6 +178,19 @@ describe("closed popups stay asleep until used", () => {
     expect(asleep(trigger)).toBe(true)
   })
 
+  test("a shortcut inherits its keys when the trigger connects after binding", () => {
+    const instance = dialog({ id: "cmd" })
+    const button = document.createElement("button")
+    const kbd = button.appendChild(document.createElement("kbd"))
+    const trigger = instance.part("trigger", { id: "t", shortcut: "mod+k" })
+    bind(instance.part("shortcut"), kbd)
+    bind(trigger, button)
+    document.body.append(button)
+    runBindWrites()
+    expect(kbd.textContent).toBe("⁦Ctrl+K⁩")
+    expect(asleep(trigger)).toBe(true)
+  })
+
   test("a shortcut part inherits its trigger's shortcut while asleep", () => {
     const instance = dialog({ id: "cmd" })
     const button = document.body.appendChild(document.createElement("button"))

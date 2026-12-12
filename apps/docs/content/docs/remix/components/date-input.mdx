@@ -1,0 +1,181 @@
+---
+title: Date Input
+description: Type a date one part at a time, in the order your user's language writes it.
+---
+
+Use a Date Input for dates people know by heart, like a birthday or a booking date. Each part of the date is its own small input, ordered the way the locale writes it.
+
+<ComponentExample
+  name="date-input/basic"
+  caption="Click the month and type 11042026. Each part moves to the next as it fills. Press ArrowUp or ArrowDown on a part to step it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createDateInput` from `@ui-sdk/remix/date-input`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Field
+
+<ComponentExample
+  name="date-input/field"
+  caption="Click Birthday to focus the month, then type a date. Screen readers read the description with the input."
+/>
+
+### Date and Time
+
+<ComponentExample
+  name="date-input/date-time"
+  caption="Tab through the date and time. Type a P or an A in the last segment to switch between AM and PM."
+/>
+
+### Min and Max
+
+<ComponentExample
+  name="date-input/min-max"
+  caption="Change the year of Check-in to 2027 to see it turn invalid, then back to 2026."
+/>
+
+### Unavailable Dates
+
+<ComponentExample
+  name="date-input/unavailable"
+  caption="Step the day of Delivery date back from Monday the 2nd to Sunday the 1st. The input turns invalid until you pick a weekday again."
+/>
+
+### Locale
+
+<ComponentExample
+  name="date-input/locale"
+  caption="The same date in British English, German and Japanese. Each orders its parts its own way."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="date-input/disabled"
+  caption="Click Start date or press Tab to reach it. Focus skips it, and the date stays November 2, 2026."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="date-input/read-only"
+  caption="Focus Signed on and press ArrowUp or type a digit. The date stays the same."
+/>
+
+### Form
+
+<ComponentExample
+  name="date-input/form"
+  caption="Clear the day of Date with Backspace and choose Book to see the form stop. Fill it in and choose Book: the console logs the values. Reset brings back the defaults."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="date-input/controlled"
+  caption="Change Due date: the console logs each whole date. Clear sets the value to null."
+/>
+
+### Controller
+
+<ComponentExample
+  name="date-input/controller"
+  caption="Choose Christmas to set the date, Edit Year to focus the year, or Clear to empty it."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="date-input/segments"
+  caption="The segments here are separated by dashes in place of the locale's slashes. The order stays the locale's."
+/>
+
+## Styling
+
+Style the root as the field's box, and its segments inside it. Every segment sets `data-type` to its unit, so you can make the year wider or mute the text between segments, which has `data-type="literal"`. An empty segment sets `data-empty` and shows its placeholder. The root sets `data-invalid` while the date is out of range or unavailable.
+
+Each part has a `data-slot`, such as `date-input-segment`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### DateInput [#data-attributes-dateinput]
+
+<DataAttributes component="date-input" part="root" />
+
+### DateInputSegment [#data-attributes-dateinputsegment]
+
+<DataAttributes component="date-input" part="segment" />
+
+## API Reference
+
+### DateInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/date-input/date-input.ts"
+  name="DateInputOptions"
+/>
+
+### DateInputSegmentProps
+
+<TypeTable
+  path="../../packages/core/src/components/date-input/date-input-parts.ts"
+  name="DateInputSegmentProps"
+/>
+
+### DateInputState
+
+<StateTable
+  path="../../packages/core/src/components/date-input/date-input-parts.ts"
+  name="DateInputState"
+/>
+
+### DateInputSegmentState
+
+<StateTable
+  path="../../packages/core/src/components/date-input/date-input-parts.ts"
+  name="DateInputSegmentState"
+/>
+
+### DateInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/date-input/date-input-api.ts"
+  name="DateInputValueChangeReason"
+/>
+
+### DateInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/date-input/date-input.ts"
+  name="DateInputController"
+/>
+
+## Keyboard
+
+| Key                    | Action                                                                      |
+| ---------------------- | --------------------------------------------------------------------------- |
+| 0 to 9                 | Fill the segment, then move to the next one.                                |
+| ArrowUp / ArrowDown    | Step the segment by one, wrapping around. An empty segment starts at today. |
+| PageUp / PageDown      | Step by more: a year by 5, a month by 3, a day by 7, minutes by 15.         |
+| Home / End             | Go to the segment's first or last value.                                    |
+| ArrowLeft / ArrowRight | Move to the segment before or after.                                        |
+| Backspace              | Remove the last digit, then empty the segment, then move back.              |
+| Delete                 | Empty the segment.                                                          |
+| A / P                  | Choose AM or PM, in a time with a 12-hour clock.                            |
+| Enter                  | Submit the form with what was typed.                                        |
+| Tab / Shift+Tab        | Move through the segments, then out of the input.                           |
+
+In a right-to-left page, the segments keep the locale's order, and ArrowLeft and ArrowRight follow the order on screen.
+
+## Tested Behavior
+
+<SpecList spec="date-input" />

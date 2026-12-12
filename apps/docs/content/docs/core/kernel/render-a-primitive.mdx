@@ -16,6 +16,13 @@ npm add @ui-sdk/react
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```bash
+npm add @ui-sdk/remix @remix-run/component
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```bash
@@ -67,6 +74,20 @@ import { copyButton } from "./copy-button"
 const { Root: CopyButton } = createParts(copyButton, { root: "button" })
 
 export { CopyButton }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Create a factory from the primitive. The factory gives you mixins for its slots.
+
+```ts title="copy-button-parts.ts"
+import { createPrimitiveFactory } from "@ui-sdk/remix/primitive"
+import { copyButton } from "./copy-button"
+
+const createCopyButton = createPrimitiveFactory(copyButton)
+
+export { createCopyButton }
 ```
 
 </FrameworkContent>
@@ -146,11 +167,11 @@ The directive with `usePrimitive` is the root. Other parts reach it with `inject
 
 </FrameworkContent>
 
-`Root` creates the primitive's instance and shares it with the parts inside. Every other slot you map becomes a part named in Pascal case, so a `star` slot becomes `Star`.
+In adapters that return parts, `Root` creates the primitive's instance and shares it with the parts inside. Every other slot you map becomes a part named in Pascal case, so a `star` slot becomes `Star`.
 
 ## Pass Options
 
-The primitive's options become the part's props, next to the element's own:
+Pass the primitive's options when you create its instance.
 
 <FrameworkContent value="react">
 
@@ -158,6 +179,24 @@ The primitive's options become the part's props, next to the element's own:
 <CopyButton text="npm add @ui-sdk/core" onCopy={(text) => console.log(text)}>
   Copy
 </CopyButton>
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Create the instance in setup and pass the primitive's options to the factory. Attach the root mixin to the button you return from the render function.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createCopyButton } from "./copy-button-parts"
+
+function Example(handle: Handle) {
+  const copy = createCopyButton(handle, {
+    text: "npm add @ui-sdk/core",
+    onCopy: (text) => console.log(text),
+  })
+  return () => <button mix={copy.mix.root()}>Copy</button>
+}
 ```
 
 </FrameworkContent>
@@ -224,6 +263,25 @@ The root's slot returns `copied` from its `state`, so the button's content can f
 <CopyButton text="npm add @ui-sdk/core">
   {({ copied }) => (copied ? "Copied" : "Copy")}
 </CopyButton>
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Read `copy.state.copied` when rendering the button. Use `onChange` to request another render when the primitive's state changes.
+
+```tsx
+function Example(handle: Handle) {
+  const copy = createCopyButton(handle, {
+    text: "npm add @ui-sdk/core",
+    onChange: () => handle.update(),
+  })
+  return () => (
+    <button mix={copy.mix.root()}>
+      {copy.state.copied ? "Copied" : "Copy"}
+    </button>
+  )
+}
 ```
 
 </FrameworkContent>

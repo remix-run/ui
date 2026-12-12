@@ -1,0 +1,182 @@
+---
+title: Hover Card
+description: Preview a link on hover or keyboard focus while keeping its normal navigation.
+---
+
+A hover card shows a preview of where a link goes, like a person's profile, to someone who pauses on it. The link still works as a link.
+
+<ComponentExample
+  name="hover-card/basic"
+  caption="Hover @hollis, or Tab to it and wait, to open Hollis Grant's profile preview. Move the pointer away or press Escape to close it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createHoverCard` from `@ui-sdk/remix/hover-card`. Call it once in setup with the component handle and the options below.
+
+### Show a Card for Each Author
+
+Give each trigger its author as `payload`. In your render function, read `card.content.payload` to choose what the open card shows. Pass `disabled` to the factory when the card has no preview to show.
+
+```tsx
+<a href={author.href} mix={card.mix.trigger({ payload: author })}>
+  {author.name}
+</a>
+```
+
+Set `delay` and `closeDelay` on `createHoverCard` to set the hover timing in milliseconds. To control visibility from your own state, pass `open` and handle `onOpenChange`. Call `card.instance.setOptions` with the new options and the same `id` when that state changes. To open the card from another control, pass a controller from `createHoverCardController()`.
+
+Use `anchor` on the content part to place the card against an element other than the link. Pass the same options to the presence check and the mixin.
+
+```ts
+const controller = createHoverCardController()
+const options = () => ({
+  open: isOpen,
+  onOpenChange: setOpen,
+  delay: 350,
+  closeDelay: 120,
+  disabled: !hasPreview,
+  controller,
+})
+const card = createHoverCard(handle, {
+  ...options(),
+  onPresent: () => handle.update(),
+})
+const placement = { anchor: "#author-row", collisionPadding: 16 }
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the card in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && card.content(placement).present && (
+    <Portal container={container}>
+      <div mix={card.mix.content(placement)}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Positioning
+
+<ComponentExample
+  name="hover-card/side"
+  caption="Choose a side and an alignment, then hover @ines. The card opens there and its arrow points at the link."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `hover-card-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes). Use `data-open` on the trigger to mark the link whose card is showing, and `data-side` to style the content and arrow for the side they landed on. Put `transform-origin: var(--transform-origin)` on the content so it scales from the link.
+
+Keep overflow visible around an arrow that extends outside the card. If the body needs to scroll, put scrolling on an inner element.
+
+### HoverCardContent [#styling-hovercardcontent]
+
+<CssVariables component="hover-card" part="content" />
+
+## Data Attributes
+
+### HoverCardTrigger [#data-attributes-hovercardtrigger]
+
+<DataAttributes component="hover-card" part="trigger" />
+
+### HoverCardContent [#data-attributes-hovercardcontent]
+
+<DataAttributes component="hover-card" part="content" />
+
+### HoverCardArrow [#data-attributes-hovercardarrow]
+
+<DataAttributes component="hover-card" part="arrow" />
+
+## API Reference
+
+### HoverCardOptions
+
+<TypeTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardOptions"
+/>
+
+### HoverCardTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardTriggerProps"
+/>
+
+### HoverCardContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardContentProps"
+/>
+
+### HoverCardTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardTriggerState"
+/>
+
+### HoverCardContentState
+
+<StateTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardContentState"
+/>
+
+### HoverCardArrowState
+
+<StateTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardArrowState"
+/>
+
+### HoverCardOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardOpenChangeReason"
+/>
+
+### HoverCardPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardPayloadChangeReason"
+/>
+
+### HoverCardController
+
+<ControllerTable
+  path="../../packages/core/src/components/hover-card/hover-card.ts"
+  name="HoverCardController"
+/>
+
+## Keyboard
+
+| Key    | Does                                                                         |
+| ------ | ---------------------------------------------------------------------------- |
+| Tab    | On the link, opens the card after `delay`; with the card open, moves into it |
+| Enter  | Follows the link                                                             |
+| Escape | Closes the card and leaves focus on the link                                 |
+
+Keyboard focus opens the card after the same `delay` as the pointer, so tabbing through a page of links doesn't flash a card at every stop. Focus leaving the card closes it.
+
+Touch screens have no hover, so a tap follows the link without opening the card. Anything in the card should be on the page the link goes to.
+
+## Tested Behavior
+
+<SpecList spec="hover-card" />
+
+<SpecList spec="hover-card.enhancements" />
+
+<SpecList spec="hover-card.sr" />

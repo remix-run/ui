@@ -1,0 +1,24 @@
+---
+title: Parts and Composition
+description: Choose an element for each part and combine mixins.
+---
+
+Each behavior has a `mix` object. Its functions take part options and return descriptors for the element's `mix` prop. Put HTML attributes such as `href`, `class` and `aria-label` on the element itself.
+
+```tsx
+<a href="/settings" mix={menu.mix.item("settings")}>
+  Settings
+</a>
+```
+
+Use an array to add another mixin. Here the browser handles the click and the tooltip describes the same button.
+
+```tsx
+import { on } from "@remix-run/component"
+
+;<button mix={[tip.mix.trigger(), on("click", save)]}>Save</button>
+```
+
+## Read the State
+
+Read `tabs.tab("account").selected` for one tab or `tabs.state` for the entire set. A read gives you the current value. If a change needs to replace text or elements, use [a callback](./state-and-events) or [usePart](./custom-parts). For a color or border change, use [a data attribute](./styling-and-animation).

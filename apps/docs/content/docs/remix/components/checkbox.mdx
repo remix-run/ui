@@ -1,0 +1,228 @@
+---
+title: Checkbox
+description: Choose one or more options, individually or as a group.
+---
+
+Use a checkbox for a choice someone can check or uncheck. Use a group when several choices belong to one value.
+
+<ComponentExample
+  name="checkbox/basic"
+  caption="Click the checkbox or its label, or focus it and press Space, to accept the terms."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCheckbox` from `@ui-sdk/remix/checkbox`. Call it once in setup with the component handle and the options below.
+
+Control several checkboxes as a single set of values with `createCheckboxGroup`.
+
+## Examples
+
+### Description
+
+<ComponentExample
+  name="checkbox/description"
+  caption="Click Accept terms and conditions. The field connects the label and description to the checkbox."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="checkbox/disabled"
+  caption="Security alerts are always on, so that checkbox is disabled. Clicking its label leaves it checked."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="checkbox/read-only"
+  caption="Tab to the checked checkbox. Space and clicks leave the setting unchanged."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="checkbox/controlled"
+  caption="Change the checkbox, or press Toggle. The console logs each change and its reason."
+/>
+
+### Forms
+
+<ComponentExample
+  name="checkbox/form"
+  caption="Create the account with the terms unchecked to see native validation, then accept them and try again. The console logs what was submitted, and Reset restores the defaults."
+/>
+
+### Group
+
+<ComponentExample
+  name="checkbox/group"
+  caption="Choose several toppings. The group keeps one list of checked values."
+/>
+
+### Parent Checkbox
+
+<ComponentExample
+  name="checkbox/group-parent"
+  caption="Select all checks every topping. Uncheck one topping to put Select all into its mixed state."
+/>
+
+### Disabled Group
+
+<ComponentExample
+  name="checkbox/group-disabled"
+  caption="The Backups group is disabled. In Sync folders, Select all changes the enabled folders while Desktop stays checked."
+/>
+
+### Controlled Group
+
+<ComponentExample
+  name="checkbox/group-controlled"
+  caption="Choose working days, or press Select Weekdays or Clear. The console logs the group's value and the reason it changed."
+/>
+
+### Group in a Form
+
+<ComponentExample
+  name="checkbox/group-field"
+  caption="Save with nothing checked to see the inline error. Choose a notification method and save; the console logs the submitted values."
+/>
+
+### Table
+
+<ComponentExample
+  name="checkbox/table"
+  caption="Select rows individually, or use Select all in the header. The console logs how many are selected."
+/>
+
+### Animation
+
+<ComponentExample
+  name="checkbox/indicator"
+  caption="Check and uncheck a task. The check scales and fades in, and out before it unmounts."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="checkbox/render"
+  caption="Choose topics. Each checkbox renders a button that shows a check or a plus from its state."
+/>
+
+## Styling
+
+Use `data-checked`, `data-unchecked` and `data-indeterminate` for the checked state, and `data-disabled`, `data-readonly` and `data-required` for the rest. The indicator gets the same state attributes as its checkbox.
+
+Each part has a `data-slot`, such as `checkbox`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Checkbox [#data-attributes-checkbox]
+
+<DataAttributes component="checkbox" part="root" />
+
+### CheckboxIndicator [#data-attributes-checkboxindicator]
+
+<DataAttributes component="checkbox" part="indicator" />
+
+### CheckboxGroup [#data-attributes-checkboxgroup]
+
+<DataAttributes component="checkbox-group" part="group" />
+
+## API Reference
+
+### CheckboxOptions
+
+<TypeTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxOptions"
+/>
+
+### CheckboxIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxIndicatorProps"
+/>
+
+### CheckboxGroupOptions
+
+<TypeTable
+  path="../../packages/core/src/components/checkbox/checkbox-group.ts"
+  name="CheckboxGroupOptions"
+/>
+
+### CheckboxState
+
+<StateTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxState"
+/>
+
+### CheckboxIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxIndicatorState"
+/>
+
+### CheckboxGroupState
+
+<StateTable
+  path="../../packages/core/src/components/checkbox/checkbox-group.ts"
+  name="CheckboxGroupState"
+/>
+
+### CheckboxCheckedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxCheckedChangeReason"
+/>
+
+### CheckboxGroupValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/checkbox/checkbox-group.ts"
+  name="CheckboxGroupValueChangeReason"
+/>
+
+### CheckboxController
+
+<ControllerTable
+  path="../../packages/core/src/components/checkbox/checkbox.ts"
+  name="CheckboxController"
+/>
+
+### CheckboxGroupController
+
+<ControllerTable
+  path="../../packages/core/src/components/checkbox/checkbox-group.ts"
+  name="CheckboxGroupController"
+/>
+
+## Keyboard
+
+| Key   | Does                                         |
+| ----- | -------------------------------------------- |
+| Tab   | Moves to the next checkbox                   |
+| Space | Checks or unchecks it, or checks a mixed one |
+| Enter | Submits its form                             |
+
+## Tested Behavior
+
+<SpecList spec="checkbox" />
+
+<SpecList spec="checkbox.group" />
+
+<SpecList spec="forms.form" />
+
+<SpecList spec="forms.enhancements" />
+
+<SpecList spec="forms.sr" />

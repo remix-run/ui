@@ -1,9 +1,26 @@
 import { slider as sliderPrimitive } from "@ui-sdk/core/slider"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(sliderPrimitive)
+/**
+ * Adjust a number or a range with draggable thumbs and keyboard controls.
+ * @experimental
+ */
+const createSlider = /* @__PURE__ */ createPrimitiveFactory(sliderPrimitive)
 
-export const { Context, root, control, track, indicator, thumb, thumbInput, value, input, Present, State, useHandle } = parts
-
+export { createSlider }
 export { createSliderController } from "@ui-sdk/core/slider"
-export type * from "@ui-sdk/core/slider"
+export type {
+  NumberFormat,
+  SliderApi,
+  SliderChangeOptions,
+  SliderController,
+  SliderOptions,
+  SliderPrimitive,
+  SliderState,
+  SliderThumbProps,
+  SliderThumbState,
+  SliderValueChangeDetails,
+  SliderValueChangeReason,
+  SliderValueCommitDetails,
+  SliderValueState,
+} from "@ui-sdk/core/slider"

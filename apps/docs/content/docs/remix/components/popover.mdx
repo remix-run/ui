@@ -1,0 +1,290 @@
+---
+title: Popover
+description: Edit or explore something beside its trigger.
+---
+
+A popover keeps a small task close to the thing it belongs to. Put fields, buttons, or other interactive content inside; it handles placement, focus, and dismissal.
+
+<ComponentExample
+  name="popover/basic"
+  caption="Press Share to open the popover, then close it with Cancel, Copy Link, Escape, or a press outside. Focus returns to Share."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createPopover` from `@ui-sdk/remix/popover`. Call it once in setup with the component handle and the options below.
+
+### Keep an Unsaved Draft Open
+
+Pass `dismissible: false` to the factory while a draft has unsaved changes. Use `onDismissAttempt` to ask whether to discard the draft. After a yes, close it through the controller. The callback runs for a refused Escape or outside press.
+
+```ts
+const draft = createPopoverController()
+const popover = createPopover(handle, {
+  controller: draft,
+  dismissible: false,
+  onDismissAttempt: () => {
+    askToDiscard(() => draft.close())
+  },
+  onPresent: () => handle.update(),
+})
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the popover in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && popover.content().present && (
+    <Portal container={container}>
+      <div mix={popover.mix.content()}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Forms
+
+<ComponentExample
+  name="popover/form"
+  caption="Open Edit Profile, change the name, and press Save. The popover closes and the console logs the saved name."
+/>
+
+### Keep It Open While Editing
+
+<ComponentExample
+  name="popover/draft"
+  caption="Open Add Note, type something, then press Escape or click outside. Keep Editing returns to the field; Discard closes the popover and clears the note."
+/>
+
+### Placement
+
+<ComponentExample
+  name="popover/placement"
+  caption="Choose a side and an alignment, then open Delivery. Near a window edge, the popover flips or shifts to stay visible."
+/>
+
+### Offsets
+
+<ComponentExample
+  name="popover/offsets"
+  caption="Change the offsets and the padding, then open Delivery. The popover moves away from the trigger and along it."
+/>
+
+### Arrow
+
+<ComponentExample
+  name="popover/arrow"
+  caption="Open Help, then press Top, Right, Bottom, or Left. The popover stays open while it and its arrow move to that side."
+/>
+
+### Anchor
+
+<ComponentExample
+  name="popover/anchor"
+  caption="Press the filters button. The popover lines up with the search field instead of the small button beside it."
+/>
+
+### Modal
+
+<ComponentExample
+  name="popover/modal"
+  caption="Choose a mode, open Add Comment, and try Tab or clicking the page."
+/>
+
+### Focus
+
+<ComponentExample
+  name="popover/focus"
+  caption="Open each one: Rename focuses its field, Publish focuses its Publish button, and Status leaves focus on the trigger."
+/>
+
+### Open on Hover
+
+<ComponentExample
+  name="popover/hover"
+  caption="Hover @kofi, then move into the popover and press Follow. You can also open it by pressing the trigger."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="popover/controlled"
+  caption="Check Open or press Set Status, then close the popover. The console logs each change and its reason."
+/>
+
+### Keyboard Shortcut
+
+<ComponentExample
+  name="popover/shortcut"
+  caption="Press Command+I or Control+I to open Invite. Press the same shortcut again, or Escape, to close it."
+/>
+
+### Triggers Outside the Popover
+
+<ComponentExample
+  name="popover/payload"
+  caption="Edit Inès Moreau or Kofi Mensah and save a new role. The owner can't be edited. Edit Newest Member opens the same editor from code, and the console logs how it closed."
+/>
+
+### Animation
+
+<ComponentExample
+  name="popover/animation"
+  caption="Open What's New, then press Got It. The console logs Opening, Open, Closing, and Closed."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="popover/presentation"
+  caption="Open Add Reminder as a sheet. Dismiss it with Cancel, Save, Escape, the dimmed area, or a downward swipe on a touch screen."
+/>
+
+### In Place
+
+<ComponentExample
+  name="popover/inline"
+  caption="Open Feedback. The panel opens above the button, inside the corner box."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="popover/custom-rendering"
+  caption="Open Show Updates. The trigger's label comes from its state, the title renders as an h3, and Close renders as a link."
+/>
+
+## Styling
+
+Use `data-open` on the trigger to mark it while its popover shows, and `data-side` and `data-align` to style the content and arrow for where they landed. Put `transform-origin: var(--transform-origin)` on the content so a scale animation starts from the trigger.
+
+Each part has a `data-slot`, such as `popover-content`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### PopoverContent [#styling-popovercontent]
+
+<CssVariables component="popover" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="popover" part="viewport" />
+
+## Data Attributes
+
+`PopoverTitle`, `PopoverDescription` and `PopoverClose` have no state attributes.
+
+### PopoverTrigger [#data-attributes-popovertrigger]
+
+<DataAttributes component="popover" part="trigger" />
+
+### PopoverContent [#data-attributes-popovercontent]
+
+<DataAttributes component="popover" part="content" />
+
+### PopoverArrow [#data-attributes-popoverarrow]
+
+<DataAttributes component="popover" part="arrow" />
+
+## API Reference
+
+### PopoverOptions
+
+<TypeTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverOptions"
+/>
+
+### PopoverTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverTriggerProps"
+/>
+
+### PopoverContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverContentProps"
+/>
+
+### PopoverShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverShortcutProps"
+/>
+
+### PopoverTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverTriggerState"
+/>
+
+### PopoverContentState
+
+<StateTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverContentState"
+/>
+
+### PopoverArrowState
+
+<StateTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverArrowState"
+/>
+
+### PopoverShortcutState
+
+<StateTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverShortcutState"
+/>
+
+### PopoverOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverOpenChangeReason"
+/>
+
+### PopoverPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverPayloadChangeReason"
+/>
+
+### PopoverDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverDismissReason"
+/>
+
+### PopoverController
+
+<ControllerTable
+  path="../../packages/core/src/components/popover/popover.ts"
+  name="PopoverController"
+/>
+
+## Tested Behavior
+
+<SpecList
+  spec="popover"
+  only={["trigger", "focus", "dismissal", "modal", "hover", "nested popovers"]}
+/>
+
+<SpecList spec="popover.enhancements" />
+
+<SpecList spec="popover.sr" />

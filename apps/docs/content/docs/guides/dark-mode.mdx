@@ -26,6 +26,15 @@ npm add @ui-sdk/core @ui-sdk/react
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```bash
+npm add @ui-sdk/core @ui-sdk/remix @remix-run/component
+```
+
+Use the [Remix JSX runtime](/docs/remix/installation) in your TypeScript config.
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```bash
@@ -94,6 +103,25 @@ import { Home } from "@/pages/home"
 
 function App() {
   return (
+    <Preferences preferences={[colorScheme]}>
+      <Home />
+    </Preferences>
+  )
+}
+
+export { App }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx title="src/app.tsx"
+import { Preferences } from "@ui-sdk/remix/preferences"
+import { colorScheme } from "./lib/color-scheme"
+import { Home } from "./pages/home"
+
+function App() {
+  return () => (
     <Preferences preferences={[colorScheme]}>
       <Home />
     </Preferences>
@@ -291,7 +319,7 @@ body {
 
 ## Add a Switcher
 
-Let people choose. A [Segmented Control](/docs/components/segmented-control) fits three options: read the choice with `usePreference`, and change it with `set`.
+Let people choose. A [Segmented Control](/docs/components/segmented-control) fits the three options. Read the current choice and call `set` to save a new one.
 
 <FrameworkContent value="react">
 
@@ -320,6 +348,58 @@ function ColorSchemeSwitcher() {
       <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
       <SegmentedControlItem value="system">System</SegmentedControlItem>
     </SegmentedControl>
+  )
+}
+
+export { ColorSchemeSwitcher }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Use the saved choice to control the segmented control. Start with `initialState` and subscribe after mount, so the server and the first browser render agree.
+
+```tsx title="components/color-scheme-switcher.tsx"
+import type { Handle } from "@remix-run/component"
+import { createSegmentedControl } from "@ui-sdk/remix/segmented-control"
+import { colorScheme } from "../lib/color-scheme"
+
+function ColorSchemeSwitcher(handle: Handle) {
+  const options = {
+    onValueChange(value: string | null) {
+      if (value === "light" || value === "dark" || value === "system") {
+        colorScheme.set(value)
+      }
+    },
+  }
+  const scheme = createSegmentedControl(handle, {
+    ...options,
+    value: colorScheme.initialState.value,
+  })
+
+  handle.queueTask(() => {
+    if (handle.signal.aborted) {
+      return
+    }
+    function sync() {
+      scheme.instance.setOptions({
+        ...options,
+        id: scheme.instance.id,
+        value: colorScheme.get().value,
+      })
+    }
+    const unsubscribe = colorScheme.subscribe(sync)
+    handle.signal.addEventListener("abort", unsubscribe, { once: true })
+    sync()
+  })
+
+  return () => (
+    <div aria-label="Color scheme" mix={scheme.mix.root()}>
+      <span mix={scheme.mix.indicator()} />
+      <button mix={scheme.mix.item("light")}>Light</button>
+      <button mix={scheme.mix.item("dark")}>Dark</button>
+      <button mix={scheme.mix.item("system")}>System</button>
+    </div>
   )
 }
 
@@ -607,6 +687,59 @@ const { value } = usePreference(colorScheme)
 ```
 
 `<html>` already has the right `data-color-scheme` from the server, so it doesn't need `suppressHydrationWarning`. Reading the request's headers renders each page on request, which the cookie needs anyway.
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Read the cookie in your request handler. Pass the choice to the [client entry](/docs/remix/server-rendering) so it starts with the same value when Remix hydrates.
+
+```tsx title="src/render-page.tsx"
+import { clientEntry } from "@remix-run/component"
+import { renderToString } from "@remix-run/component/server"
+import { readColorScheme } from "./lib/color-scheme"
+import { App } from "./app"
+
+const Entry = clientEntry("/app.js#App", App)
+
+async function renderPage(request: Request) {
+  const value = readColorScheme(request.headers.get("cookie"))
+  const html = await renderToString(
+    <html lang="en" data-color-scheme={value}>
+      <body>
+        <Entry value={value} />
+      </body>
+    </html>
+  )
+  return new Response(html, {
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  })
+}
+
+export { renderPage }
+```
+
+Create the preference in the entry's setup. Pass it to both `Preferences` and the switcher.
+
+```tsx title="src/app.tsx"
+import type { Handle } from "@remix-run/component"
+import type { ColorSchemeValue } from "@ui-sdk/core"
+import { Preferences } from "@ui-sdk/remix/preferences"
+import { createAppColorScheme } from "./lib/color-scheme"
+import { ColorSchemeSwitcher } from "./components/color-scheme-switcher"
+
+function App(handle: Handle<{ value: ColorSchemeValue }>) {
+  const colorScheme = createAppColorScheme(handle.props.value)
+  return () => (
+    <Preferences preferences={[colorScheme]}>
+      <ColorSchemeSwitcher colorScheme={colorScheme} />
+    </Preferences>
+  )
+}
+
+export { App }
+```
+
+In the switcher, replace the module-level `colorScheme` import with the `AppColorScheme` type. Type its handle as `Handle<{ colorScheme: AppColorScheme }>` and get `colorScheme` from `handle.props` before creating the segmented control.
 
 </FrameworkContent>
 <FrameworkContent value="vue">

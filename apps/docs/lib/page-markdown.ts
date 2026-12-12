@@ -151,7 +151,7 @@ const unstyled = (code: string) =>
         : ""
     )
     .replace(
-      /^( *)<([\w.:-]+)((?:\n +[^\n<>]+)*)\n *(\/?>)$/gm,
+      /^( *)<([\w.:-]+)((?:\n [^\n<>]+)*)\n *(\/?>)$/gm,
       (tag, indent, name, attrs, end) => {
         const line = `${indent}<${[name, ...attrs.split("\n").map((attr: string) => attr.trim())].filter(Boolean).join(" ")}${end === "/>" ? " />" : ">"}`
         return line.length <= 110 ? line : tag
@@ -161,7 +161,7 @@ const unstyled = (code: string) =>
 // A component's tag, self-closing, with attributes that may span lines.
 const tag = (name: string) =>
   new RegExp(
-    `<${name}\\b((?:\\s+\\w+(?:="[^"]*"|='[^']*'|=\\{\\{(?:"[^"]*"|'[^']*'|[^}"'])*\\}\\}|=\\{[^}]*\\}))*)\\s*\\/>`,
+    `<${name}\\b((?:\\s+\\w+(?:="[^"]*"|='[^']*'|=\\{\\{(?:"[^"]*"|'[^']*'|[^}"'])*\\}\\}|=\\{[^}]*\\})?)*)\\s*\\/>`,
     "g"
   )
 

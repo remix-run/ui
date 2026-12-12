@@ -2,7 +2,7 @@
 
 A library of behaviors for agents to build and drive the next generation of user interfaces.
 
-Keyboard navigation, focus, selection, dismissal, popups, drag and drop and the ARIA they need live in `@ui-sdk/core`, with adapters for React, Vue, Svelte, Solid, Web Components and Angular.
+Keyboard navigation, focus, selection, dismissal, popups, drag and drop and the ARIA they need live in `@ui-sdk/core`, with adapters for React, Remix, Vue, Svelte, Solid, Web Components and Angular.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/behaviors-dark.svg">
@@ -19,7 +19,7 @@ UI SDK is in beta. Install core and the adapter for your framework:
 npm install @ui-sdk/react @ui-sdk/core
 ```
 
-For other frameworks, swap `@ui-sdk/react` for `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, `@ui-sdk/web` or `@ui-sdk/angular`.
+For other frameworks, swap `@ui-sdk/react` for `@ui-sdk/remix`, `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, `@ui-sdk/web` or `@ui-sdk/angular`.
 
 Then give your agent the UI SDK skill:
 
@@ -63,7 +63,7 @@ const searchField = definePrimitive({
 export { searchField }
 ```
 
-Then render it in your framework with `createParts`. The parts are the same in every one.
+Then render the input and clear button in your framework.
 
 ### React
 
@@ -83,6 +83,35 @@ function Search() {
       <SearchFieldInput placeholder="Search" />
       <SearchFieldClear>Clear</SearchFieldClear>
     </SearchField>
+  )
+}
+
+export { Search }
+```
+
+### Remix
+
+Install `@remix-run/component` and set `jsxImportSource` to `@remix-run/component` in your TypeScript config.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createPrimitive } from "@ui-sdk/remix/primitive"
+import { searchField } from "./search-field"
+
+function Search(handle: Handle) {
+  const search = createPrimitive(handle, searchField, {
+    onChange: () => handle.update(),
+  })
+
+  return () => (
+    <>
+      <input
+        aria-label="Search"
+        placeholder="Search"
+        mix={search.mix.input()}
+      />
+      {search.clear.present && <button mix={search.mix.clear()}>Clear</button>}
+    </>
   )
 }
 

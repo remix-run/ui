@@ -134,6 +134,39 @@ export { Example }
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+Create the rating in setup and attach its mixins in the render function. Each button passes its value to the `star` mixin.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { createPrimitiveFactory } from "@ui-sdk/remix/primitive"
+import { rating } from "./rating"
+
+const createRating = createPrimitiveFactory(rating)
+
+function Example(handle: Handle) {
+  const stars = createRating(handle)
+
+  return () => (
+    <div aria-label="Rating" mix={stars.mix.root()}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
+          mix={stars.mix.star(String(star))}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export { Example }
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue

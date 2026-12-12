@@ -175,6 +175,18 @@ const code = [
     },
   },
   {
+    value: "remix",
+    label: "Remix",
+    parts: {
+      name: "user-picker.ts",
+      code: 'import { createPrimitiveFactory } from "@ui-sdk/remix/primitive"\n\nconst createUserPicker = createPrimitiveFactory(userPicker)',
+    },
+    usage: {
+      name: "assign-task.tsx",
+      code: "function AssignTask(handle: Handle) {\n  const picker = createUserPicker(handle, { onPresent: () => handle.update() })\n  const { trigger, content, option } = picker.mix\n  return () => (\n    <>\n      <button mix={trigger()}>Assign to</button>\n      {picker.content.present && (\n        <div mix={content()}>\n          {people.map((person) => (\n            <div key={person.value} mix={option(person.value)}>{person.label}</div>\n          ))}\n        </div>\n      )}\n    </>\n  )\n}",
+    },
+  },
+  {
     value: "vue",
     label: "Vue",
     parts: {

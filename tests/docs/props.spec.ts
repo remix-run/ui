@@ -1139,7 +1139,7 @@ function publicNames(component: Component) {
 // its component pages, without comments.
 function exampleSource(
   folders: string | string[],
-  framework: "react" | "solid"
+  framework: "react" | "solid" | "remix"
 ) {
   const seen = new Set<string>()
   const read = (file: string) => {
@@ -1220,19 +1220,19 @@ const hasSolidExamples = (component: Component) =>
 
 for (const [name, component] of Object.entries(components)) {
   const frameworks = hasSolidExamples(component)
-    ? (["react", "solid"] as const)
-    : (["react"] as const)
+    ? (["react", "solid", "remix"] as const)
+    : (["react", "remix"] as const)
   for (const framework of frameworks) {
-    test(`every public ${name} prop appears in a ${framework === "react" ? "React" : "Solid"} example`, () => {
+    test(`every public ${name} prop appears in a ${framework[0].toUpperCase() + framework.slice(1)} example`, () => {
       const code = exampleSource(component.examples, framework)
       const names = publicNames(component)
       const allowed = component.allowed ?? {}
       // Catches a type that wasn't found, which would pass everything.
       expect(names.size).toBeGreaterThan(0)
-      // Solid spells native attributes as HTML does: `readonly` for `readOnly`.
+      // Remix and Solid spell native attributes as HTML does: `readonly` for `readOnly`.
       const used = (prop: string, typeName: string) =>
         uses(code, prop) ||
-        (framework === "solid" && uses(code, prop.toLowerCase())) ||
+        (framework !== "react" && uses(code, prop.toLowerCase())) ||
         (typeName.endsWith("State") && styled(prop))
       const missing = [...names]
         .filter(([prop, typeName]) => !allowed[prop] && !used(prop, typeName))

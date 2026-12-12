@@ -1,0 +1,331 @@
+---
+title: Calendar
+description: Choose one date, several dates, or a range from a month grid.
+---
+
+Calendar shows dates directly on the page. Use it for a booking flow, a schedule, or any place where the dates should stay visible. For a text field that opens a calendar, use [Date Picker](./date-picker).
+
+<ComponentExample
+  name="calendar/basic"
+  caption="Choose a date, then use Previous or Next to change the month. Arrow keys move through the days."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCalendar` from `@ui-sdk/remix/calendar`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Range
+
+<ComponentExample
+  name="calendar/range"
+  caption="Choose a start date, then move to an end date to preview the range. Choose the end to finish, or press Escape to cancel the unfinished range."
+/>
+
+### Multiple
+
+<ComponentExample
+  name="calendar/multiple"
+  caption="Choose another date to add it, or choose a selected date to remove it."
+/>
+
+### Unavailable Dates
+
+<ComponentExample
+  name="calendar/unavailable"
+  caption="Try an unavailable date, then choose an available one. Unavailable days remain focusable so their state can be heard."
+/>
+
+### Min and Max
+
+<ComponentExample
+  name="calendar/min-max"
+  caption="Move toward either end of the allowed dates. Keyboard navigation and month buttons stop at the limits."
+/>
+
+### Disabled and Read Only
+
+<ComponentExample
+  name="calendar/disabled"
+  caption="Try choosing a date or changing months. A disabled calendar has no available controls."
+/>
+
+<ComponentExample
+  name="calendar/read-only"
+  caption="Move through dates and months. The selected value stays unchanged."
+/>
+
+### Two Months
+
+<ComponentExample
+  name="calendar/two-months"
+  caption="Move between October and November with arrow keys. Next advances both visible months to December and January."
+/>
+
+### Fixed Weeks
+
+<ComponentExample
+  name="calendar/fixed-weeks"
+  caption="Move from February to March. Both grids keep six week rows, and dates outside each month are hidden."
+/>
+
+### Month and Year Selects
+
+<ComponentExample
+  name="calendar/month-year-select"
+  caption="Choose a year and month to jump directly to a birthday, then choose the day."
+/>
+
+### Custom Month and Year Selects
+
+<ComponentExample
+  name="calendar/custom-select"
+  caption="Choose a month or a year from the selects. The calendar follows, and the arrow keys still move between days."
+/>
+
+### Language
+
+<ComponentExample
+  name="calendar/locale"
+  caption="Move through the calendar. Month names, weekday headers, and full date labels are in German, with Monday first."
+/>
+
+### Name Formats
+
+<ComponentExample
+  name="calendar/formats"
+  caption="The weekday headers use two letters and the heading uses short month names: Oct – Nov 2026."
+/>
+
+### Custom Days
+
+<ComponentExample
+  name="calendar/custom-day"
+  caption="Choose a date to see its price selected with it. Dates outside the current month have no price."
+/>
+
+### Range Limits
+
+<ComponentExample
+  name="calendar/range-limits"
+  caption="In October 2026, choose October 15 then October 20. This example accepts 3–8 days and allows the range to span the unavailable weekend."
+/>
+
+### Range in Progress
+
+<ComponentExample
+  name="calendar/range-progress"
+  caption="Choose a start date, then move with the arrow keys. The console logs the start and each focused date until Enter picks the end."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="calendar/controlled"
+  caption="Choose a date or change the month. The console logs each change and its reason."
+/>
+
+### Today
+
+<ComponentExample
+  name="calendar/time-zone"
+  caption="Find the marked date for today in Pacific/Kiritimati, which may differ from today in your time zone."
+/>
+
+### Driving It from Anywhere
+
+<ComponentExample
+  name="calendar/controller"
+  caption="Press Go to Christmas to select December 25 and move focus there, or Today to jump back to today and select it."
+/>
+
+### Presets
+
+<ComponentExample
+  name="calendar/presets"
+  caption="Choose Last 7 Days, This Month or Next 30 Days. The range is selected and the calendar shows its start."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="calendar/custom-grid"
+  caption="The table is your own markup, built from the grid's state. Navigate and select as usual."
+/>
+
+## Styling
+
+Use `data-selected`, `data-today`, `data-outside`, `data-unavailable`, and `data-disabled` to style dates. A range also exposes its start, middle, end, and unfinished preview. Navigation buttons also get `data-disabled` when they reach the bounds.
+
+Each part has a `data-slot`, such as `calendar-day`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Calendar [#data-attributes-calendar]
+
+<DataAttributes component="calendar" part="root" />
+
+### CalendarPrevious [#data-attributes-calendarprevious]
+
+<DataAttributes component="calendar" part="previous" />
+
+### CalendarNext [#data-attributes-calendarnext]
+
+<DataAttributes component="calendar" part="next" />
+
+### CalendarMonthSelect [#data-attributes-calendarmonthselect]
+
+<DataAttributes component="calendar" part="month-select" />
+
+### CalendarYearSelect [#data-attributes-calendaryearselect]
+
+<DataAttributes component="calendar" part="year-select" />
+
+### CalendarGrid [#data-attributes-calendargrid]
+
+<DataAttributes component="calendar" part="grid" />
+
+### CalendarDay [#data-attributes-calendarday]
+
+<DataAttributes component="calendar" part="day" />
+
+## API Reference
+
+### CalendarOptions
+
+<TypeTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarOptions"
+/>
+
+### CalendarGridProps
+
+<TypeTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarGridProps"
+/>
+
+### CalendarWeekdayProps
+
+<TypeTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarWeekdayProps"
+/>
+
+### CalendarDayProps
+
+<TypeTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarDayProps"
+/>
+
+### CalendarState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarState"
+/>
+
+### CalendarHeadingState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarHeadingState"
+/>
+
+### CalendarSelectState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarSelectState"
+/>
+
+### CalendarStepState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarStepState"
+/>
+
+### CalendarGridState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarGridState"
+/>
+
+### CalendarWeekdayState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarWeekdayState"
+/>
+
+### CalendarDayState
+
+<StateTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarDayState"
+/>
+
+### CalendarValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarValueChangeReason"
+/>
+
+### CalendarMonthChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarMonthChangeReason"
+/>
+
+### CalendarFocusedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarFocusedChangeReason"
+/>
+
+### CalendarAnchorChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarAnchorChangeReason"
+/>
+
+### CalendarController
+
+<ControllerTable
+  path="../../packages/core/src/components/calendar/calendar.ts"
+  name="CalendarController"
+/>
+
+## Keyboard
+
+The grid has one Tab stop: the selected date when visible, otherwise today, otherwise the first available date. Moving into another month shows it and then focuses the date.
+
+| Key                             | Action                                          |
+| ------------------------------- | ----------------------------------------------- |
+| Left / Right Arrow              | Move one day, following the page’s direction.   |
+| Up / Down Arrow                 | Move one week.                                  |
+| Home / End                      | Move to the first or last day of the week.      |
+| Page Up / Page Down             | Move one month, keeping the day where possible. |
+| Shift+Page Up / Shift+Page Down | Move one year.                                  |
+| Enter / Space                   | Select the focused date.                        |
+| Escape                          | Cancel an unfinished range.                     |
+
+## Tested Behavior
+
+<SpecList spec="calendar" />
+
+<SpecList spec="calendar.enhancements" />

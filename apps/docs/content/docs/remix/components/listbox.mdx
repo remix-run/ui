@@ -1,0 +1,227 @@
+---
+title: Listbox
+description: Choose one or several options from an always-visible list.
+---
+
+Use a Listbox when the choices should stay in view. It works like a native select with several visible rows, with keyboard navigation, typeahead, and optional range selection.
+
+<ComponentExample
+  name="listbox/basic"
+  caption="Choose Comments, then hold Shift and choose New sign-ins to select the range. A click replaces the selection; Ctrl or ⌘ adds one option."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createListbox` from `@ui-sdk/remix/listbox`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Multiple
+
+<ComponentExample
+  name="listbox/multiple"
+  caption="Choose Basil, then hold Shift and choose Pepper to select a range. Use Ctrl+A or ⌘A to select every option, then again to clear. The console logs each change."
+/>
+
+### Selection That Follows Focus
+
+<ComponentExample
+  name="listbox/activation"
+  caption="Choose index.ts to replace the selection. Hold Ctrl or Cmd while choosing another file to add it; Shift selects a range."
+/>
+
+### Manual Activation
+
+<ComponentExample
+  name="listbox/manual"
+  caption="Move through the options with the arrow keys. Nothing is selected until you press Space or Enter, and the console logs the choice."
+/>
+
+### Focus on the List
+
+<ComponentExample
+  name="listbox/virtual-focus"
+  caption="Tab into the list and move through it with the arrow keys. Focus stays on the list, and Space or Enter chooses the highlighted option."
+/>
+
+### Deselectable
+
+<ComponentExample
+  name="listbox/deselectable"
+  caption="Press Astro again to clear the selection, or choose another framework. The console logs each change."
+/>
+
+### Groups
+
+<ComponentExample
+  name="listbox/groups"
+  caption="Move from Apple through the list with Down Arrow. Navigation continues into the Vegetables group."
+/>
+
+### Icons
+
+<ComponentExample
+  name="listbox/icons"
+  caption="Choose Drafts. The icon stays out of the option’s accessible name and the text used for typeahead."
+/>
+
+### Horizontal
+
+<ComponentExample
+  name="listbox/horizontal"
+  caption="Focus M, then use Left and Right Arrow to choose a size. The list stops at its ends; XL cannot be selected."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="listbox/disabled"
+  caption="Try choosing Olive. Then press Disable the List to make every option unavailable until you enable it again."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="listbox/read-only"
+  caption="Move focus through the frameworks. Nuxt stays selected because the list is read-only."
+/>
+
+### Form
+
+<ComponentExample
+  name="listbox/form"
+  caption="Choose Basil and press Order: the console logs both toppings. Reset restores Extra cheese; clearing every option makes the required list block the order."
+/>
+
+### Object Values
+
+<ComponentExample
+  name="listbox/data"
+  caption="Choose Team. The console logs the price from the selected object, not from its string ID."
+/>
+
+### Controller
+
+<ComponentExample
+  name="listbox/controller"
+  caption="Press Select All, Clear and Focus. Each button drives the same list through its controller, and the console logs the change."
+/>
+
+### Scrollable
+
+<ComponentExample
+  name="listbox/scrollable"
+  caption="Focus the list and use the arrow keys. Options scroll into view, and the console logs the focused time zone."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="listbox/render"
+  caption="Focus Remix and press Enter, or choose it with the pointer. The option is selected and its link updates the URL hash."
+/>
+
+## Styling
+
+Use `data-selected` for the selection and `data-highlighted` for focus. They can describe different options when selection does not follow focus. Disabled and read-only states have their own attributes. `data-modality="keyboard"` on the list tells a keyboard highlight from a pointer one.
+
+Each part has a `data-slot`, such as `listbox-item`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+`ListboxGroup`, `ListboxGroupLabel` and `ListboxSeparator` have no state attributes.
+
+### Listbox [#data-attributes-listbox]
+
+<DataAttributes component="listbox" part="root" />
+
+### ListboxItem [#data-attributes-listboxitem]
+
+<DataAttributes component="listbox" part="item" />
+
+### ListboxItemIndicator [#data-attributes-listboxitemindicator]
+
+<DataAttributes component="listbox" part="item-indicator" />
+
+### ListboxItemIcon [#data-attributes-listboxitemicon]
+
+<DataAttributes component="listbox" part="item-icon" />
+
+## API Reference
+
+### ListboxOptions
+
+<TypeTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxOptions"
+/>
+
+### ListboxItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxItemProps"
+/>
+
+### ListboxItemIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxItemIndicatorProps"
+/>
+
+### ItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/foundation/lists/item-icon.ts"
+  name="ItemIconProps"
+/>
+
+### ListboxState
+
+<StateTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxState"
+/>
+
+### ListboxItemState
+
+<StateTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxItemState"
+/>
+
+### ListboxItemIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxItemIndicatorState"
+/>
+
+### ListboxValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxValueChangeReason"
+/>
+
+### ListboxController
+
+<ControllerTable
+  path="../../packages/core/src/components/listbox/listbox-root.ts"
+  name="ListboxController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="listbox" />
+
+<SpecList spec="listbox.enhancements" />
+
+<SpecList spec="listbox.sr" />

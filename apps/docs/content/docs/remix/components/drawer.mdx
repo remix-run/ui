@@ -1,0 +1,319 @@
+---
+title: Drawer
+description: A sheet you can open, drag, and resize from an edge of the screen.
+---
+
+A drawer gives a task its own sheet without leaving the page. It shares [Dialog’s](./dialog) focus and dismissal behavior, then adds dragging, snap points, and a handle you can use with the keyboard.
+
+<ComponentExample
+  name="drawer/basic"
+  caption="Open the drawer, adjust the daily goal, then Submit or Cancel. You can also press Escape, press outside, or drag the sheet toward its edge to close it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createDrawer` from `@ui-sdk/remix/drawer`. Call it once in setup with the component handle and the options below.
+
+### Keep the Map Usable While the Drawer Is Low
+
+`snapPoints` sets the heights where the drawer can rest. `defaultSnapPoint` picks where it opens. Use `snapPoint` instead when the application owns the current position, and apply the next position from `onSnapPointChange` to the factory's options.
+
+```ts
+const drawer = createDrawer(handle, {
+  snapPoints: [0.25, 0.55, 0.9],
+  persistentElements: ["#map-controls"],
+  onOpenChange: (open, { reason }) => recordVisibility(open, reason),
+  defaultSnapPoint: 0.25,
+  modalAbove: 0.55,
+  driver: "pointer",
+  expandOnScroll: false,
+  physics: { dampingRatio: 1 },
+  themeColor: true,
+  onSnapPointChange: (point) => {
+    saveDrawerHeight(point)
+  },
+  onPresent: () => handle.update(),
+})
+```
+
+`modalAbove` leaves the map usable at and below that point. `expandOnScroll: false` lets scrolling the results scroll the list without expanding the drawer first. `physics` overrides the motion preset. Set `themeColor` when the page has a `theme-color` meta tag that should dim with the backdrop.
+
+Use `onOpenChange` to follow opening and dismissal, including a swipe. While the drawer holds unsaved work, pass `dismissible: false` and handle `onDismissAttempt` to ask before closing. Pass `persistentElements` if another element, such as a separate confirmation button, must stay interactive while the drawer is modal.
+
+Use `keepMounted` on the content part to preserve its local state between openings. Use `finalFocus` on that same part to select where focus returns. If trigger rows pass different records, read the content's payload when rendering.
+
+```ts
+const content = { keepMounted: true, finalFocus: "#map-search" }
+const { payload } = drawer.content(content)
+```
+
+A controlled draft drawer can refuse dismissal and let the user decide what to do.
+
+```ts
+const options = () => ({
+  snapPoint: currentHeight,
+  dismissible: !dirty,
+  onDismissAttempt: () => askToDiscard(),
+  onSnapPointChange: setCurrentHeight,
+})
+```
+
+In Remix, use `Portal` from `@remix-run/component` to render the drawer in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && drawer.content().present && (
+    <Portal container={container}>
+      <div mix={drawer.mix.content()}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Scrollable Content
+
+<ComponentExample
+  name="drawer/scrollable"
+  caption="Open the long sheet and scroll its text. At the top, drag downward to move the sheet; on a keyboard, Tab reaches the controls and Escape closes it."
+/>
+
+### Sides
+
+<ComponentExample
+  name="drawer/sides"
+  caption="Open a sheet from each edge. Drag it back toward that edge, press outside, or press Escape to close it."
+/>
+
+### Snap Points
+
+<ComponentExample
+  name="drawer/snap-points"
+  caption="Open the sheet at its middle snap point. Drag it, press the handle, or Tab to the handle and use Up, Down, Home and End to try the other resting points."
+/>
+
+### Modal
+
+<ComponentExample
+  name="drawer/non-modal"
+  caption="Open directions at the small snap point and choose another place behind the sheet. Expand it to make the sheet modal, then collapse it to use the page again."
+/>
+
+### Nested Drawers
+
+<ComponentExample
+  name="drawer/nested"
+  caption="Open Account, then Change Password. The parent steps back as the child opens; Escape closes one sheet at a time."
+/>
+
+### Outlets
+
+<ComponentExample
+  name="drawer/outlet"
+  caption="Open Compose, then drag the sheet slowly. The inbox behind it scales and rounds with the sheet’s progress."
+/>
+
+### Action Sheet
+
+<ComponentExample
+  name="drawer/action-sheet"
+  caption="Open Photo Options and choose an action. The console logs the returned value; dismissing the sheet counts as Cancel."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `drawer-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+Leave the content's `translate` and the backdrop's opacity to the drawer. You can style scale, corners, colors, and the inner scroll area. A bottom sheet can use an `after` element below its edge to cover the gap during overscroll, as the examples do. The drawer respects reduced motion, fading instead of sliding.
+
+### DrawerContent [#styling-drawercontent]
+
+<CssVariables component="drawer" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="drawer" part="viewport" />
+
+### DrawerOutlet [#styling-draweroutlet]
+
+<CssVariables component="drawer" part="outlet" />
+
+## Data Attributes
+
+### DrawerTrigger [#data-attributes-drawertrigger]
+
+<DataAttributes component="drawer" part="trigger" />
+
+### DrawerBackdrop [#data-attributes-drawerbackdrop]
+
+<DataAttributes component="drawer" part="backdrop" />
+
+### Viewport [#data-attributes-viewport]
+
+<DataAttributes component="drawer" part="viewport" />
+
+### DrawerContent [#data-attributes-drawercontent]
+
+<DataAttributes component="drawer" part="content" />
+
+### DrawerHandle [#data-attributes-drawerhandle]
+
+<DataAttributes component="drawer" part="handle" />
+
+### DrawerClose [#data-attributes-drawerclose]
+
+<DataAttributes component="drawer" part="close" />
+
+### DrawerOutlet [#data-attributes-draweroutlet]
+
+<DataAttributes component="drawer" part="outlet" />
+
+## API Reference
+
+### DrawerOptions
+
+<TypeTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerOptions"
+/>
+
+### DialogTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogTriggerProps"
+/>
+
+### DrawerContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerContentProps"
+/>
+
+### DialogCloseProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogCloseProps"
+/>
+
+### DialogShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogShortcutProps"
+/>
+
+### DrawerOutletProps
+
+<TypeTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerOutletProps"
+/>
+
+### DialogTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogTriggerState"
+/>
+
+### DrawerBackdropState
+
+<StateTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerBackdropState"
+/>
+
+### DrawerContentState
+
+<StateTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerContentState"
+/>
+
+### DrawerHandleState
+
+<StateTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerHandleState"
+/>
+
+### DialogCloseState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="DialogCloseState"
+/>
+
+### DrawerOutletState
+
+<StateTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerOutletState"
+/>
+
+### DrawerOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerOpenChangeReason"
+/>
+
+### DrawerPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerPayloadChangeReason"
+/>
+
+### DrawerSnapPointChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerSnapPointChangeReason"
+/>
+
+### DrawerDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerDismissReason"
+/>
+
+### DrawerController
+
+<ControllerTable
+  path="../../packages/core/src/components/drawer/drawer.ts"
+  name="DrawerController"
+/>
+
+## Keyboard
+
+| Key                       | Does                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------- |
+| Enter, Space              | On the trigger, opens the drawer; on the handle, moves to the next snap point |
+| Arrow keys along the axis | On the handle, moves one snap point without wrapping                          |
+| Home, End                 | On the handle, moves to the smallest or largest snap point                    |
+| Tab, Shift+Tab            | Moves through the sheet's controls, staying inside while it's modal           |
+| Escape                    | Closes the topmost drawer when it's dismissible                               |
+
+It shares [Dialog’s focus behavior](./dialog#focus): focus moves inside on open and returns when it closes. A touch open focuses the content so a field does not summon the keyboard immediately, unless you set `initialFocus`. When the on-screen keyboard opens, the viewport shrinks and the focused field can scroll into view inside the sheet.
+
+## Tested Behavior
+
+<SpecList spec="drawer" />
+
+<SpecList spec="drawer.a11y" />
+
+<SpecList spec="drawer.rtl" />
+
+<SpecList spec="drawer.enhancements" />

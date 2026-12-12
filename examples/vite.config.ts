@@ -19,6 +19,14 @@ const builds: Record<
     ext: "tsx",
     config: (ssr) => (ssr ? {} : { plugins: [docsReact()] }),
   },
+  remix: {
+    ext: "tsx",
+    config: () => ({
+      oxc: {
+        jsx: { runtime: "automatic", importSource: "@remix-run/component" },
+      },
+    }),
+  },
   vue: { ext: "vue", config: () => ({ plugins: [vue()] }) },
   svelte: { ext: "svelte", config: () => ({ plugins: [svelte()] }) },
   solid: {
@@ -225,6 +233,7 @@ export default defineConfig(({ mode, isSsrBuild = false }) => {
 
   const entries = Object.fromEntries(
     globSync([`*/${framework}/*.${ext}`, `components/*/${framework}/*.${ext}`])
+      .filter((file) => !file.startsWith("shared/"))
       .map((file) => [
         file
           .replace(/^components\//, "")

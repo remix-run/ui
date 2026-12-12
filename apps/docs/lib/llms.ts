@@ -15,6 +15,7 @@ import { exampleFolder } from "./example-folder"
 /** Each framework's package name, after `@ui-sdk/`. */
 const packageNames: Record<Framework, string> = {
   react: "react",
+  remix: "remix",
   vue: "vue",
   svelte: "svelte",
   solid: "solid",

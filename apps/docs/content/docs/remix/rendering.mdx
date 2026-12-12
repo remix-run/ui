@@ -1,0 +1,21 @@
+---
+title: Rendering Primitives
+description: Use a core primitive on native Remix elements.
+---
+
+Pass a primitive to `createPrimitive` in setup. It returns the same mixins, state and API as the component-specific factory.
+
+```tsx
+import type { Handle } from "@remix-run/component"
+import { toggle } from "@ui-sdk/core/toggle"
+import { createPrimitive } from "@ui-sdk/remix/primitive"
+
+function Bold(handle: Handle) {
+  const bold = createPrimitive(handle, toggle, {})
+  return () => <button mix={bold.mix.root()}>Bold</button>
+}
+```
+
+For your own [core primitive](/docs/core), call `createPrimitiveFactory(primitive)` once at module scope. Call the returned function in each component's setup so every instance has its own state. Slot names with hyphens become camel case, so `item-indicator` becomes `mix.itemIndicator()`.
+
+If all the behavior belongs to one root element, `createRootMixin(primitive)` gives you a function to use directly in `mix`. Use a factory when several elements share state.

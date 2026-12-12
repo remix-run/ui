@@ -1,9 +1,29 @@
 import { popover as popoverPrimitive } from "@ui-sdk/core/popover"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(popoverPrimitive)
+/**
+ * Edit or explore something beside its trigger.
+ * @experimental
+ */
+const createPopover = /* @__PURE__ */ createPrimitiveFactory(popoverPrimitive)
 
-export const { Context, trigger, content, viewport, title, description, close, arrow, shortcut, Present, State, useHandle } = parts
-
+export { createPopover }
 export { createPopoverController, popoverPreset } from "@ui-sdk/core/popover"
-export type * from "@ui-sdk/core/popover"
+export type {
+  PopoverApi,
+  PopoverArrowState,
+  PopoverContentProps,
+  PopoverContentState,
+  PopoverController,
+  PopoverDismissReason,
+  PopoverFinalFocus,
+  PopoverInitialFocus,
+  PopoverOpenChangeReason,
+  PopoverOptions,
+  PopoverPayloadChangeReason,
+  PopoverPrimitive,
+  PopoverShortcutProps,
+  PopoverShortcutState,
+  PopoverTriggerProps,
+  PopoverTriggerState,
+} from "@ui-sdk/core/popover"

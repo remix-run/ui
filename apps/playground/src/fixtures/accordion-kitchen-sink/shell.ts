@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createAccordionController,
   type AccordionController,
@@ -9,14 +10,6 @@ import { items, variants } from "./variants"
 type Env = {
   log: (message: string) => void
   controller?: AccordionController
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // The items a variant renders.

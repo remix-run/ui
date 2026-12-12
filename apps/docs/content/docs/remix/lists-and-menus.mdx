@@ -1,0 +1,18 @@
+---
+title: Lists and Menus
+description: Keep item identity stable through filtering and reordering.
+---
+
+Use the same stable value for the Remix key and the item mixin. The key keeps the DOM node with its item. The value lets the behavior identify the item even when its position changes.
+
+```tsx
+<div mix={menu.mix.content()}>
+  {files.map((file) => (
+    <div key={file.id} mix={menu.mix.item(file.id)}>
+      {file.name}
+    </div>
+  ))}
+</div>
+```
+
+Keep the label available when the visible text includes an icon or a shortcut. For Select, pass `select.mix.item(id, { label })`. Use [Custom Parts](./custom-parts) when an item's children depend on its state. For search results from a server, see [Async Options](./utilities/async-options).

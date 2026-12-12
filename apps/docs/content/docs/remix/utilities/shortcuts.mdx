@@ -1,0 +1,43 @@
+---
+title: Shortcuts
+description: Register a keyboard shortcut for the lifetime of a component.
+---
+
+Import `useShortcut` and `useShortcutHint` from `@ui-sdk/remix/shortcuts`. Register the command in setup. Use the same key string for its visible hint and its accessible shortcut.
+
+```tsx
+const stop = useShortcut(handle, "mod+k", openSearch)
+const hint = useShortcutHint(handle, "mod+k")
+
+return () => (
+  <button
+    aria-keyshortcuts={hint().ariaKeyshortcuts}
+    mix={on("click", openSearch)}
+  >
+    Search <kbd>{hint().text}</kbd>
+  </button>
+)
+```
+
+The shortcut starts after mount and stops when the handle aborts. Call `stop()` to remove it sooner. The hint starts with the server text and switches to the user's platform after mount.
+
+## Register a Command
+
+<ComponentExample
+  name="shortcuts/basic"
+  caption="Press N to create a note. Press Command+S on Mac or Control+S elsewhere to save. The buttons run the same actions."
+/>
+
+## Limit a Shortcut to a Field
+
+<ComponentExample
+  name="shortcuts/scope"
+  caption="Focus the note and type some text. Press Command+Enter on Mac or Control+Enter elsewhere to save it, or Escape to clear it. Move focus outside the note to turn off its shortcuts."
+/>
+
+## Undo and Redo
+
+<ComponentExample
+  name="shortcuts/keys"
+  caption="Add a task, then undo it with Command+Z on Mac or Control+Z elsewhere. Redo with Shift added, or with Command+Y or Control+Y. Type in the field and undo there: only your typing is undone."
+/>

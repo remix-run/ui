@@ -1,0 +1,200 @@
+---
+title: Toolbar
+description: Give buttons, toggles, menus and fields one tab stop with arrow-key navigation.
+---
+
+Use a Toolbar to group the controls of an editor, a canvas or a table. Tab enters it once, and the arrow keys move between its buttons, toggles, menus and fields.
+
+<ComponentExample
+  name="toolbar/demo"
+  caption="Tab into the toolbar, then use Left and Right to move between Bold, Italic, Underline and Insert link. Press Space to toggle the focused style. The console logs each change."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createToolbar` from `@ui-sdk/remix/toolbar`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Toggle Groups
+
+<ComponentExample
+  name="toolbar/toggle-group"
+  caption="Arrow from the alignment group to the list group, then press Space on Align center or Numbered list. The console logs each choice."
+/>
+
+### Groups
+
+<ComponentExample
+  name="toolbar/group"
+  caption="Move through Cut, Copy and Paste into History with the arrow keys. Undo and Redo stay focusable but do nothing."
+/>
+
+### Menus
+
+<ComponentExample
+  name="toolbar/menu"
+  caption="Focus Share and press Down, then choose Email or Copy Link. Escape closes the menu and returns focus to Share."
+/>
+
+### Selects
+
+<ComponentExample
+  name="toolbar/select"
+  caption="Open Zoom and choose a value, or step it with Zoom out and Zoom in. Each button turns off at the end of the range."
+/>
+
+### Fields
+
+<ComponentExample
+  name="toolbar/input"
+  caption="Move into Font size and press Up or Down to change it. In Find, type a word, then move the caret to an edge before that arrow leaves the field."
+/>
+
+### Links
+
+<ComponentExample
+  name="toolbar/link"
+  caption="Arrow to Files Changed and press Enter. The console logs the page it opened."
+/>
+
+### Vertical
+
+<ComponentExample
+  name="toolbar/vertical"
+  caption="Use Up and Down to move between the tools and Delete. Space picks the focused tool."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="toolbar/disabled"
+  caption="Arrow from Reply to Archive, which is disabled but focusable. Delete is skipped. Only Reply logs a press."
+/>
+
+### Loop
+
+<ComponentExample
+  name="toolbar/loop"
+  caption="Focus Last and press Right. Focus stays there; Home still moves to First."
+/>
+
+### Controller
+
+<ComponentExample
+  name="toolbar/controller"
+  caption="Type in Notes, then press Alt+F10 or choose Focus Toolbar. Press a toolbar button and the console logs it."
+/>
+
+## Styling
+
+Use `data-orientation` on the root for a row or a column, and on a separator for the way its line runs, across the toolbar. Use `data-disabled` to style unavailable items and groups. Toggles inside keep their own `data-pressed`.
+
+Each part has a `data-slot`, such as `toolbar-button`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Toolbar [#data-attributes-toolbar]
+
+<DataAttributes component="toolbar" part="root" />
+
+### ToolbarButton [#data-attributes-toolbarbutton]
+
+<DataAttributes component="toolbar" part="button" />
+
+### ToolbarLink [#data-attributes-toolbarlink]
+
+<DataAttributes component="toolbar" part="link" />
+
+### ToolbarInput [#data-attributes-toolbarinput]
+
+<DataAttributes component="toolbar" part="input" />
+
+### ToolbarGroup [#data-attributes-toolbargroup]
+
+<DataAttributes component="toolbar" part="group" />
+
+### ToolbarSeparator [#data-attributes-toolbarseparator]
+
+<DataAttributes component="toolbar" part="separator" />
+
+## API Reference
+
+### ToolbarOptions
+
+<TypeTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarOptions"
+/>
+
+### ToolbarButtonProps
+
+<TypeTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarButtonProps"
+/>
+
+### ToolbarInputProps
+
+<TypeTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarInputProps"
+/>
+
+### ToolbarGroupProps
+
+<TypeTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarGroupProps"
+/>
+
+### ToolbarButtonState
+
+<StateTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarButtonState"
+/>
+
+### ToolbarLinkState
+
+<StateTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarLinkState"
+/>
+
+### ToolbarSeparatorState
+
+<StateTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarSeparatorState"
+/>
+
+### ToolbarController
+
+<ControllerTable
+  path="../../packages/core/src/components/toolbar/toolbar.ts"
+  name="ToolbarController"
+/>
+
+## Keyboard
+
+The toolbar has one tab stop, a roving focus. Tab enters on the first enabled item, then returns to the item focused last. The next Tab leaves the toolbar.
+
+| Key                        | Action                                                  |
+| -------------------------- | ------------------------------------------------------- |
+| `ArrowRight` / `ArrowLeft` | Move focus in a horizontal toolbar                      |
+| `ArrowDown` / `ArrowUp`    | Move focus in a vertical toolbar                        |
+| `Home` / `End`             | Focus the first or last item, except in a field         |
+| `Enter` / `Space`          | Activate a button, toggle or segment, or open its popup |
+
+Controls keep the keys they use: Down opens a menu, and Up and Down step a number input. Moving focus never presses a toggle or checks a segmented control item. In right-to-left text, Left and Right swap.
+
+## Tested Behavior
+
+<SpecList spec="toolbar" />

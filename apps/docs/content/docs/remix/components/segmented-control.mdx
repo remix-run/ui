@@ -1,0 +1,148 @@
+---
+title: Segmented Control
+description: Pick one of a few options from a row of buttons, with an indicator that slides to the choice.
+---
+
+Use a segmented control to switch between a few views or settings, like List and Grid. It works like a radio group, with one value and a single tab stop, and its indicator slides to the checked item.
+
+<ComponentExample
+  name="segmented-control/basic"
+  caption="Choose Grid, then use the arrow keys to move between views. The label above names the control, as in any field."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createSegmentedControl` from `@ui-sdk/remix/segmented-control`. Call it once in setup with the component handle and the options below.
+
+Read the indicator direction inside render to choose how to animate the change.
+
+```ts
+const range = createSegmentedControl(handle, {
+  loop: false,
+  onValueChange: (value) => showRange(value),
+  onChange: () => handle.update(),
+})
+const direction = () => range.indicator().direction
+```
+
+## Examples
+
+### Vertical
+
+<ComponentExample
+  name="segmented-control/vertical"
+  caption="Choose Bottom, then press the Up arrow. The indicator follows down the column."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="segmented-control/disabled"
+  caption="The Theme control is disabled. In Billing period, Lifetime is disabled, so the arrow keys move between Monthly and Yearly."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="segmented-control/controlled"
+  caption="Choose Day, then press Show Month. The console logs each change and its reason."
+/>
+
+### Form
+
+<ComponentExample
+  name="segmented-control/form"
+  caption="Choose Dark and Compact, then press Save. The console logs both values, and Reset returns each control to its default."
+/>
+
+## Styling
+
+Parts are unstyled. Use `data-checked` and `data-unchecked` for the checked item, and `data-disabled`, `data-readonly` and `data-required` for the rest. `data-orientation` is on the control and the indicator.
+
+Each part has a `data-slot`, such as `segmented-control-item`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### SegmentedControlIndicator [#styling-indicator]
+
+<CssVariables component="segmented-control" part="indicator" />
+
+## Data Attributes
+
+### SegmentedControl [#data-attributes-root]
+
+<DataAttributes component="segmented-control" part="root" />
+
+### SegmentedControlItem [#data-attributes-item]
+
+<DataAttributes component="segmented-control" part="item" />
+
+### SegmentedControlIndicator [#data-attributes-indicator]
+
+<DataAttributes component="segmented-control" part="indicator" />
+
+## API Reference
+
+### SegmentedControlOptions
+
+<TypeTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlOptions"
+/>
+
+### SegmentedControlItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlItemProps"
+/>
+
+### SegmentedControlIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlIndicatorProps"
+/>
+
+### SegmentedControlState
+
+<StateTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlState"
+/>
+
+### SegmentedControlItemState
+
+<StateTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlItemState"
+/>
+
+### SegmentedControlIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlIndicatorState"
+/>
+
+### SegmentedControlValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlValueChangeReason"
+/>
+
+### SegmentedControlController
+
+<ControllerTable
+  path="../../packages/core/src/components/segmented-control/segmented-control.ts"
+  name="SegmentedControlController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="segmented-control" />

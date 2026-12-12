@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test"
 import { expect, lastAction, test } from "../fixtures"
+import { caretToEnd, editor } from "./token-input.helpers"
 import { overflowAroundScrollArea } from "./forms.helpers"
 
 // A text field with atomic tokens. The core owns the contenteditable DOM, so
 // tokens delete in one keystroke, the caret never lands inside one, and copy
 // and paste keep them through plain text. A trigger menu inside it inserts tokens.
 
-const editor = (page: Page) => page.getByRole("textbox", { name: "Prompt" })
 const listbox = (page: Page) => page.getByRole("listbox", { name: "Prompt" })
 const chips = (page: Page) => page.locator("[data-slot='token-input-token']")
 const hosts = (page: Page) => page.locator("[data-slot='token-input-host']")
@@ -20,16 +20,6 @@ async function text(page: Page) {
   return page.evaluate(() =>
     String(new FormData(document.querySelector("form")!).get("prompt"))
   )
-}
-
-async function caretToEnd(page: Page) {
-  await editor(page).focus()
-  await page.keyboard.press("ControlOrMeta+End")
-  await editor(page).evaluate((el) => {
-    const selection = getSelection()!
-    selection.selectAllChildren(el)
-    selection.collapseToEnd()
-  })
 }
 
 test.describe("value", () => {
@@ -525,8 +515,7 @@ test.describe("submit", () => {
       "Only Chromium can drive an input method."
     )
     await open("token-input", { value: "Hi [@a.ts](file:src/a.ts) " })
-    await editor(page).focus()
-    await page.keyboard.press("Control+End")
+    await caretToEnd(page)
     await page.keyboard.press("Backspace")
     const session = await page.context().newCDPSession(page)
     for (const text of ["に", "にほ"]) {

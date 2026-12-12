@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "include": [
+    "*/remix/*.tsx",
+    "components/*/remix/*.tsx",
+    "shared/remix/*",
+    "mount/remix.ts",
+    "prerender/remix.ts",
+    "vite-env.d.ts"
+  ],
+  "compilerOptions": {
+    "jsxImportSource": "@remix-run/component"
+  }
+}

@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createCollapsibleController,
   type CollapsibleController,
@@ -9,14 +10,6 @@ import { variants } from "./variants"
 type Env = {
   log: (message: string) => void
   controller?: CollapsibleController
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one collapsible per card.

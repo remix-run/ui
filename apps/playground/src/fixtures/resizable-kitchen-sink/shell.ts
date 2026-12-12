@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import "./styles.css"
 import { variants, type GroupSpec, type Variant } from "./variants"
 
@@ -6,14 +7,6 @@ type Log = {
   change: (text: string) => void
   // The last completed change and its reason.
   commit: (text: string) => void
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 /** A layout as the log shows it. */

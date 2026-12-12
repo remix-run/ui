@@ -1,9 +1,39 @@
 import { calendar as calendarPrimitive } from "@ui-sdk/core/calendar"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(calendarPrimitive)
+/**
+ * Choose one date, several dates, or a range from a month grid.
+ * @experimental
+ */
+const createCalendar = /* @__PURE__ */ createPrimitiveFactory(calendarPrimitive)
 
-export const { Context, root, heading, previous, next, monthSelect, yearSelect, grid, weekdays, weekday, week, day, Present, State, useHandle } = parts
-
+export { createCalendar }
 export { createCalendarController } from "@ui-sdk/core/calendar"
-export type * from "@ui-sdk/core/calendar"
+export type {
+  CalendarAnchorChangeReason,
+  CalendarApi,
+  CalendarChangeOptions,
+  CalendarController,
+  CalendarDayProps,
+  CalendarDayState,
+  CalendarFocusedChangeReason,
+  CalendarGridCell,
+  CalendarGridProps,
+  CalendarGridState,
+  CalendarHeadingState,
+  CalendarMode,
+  CalendarMonthChangeReason,
+  CalendarOptions,
+  CalendarPrimitive,
+  CalendarSelectOption,
+  CalendarSelectState,
+  CalendarState,
+  CalendarStepState,
+  CalendarValue,
+  CalendarValueChangeReason,
+  CalendarWeekdayProps,
+  CalendarWeekdayState,
+  DateMatcher,
+  DateMatchers,
+  ISOMonth,
+} from "@ui-sdk/core/calendar"

@@ -1,9 +1,28 @@
 import { hoverCard as hoverCardPrimitive } from "@ui-sdk/core/hover-card"
-import { createMixins } from "./use-primitive.tsx"
+import { createPrimitiveFactory } from "./use-primitive"
 
-const parts = /* @__PURE__ */ createMixins(hoverCardPrimitive)
+/**
+ * Preview a link on hover or keyboard focus while keeping its normal navigation.
+ * @experimental
+ */
+const createHoverCard =
+  /* @__PURE__ */ createPrimitiveFactory(hoverCardPrimitive)
 
-export const { Context, trigger, content, arrow, Present, State, useHandle } = parts
-
-export { createHoverCardController, hoverCardPreset } from "@ui-sdk/core/hover-card"
-export type * from "@ui-sdk/core/hover-card"
+export { createHoverCard }
+export {
+  createHoverCardController,
+  hoverCardPreset,
+} from "@ui-sdk/core/hover-card"
+export type {
+  HoverCardApi,
+  HoverCardArrowState,
+  HoverCardContentProps,
+  HoverCardContentState,
+  HoverCardController,
+  HoverCardOpenChangeReason,
+  HoverCardOptions,
+  HoverCardPayloadChangeReason,
+  HoverCardPrimitive,
+  HoverCardTriggerProps,
+  HoverCardTriggerState,
+} from "@ui-sdk/core/hover-card"

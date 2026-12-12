@@ -39,7 +39,10 @@ function menuOptions() {
   const container = params.get("container")
   return {
     ...(params.has("open") && { defaultOpen: true }),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
     ...(modal && {
       modal: modal === "pointer" ? ("pointer" as const) : modal === "true",
     }),

@@ -1,0 +1,119 @@
+---
+title: Progress
+description: Show a task’s progress, or an indeterminate state while its progress is unknown.
+---
+
+Show a task’s progress, or an indeterminate state while its progress is unknown.
+
+<ComponentExample
+  name="progress/basic"
+  caption="Read the export bar. Its label and 60% value are available both visually and to a screen reader."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createProgress` from `@ui-sdk/remix/progress`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Indeterminate
+
+<ComponentExample
+  name="progress/indeterminate"
+  caption="Read the Connecting to server bar. It shows an ongoing task without announcing a percentage."
+/>
+
+### Changing the Value
+
+<ComponentExample
+  name="progress/controlled"
+  caption="Click Upload Next to add one photo, or 20%, and watch the console count them. At 100%, the button stops advancing the bar. Click Reset to start at 0%."
+/>
+
+### Bounds
+
+<ComponentExample
+  name="progress/min-max"
+  caption="Compare step 3 of 5 with the fill. Because the range starts at 1, the value is halfway through the range."
+/>
+
+### Format and Locale
+
+<ComponentExample
+  name="progress/format"
+  caption="Compare the progress readings. They show downloaded data, a precise percentage, time remaining, and a localized percentage."
+/>
+
+### Value Label
+
+<ComponentExample
+  name="progress/value-label"
+  caption="Read Copying files with a screen reader. It announces 3 of 12 files and 25%, while the visible value stays compact."
+/>
+
+## Styling
+
+Give the track a height, background, and width. The indicator sets its width as an inline percentage of the track. Style `data-indeterminate` for a task whose progress is unknown, since the indicator has no width then, and `data-complete` once the task finishes. Both styling options are shown in each example's Code tab.
+
+Each part has a `data-slot`, such as `progress-indicator`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### Progress [#styling-progress]
+
+The root exposes a CSS variable for positioning other content alongside the reading.
+
+<CssVariables component="progress" part="root" />
+
+## Data Attributes
+
+### Progress [#data-attributes-progress]
+
+<DataAttributes component="progress" part="root" />
+
+### ProgressLabel [#data-attributes-progresslabel]
+
+<DataAttributes component="progress" part="label" />
+
+### ProgressValue [#data-attributes-progressvalue]
+
+<DataAttributes component="progress" part="value" />
+
+### ProgressTrack [#data-attributes-progresstrack]
+
+<DataAttributes component="progress" part="track" />
+
+### ProgressIndicator [#data-attributes-progressindicator]
+
+<DataAttributes component="progress" part="indicator" />
+
+## API Reference
+
+### ProgressOptions
+
+<TypeTable
+  path="../../packages/core/src/components/progress/progress.ts"
+  name="ProgressOptions"
+/>
+
+### ProgressState
+
+<StateTable
+  path="../../packages/core/src/components/progress/progress.ts"
+  name="ProgressState"
+/>
+
+### ProgressValueState
+
+<StateTable
+  path="../../packages/core/src/components/progress/progress.ts"
+  name="ProgressValueState"
+/>
+
+## Tested Behavior
+
+<SpecList spec="progress" />

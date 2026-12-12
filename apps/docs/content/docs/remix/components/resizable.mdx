@@ -1,0 +1,213 @@
+---
+title: Resizable
+description: Resize, collapse, and save panel layouts with pointer and keyboard controls.
+---
+
+Use a resizable group to let people size the panes of a layout, like a file list beside an editor, by dragging the handle between them or with the keyboard.
+
+<ComponentExample
+  name="resizable/basic"
+  caption="Drag the handle beside Files, then the one between page.tsx and Terminal."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createResizable` from `@ui-sdk/remix/resizable`. Call it once in setup with the component handle and the options below.
+
+Remember the panel sizes so the next visit can start with the same layout.
+
+```ts
+const panels = createResizable(handle, {
+  onLayoutChange: (layout) =>
+    localStorage.setItem("panels", JSON.stringify(layout)),
+})
+```
+
+## Examples
+
+### Vertical
+
+<ComponentExample
+  name="resizable/vertical"
+  caption="Drag the handle between Inbox and Quarterly report, or focus it and use ArrowUp and ArrowDown."
+/>
+
+### Handle
+
+<ComponentExample
+  name="resizable/handle"
+  caption="Grab the grip beside Channels, or focus the handle and use the arrow keys."
+/>
+
+### Collapsible
+
+<ComponentExample
+  name="resizable/collapsible"
+  caption="Drag the sidebar closed to leave only its icons, or focus its handle and press Enter to collapse and restore it."
+/>
+
+### Sizes in Pixels
+
+<ComponentExample
+  name="resizable/sizes"
+  caption="Resize Docs. It stays between 160 and 320 pixels wide, whatever the width of the group."
+/>
+
+### Default Layout
+
+<ComponentExample
+  name="resizable/default-layout"
+  caption="The three mail panels start at 25, 35 and 40 percent. Resize any of them."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="resizable/controlled"
+  caption="Resize Files to log the layout and its reason. Split Evenly and Reset set the layout from outside."
+/>
+
+### Saving on Complete
+
+<ComponentExample
+  name="resizable/complete"
+  caption="Drag the handle and release it, or press an arrow key. The console logs the layout once, when you let go."
+/>
+
+### Persistence
+
+<ComponentExample
+  name="resizable/persistence"
+  caption="Resize Outline, then reload this page to restore its saved width."
+/>
+
+### Storage
+
+<ComponentExample
+  name="resizable/storage"
+  caption="Resize Messages, then reload. The width comes back in this tab, but not in a new one."
+/>
+
+### Controller
+
+<ComponentExample
+  name="resizable/controller"
+  caption="Use Collapse, Expand and 240px to move Files from outside the group, and Read to log its sizes."
+/>
+
+### Step Size
+
+<ComponentExample
+  name="resizable/keyboard"
+  caption="Focus the handle between Original and Changes. The arrow keys move it 5%, Shift with an arrow 25%, and Home and End as far as it goes."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="resizable/disabled"
+  caption="The handle after Pinned stays fixed. Drag the one after Inbox, then check Lock layout to fix it too."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="resizable/render"
+  caption="Resize Files to see both panels report their size, or collapse it to see Collapsed."
+/>
+
+## Styling
+
+Parts are unstyled, apart from the layout they need: the group is a flex row or column, panels take their size as a flex basis, and handles don't shrink and take `touch-action: none`. Give the group a size, the handle a width or height and a background, and style it with `data-hovering`, `data-dragging` and `:focus-visible`. While a handle is hovered or dragged, its cursor shows over the whole page, and points the only way it can go at a limit.
+
+Each part has a `data-slot`, such as `resizable-handle`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### ResizablePanel [#styling-resizablepanel]
+
+<CssVariables component="resizable" part="panel" />
+
+## Data Attributes
+
+### Resizable [#data-attributes-resizable]
+
+<DataAttributes component="resizable" part="root" />
+
+### ResizablePanel [#data-attributes-resizablepanel]
+
+<DataAttributes component="resizable" part="panel" />
+
+### ResizableHandle [#data-attributes-resizablehandle]
+
+<DataAttributes component="resizable" part="handle" />
+
+## API Reference
+
+### ResizableOptions
+
+<TypeTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableOptions"
+/>
+
+### ResizablePanelProps
+
+<TypeTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizablePanelProps"
+/>
+
+### ResizableHandleProps
+
+<TypeTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableHandleProps"
+/>
+
+### ResizableState
+
+<StateTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableState"
+/>
+
+### ResizablePanelState
+
+<StateTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizablePanelState"
+/>
+
+### ResizableHandleState
+
+<StateTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableHandleState"
+/>
+
+### ResizableLayoutChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableLayoutChangeReason"
+/>
+
+### ResizableController
+
+<ControllerTable
+  path="../../packages/core/src/components/resizable/resizable.ts"
+  name="ResizableController"
+/>
+
+## Keyboard
+
+Focus a handle and press the arrow keys along the group's axis to move it by `step`, or with Shift by `largeStep`. Home and End move it as far as the panels allow, and Enter collapses or restores a collapsible panel beside it. A panel at its minimum passes the rest of a move on to the next one. Disabled handles leave the tab order.
+
+## Tested Behavior
+
+<SpecList spec="resizable" />

@@ -67,7 +67,10 @@ function tooltipOptions() {
     ...(params.get("closeOnPress") === "false" && { closeOnPress: false }),
     ...(type && { type: type as "label" | "description" }),
     ...(params.has("disabled-tooltips") && { disabled: true }),
-    ...(container && { container: document.getElementById(container) }),
+    ...(container &&
+      typeof document !== "undefined" && {
+        container: document.getElementById(container),
+      }),
   }
 }
 

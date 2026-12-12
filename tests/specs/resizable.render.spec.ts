@@ -74,8 +74,8 @@ test.describe("custom rendering", () => {
 
   test("class names follow the part's state", async ({ page, framework }) => {
     test.skip(
-      !framework.startsWith("react"),
-      "Class functions are React only. Vue uses slot state."
+      framework !== "remix" && !framework.startsWith("react"),
+      "This fixture reads state for its class."
     )
     const files = handle(page, "Resize files")
     await expect(files).toHaveClass(/is-idle/)
