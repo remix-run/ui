@@ -1,0 +1,397 @@
+---
+title: Menu
+description: Choose actions and settings from a button or a context menu.
+---
+
+Start with a trigger and a few actions. Add groups, checkboxes, radio choices, or submenus as the task grows. The menu handles focus, arrow keys, typeahead, and dismissal.
+
+<ComponentExample
+  name="menu/basic"
+  inspect
+  caption="Press Open Menu and choose an item, with the pointer or the arrow keys and Enter. The menu closes and the console logs your choice."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createMenu` from `@ui-sdk/remix/menu`. Call it once in setup with the component handle and the options below.
+
+### Keep the Menu Open After a Choice
+
+Pass `closeOnSelect: false` to an item when someone may want to use it more than once. An item's `onSelect` runs before the menu's `onAction`. Prevent the selection event to skip `onAction` and leave the menu open.
+
+```tsx
+<div
+  mix={menu.mix.item("refresh", {
+    closeOnSelect: false,
+    onSelect: (event) => {
+      if (refreshing) event.preventDefault()
+    },
+  })}
+>
+  Refresh
+</div>
+```
+
+### Place the Menu Beside Its Trigger
+
+Set `loop: false` on `createMenu` to stop arrow navigation at either end. Set `delay` there to change how long the pointer rests on a submenu trigger before opening it. Set `modal: false` when presses outside the menu should reach the page.
+
+```ts
+const menu = createMenu(handle, {
+  loop: false,
+  delay: 200,
+  modal: false,
+  onPresent: () => handle.update(),
+})
+const placement = {
+  side: "right",
+  alignOffset: 4,
+  collisionPadding: 16,
+} as const
+```
+
+Pass the same `placement` to `menu.content(placement)` and `menu.mix.content(placement)`.
+
+In Remix, use `Portal` from `@remix-run/component` to render the menu in a separate `container`. Pass a destination element in the same document as the trigger.
+
+```tsx
+{
+  container && menu.content(placement).present && (
+    <Portal container={container}>
+      <div mix={menu.mix.content(placement)}>{panel}</div>
+    </Portal>
+  )
+}
+```
+
+## Examples
+
+### Submenus
+
+<ComponentExample
+  name="menu/submenu"
+  caption="Open Edit, then Find or Transform. Use the arrows to enter and leave each level; choosing an action closes the menu tree."
+/>
+
+### Shortcuts
+
+<ComponentExample
+  name="menu/shortcuts"
+  caption="Open File to see shortcut hints for your platform. Choose an item to report its action; this markup example does not register global shortcuts."
+/>
+
+### Icons
+
+<ComponentExample
+  name="menu/icons"
+  caption="Open Share and type an item’s name. The icons aren’t part of the item’s accessible name or the text typeahead matches."
+/>
+
+### Checkboxes
+
+<ComponentExample
+  name="menu/checkboxes"
+  caption="Open View and toggle Status bar or Minimap. The menu stays open so you can change several settings, and the console logs each one."
+/>
+
+### Radio Group
+
+<ComponentExample
+  name="menu/radio-group"
+  caption="Open Panel and choose a position. Only one item in each group is checked, the menu stays open, and the console logs the change."
+/>
+
+### Context Menu
+
+<ComponentExample
+  name="menu/context-menu"
+  caption="Right-click or long-press the area, or focus it and press Shift+F10. Choose an action and the console logs it."
+/>
+
+### Arrow
+
+<ComponentExample
+  name="menu/arrow"
+  caption="Open Share. The arrow points at the middle of the button, and the arrow keys still move through the items."
+/>
+
+### Disabled Items
+
+<ComponentExample
+  name="menu/disabled"
+  caption="Open Document and move through its items with the arrow keys. Disabled actions remain discoverable but cannot run; Locked cannot open a menu."
+/>
+
+### Animation
+
+<ComponentExample
+  name="menu/animation"
+  caption="Open Animated, then its More tools submenu, and close them. The console logs Opening or Closing, then when the animation finishes."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="menu/presentation"
+  caption="Open Options as a sheet, enter Move to, then go back or choose a destination. You can drag downward to dismiss the sheet."
+/>
+
+### Triggers Outside the Menu
+
+<ComponentExample
+  name="menu/payload"
+  caption="Open the actions for different files. One menu shows the active row; opening from code uses the same payload and reports the closing reason."
+/>
+
+## Styling
+
+Use `data-highlighted` for the active item, `data-disabled` for unavailable actions, and `data-checked` for selected settings. `data-modality="keyboard"` on the content tells a keyboard highlight from a pointer one. Popup sizing and motion hooks are shared with the [styling guide](../styling-and-animation).
+
+Each part has a `data-slot`, such as `menu-item`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### MenuContent [#styling-menucontent]
+
+<CssVariables component="menu" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="menu" part="viewport" />
+
+## Data Attributes
+
+`MenuRadioGroup`, `MenuGroup`, `MenuGroupLabel`, `MenuSeparator` and `MenuShortcut` have no state attributes.
+
+### MenuTrigger [#data-attributes-menutrigger]
+
+<DataAttributes component="menu" part="trigger" />
+
+### MenuContextTrigger [#data-attributes-menucontexttrigger]
+
+<DataAttributes component="menu" part="context-trigger" />
+
+### MenuContent [#data-attributes-menucontent]
+
+<DataAttributes component="menu" part="content" />
+
+### MenuItem [#data-attributes-menuitem]
+
+<DataAttributes component="menu" part="item" />
+
+### MenuCheckboxItem [#data-attributes-menucheckboxitem]
+
+<DataAttributes component="menu" part="checkbox-item" />
+
+### MenuItemIndicator [#data-attributes-menuitemindicator]
+
+<DataAttributes component="menu" part="item-indicator" />
+
+### MenuRadioItem [#data-attributes-menuradioitem]
+
+<DataAttributes component="menu" part="radio-item" />
+
+### MenuItemIcon [#data-attributes-menuitemicon]
+
+<DataAttributes component="menu" part="item-icon" />
+
+### MenuArrow [#data-attributes-menuarrow]
+
+<DataAttributes component="menu" part="arrow" />
+
+## API Reference
+
+### MenuOptions
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuOptions"
+  types={{ controller: "MenuController" }}
+/>
+
+### MenuTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuTriggerProps"
+/>
+
+### MenuContextTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuContextTriggerProps"
+/>
+
+### MenuContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuContentProps"
+/>
+
+### MenuItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemProps"
+/>
+
+### MenuCheckboxItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuCheckboxItemProps"
+/>
+
+### MenuRadioGroupProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuRadioGroupProps"
+/>
+
+### MenuRadioItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuRadioItemProps"
+/>
+
+### MenuItemIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemIndicatorProps"
+/>
+
+### MenuItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemIconProps"
+/>
+
+### MenuSubTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuSubTriggerProps"
+/>
+
+### MenuTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuTriggerState"
+/>
+
+### MenuContentState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuContentState"
+/>
+
+### MenuItemState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemState"
+/>
+
+### MenuCheckboxItemState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuCheckboxItemState"
+/>
+
+### MenuRadioGroupState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuRadioGroupState"
+/>
+
+### MenuItemIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemIndicatorState"
+/>
+
+### MenuItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuItemIconState"
+/>
+
+### MenuArrowState
+
+<StateTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuArrowState"
+/>
+
+### MenuOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuOpenChangeReason"
+/>
+
+### MenuPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuPayloadChangeReason"
+/>
+
+### MenuDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuDismissReason"
+/>
+
+### MenuCheckedChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuCheckedChangeReason"
+/>
+
+### MenuValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuValueChangeReason"
+/>
+
+### MenuController
+
+<ControllerTable
+  path="../../packages/core/src/components/menu/menu.ts"
+  name="MenuController"
+/>
+
+## Tested Behavior
+
+<SpecList
+  spec="menu"
+  only={[
+    "trigger",
+    "keyboard navigation",
+    "activation",
+    "dismissal",
+    "submenu",
+  ]}
+/>
+
+<SpecList spec="menu.sr" />

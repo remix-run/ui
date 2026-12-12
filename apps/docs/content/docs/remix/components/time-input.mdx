@@ -1,0 +1,80 @@
+---
+title: Time Input
+description: Type a time one part at a time, on the clock your user's language uses.
+---
+
+Use a Time Input for a time of day, like a meeting or an opening hour. It works like [Date Input](./date-input), with segments for the hour, the minute and, on a 12-hour clock, AM or PM.
+
+<ComponentExample
+  name="date-input/time"
+  caption="Click the hour and type 230, then P. Press ArrowUp or ArrowDown on a part to step it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTimeInput` from `@ui-sdk/remix/time-input`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Clock and Seconds
+
+<ComponentExample
+  name="date-input/hour-cycle"
+  caption="The same evening time on a 12-hour clock, a 24-hour clock and with seconds. All three submit 24-hour values."
+/>
+
+## Styling
+
+Style it like [Date Input](./date-input#styling). The AM/PM segment sets `data-type="dayPeriod"`.
+
+Each part has a `data-slot`, such as `time-input-segment`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### TimeInput [#data-attributes-timeinput]
+
+<DataAttributes component="time-input" part="root" />
+
+### TimeInputSegment [#data-attributes-timeinputsegment]
+
+<DataAttributes component="time-input" part="segment" />
+
+## API Reference
+
+### TimeInputOptions
+
+<TypeTable
+  path="../../packages/core/src/components/date-input/time-input.ts"
+  name="TimeInputOptions"
+/>
+
+### DateInputState
+
+<StateTable
+  path="../../packages/core/src/components/date-input/date-input-parts.ts"
+  name="DateInputState"
+/>
+
+### DateInputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/date-input/date-input-api.ts"
+  name="DateInputValueChangeReason"
+/>
+
+### DateInputController
+
+<ControllerTable
+  path="../../packages/core/src/components/date-input/date-input.ts"
+  name="DateInputController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="date-input" />

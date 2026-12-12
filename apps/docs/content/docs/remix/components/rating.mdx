@@ -1,0 +1,145 @@
+---
+title: Rating
+description: Pick a score from a row of stars, whole or half, with a preview as the pointer moves over them.
+---
+
+Use a rating to collect a score, like how a stay went, or to show one, like an average. Each star is a radio, so it works like a radio group, with one value and a single tab stop.
+
+<ComponentExample
+  name="rating/basic"
+  caption="Choose a star, then use the arrow keys to change the score."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createRating` from `@ui-sdk/remix/rating`. Call it once in setup with the component handle and the options below.
+
+Keep the saved rating visible when the pointer moves over another star.
+
+```ts
+const rating = createRating(handle, {
+  previewOnHover: false,
+  loop: false,
+  onValueChange: (stars) => saveRating(stars),
+})
+```
+
+## Examples
+
+### Half Stars
+
+<ComponentExample
+  name="rating/half-stars"
+  caption="Choose the first half of a star. Its star fills halfway."
+/>
+
+### Deselectable
+
+<ComponentExample
+  name="rating/deselectable"
+  caption="Press the fourth star. The score clears."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="rating/read-only"
+  caption="An average of 4.2, named Rated 4.2 out of 5."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="rating/disabled"
+  caption="The rating is disabled, so the stars can't be focused or pressed."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="rating/controlled"
+  caption="Choose a star, then press Clear Rating. The console logs each change and its reason."
+/>
+
+### Form
+
+<ComponentExample
+  name="rating/form"
+  caption="Press Send Review without a score to see the browser's message. Choose a star and send it again."
+/>
+
+## Styling
+
+Parts are unstyled. Use `data-filled`, `data-partial`, `data-checked` and `data-highlighted` on each star, and `--rating-fill` for how full it is. `data-disabled`, `data-readonly` and `data-required` are on the rating and its stars.
+
+Each part has a `data-slot`, such as `rating-item`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### RatingItem [#styling-item]
+
+<CssVariables component="rating" part="item" />
+
+## Data Attributes
+
+### Rating [#data-attributes-root]
+
+<DataAttributes component="rating" part="root" />
+
+### RatingItem [#data-attributes-item]
+
+<DataAttributes component="rating" part="item" />
+
+## API Reference
+
+### RatingOptions
+
+<TypeTable
+  path="../../packages/core/src/components/rating/rating.ts"
+  name="RatingOptions"
+/>
+
+### RatingState
+
+<StateTable
+  path="../../packages/core/src/components/rating/rating.ts"
+  name="RatingState"
+/>
+
+### RatingItemState
+
+<StateTable
+  path="../../packages/core/src/components/rating/rating.ts"
+  name="RatingItemState"
+/>
+
+### RatingValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/rating/rating.ts"
+  name="RatingValueChangeReason"
+/>
+
+### RatingController
+
+<ControllerTable
+  path="../../packages/core/src/components/rating/rating.ts"
+  name="RatingController"
+/>
+
+## Keyboard
+
+| Key        | Does                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Tab        | Moves into the rating, onto the checked star or the first one                              |
+| Arrow keys | Move to the next or previous score and check it, stopping at the ends unless `loop` is set |
+| Space      | Checks the focused star, or clears it when it's checked and `deselectable`                 |
+| Enter      | Submits its form                                                                           |
+
+## Tested Behavior
+
+<SpecList spec="rating" />

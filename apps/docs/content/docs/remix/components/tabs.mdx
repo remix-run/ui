@@ -1,0 +1,268 @@
+---
+title: Tabs
+description: Switch between related panels with one tab selected at a time.
+---
+
+Use Tabs when several views share the same space, such as settings sections or a preview and its source. Each tab opens the panel with the same value.
+
+<ComponentExample
+  name="tabs/basic"
+  inspect
+  caption="Choose Password to show its panel. Use the left and right arrow keys to move between the tabs."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTabs` from `@ui-sdk/remix/tabs`. Call it once in setup with the component handle and the options below.
+
+Use the selection to keep the current tab in the URL.
+
+```ts
+const tabs = createTabs(handle, {
+  onValueChange: (value) => history.replaceState(null, "", "#" + value),
+})
+```
+
+## Examples
+
+### Vertical
+
+<ComponentExample
+  name="tabs/vertical"
+  caption="Focus General, then press Down Arrow to choose Security. Up Arrow moves back through the vertical list."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="tabs/disabled"
+  caption="Use the arrow keys to reach Reports. It can receive focus, but pressing it leaves the current panel selected."
+/>
+
+### Icons
+
+<ComponentExample
+  name="tabs/icons"
+  caption="Choose Replies. Its directional icon mirrors when the surrounding page uses right-to-left text."
+/>
+
+### Manual Activation
+
+<ComponentExample
+  name="tabs/manual"
+  caption="Focus Preview, then press Right Arrow. Code receives focus; press Enter or Space to show its panel. Tab then moves into the Source field."
+/>
+
+### Loop
+
+<ComponentExample
+  name="tabs/loop"
+  caption="Focus Year and press Right Arrow. Focus stays at the end because looping is off."
+/>
+
+### Indicator
+
+<ComponentExample
+  name="tabs/indicator"
+  caption="Choose Podcasts, then choose Vertical. The same indicator measures and follows the selected tab in either layout."
+/>
+
+### Keep Mounted
+
+<ComponentExample
+  name="tabs/keep-mounted"
+  caption="Write a message, switch to Formatting, then return to Reply. Your draft is still there."
+/>
+
+### Find in Page
+
+<ComponentExample
+  name="tabs/find-in-page"
+  caption="Use your browser’s Find command to search for “restocking fee”. Returns opens to reveal the match."
+/>
+
+### Animation
+
+<ComponentExample
+  name="tabs/animation"
+  caption="Move between Overview, Activity and Settings. The panels slide in the direction you moved."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="tabs/controlled"
+  caption="Choose Drafts, then press Show Sent Mail. The console logs each new value with its reason."
+/>
+
+### Links
+
+<ComponentExample
+  name="tabs/links"
+  caption="Choose Activity. Its panel opens and the URL hash changes. Modified clicks keep the link’s usual browser behavior."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="tabs/render"
+  caption="Each tab renders its own button with an unread count after the label. Choose Unread to see who wrote to you."
+/>
+
+## Styling
+
+Parts are unstyled. Use `data-selected` and `data-disabled` to style a tab, and `data-selected` on a panel that shows. `data-orientation` on every part lets one stylesheet lay out horizontal and vertical tabs. Icon parts also set `data-has-icon` on the tab and `data-has-icons` on the list, which can help align mixed text and icon tabs.
+
+The indicator’s position and size are measured from the tab list into the variables below. Use them for an underline, a background, or a marker beside a vertical list.
+
+Each part has a `data-slot`, such as `tabs-tab`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+### TabsIndicator [#styling-tabsindicator]
+
+<CssVariables component="tabs" part="indicator" />
+
+## Data Attributes
+
+### Tabs [#data-attributes-tabs]
+
+<DataAttributes component="tabs" part="root" />
+
+### TabsList [#data-attributes-tabslist]
+
+<DataAttributes component="tabs" part="list" />
+
+### TabsTab [#data-attributes-tabstab]
+
+<DataAttributes component="tabs" part="tab" />
+
+### TabsTabIcon [#data-attributes-tabstabicon]
+
+<DataAttributes component="tabs" part="tab-icon" />
+
+### TabsIndicator [#data-attributes-tabsindicator]
+
+<DataAttributes component="tabs" part="indicator" />
+
+### TabsPanel [#data-attributes-tabspanel]
+
+<DataAttributes component="tabs" part="panel" />
+
+## API Reference
+
+### TabsOptions
+
+<TypeTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsOptions"
+/>
+
+### TabsTabProps
+
+<TypeTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsTabProps"
+/>
+
+### TabsTabIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsTabIconProps"
+/>
+
+### TabsIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsIndicatorProps"
+/>
+
+### TabsPanelProps
+
+<TypeTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsPanelProps"
+/>
+
+### TabsState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsState"
+/>
+
+### TabsListState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsListState"
+/>
+
+### TabsTabState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsTabState"
+/>
+
+### TabsTabIconState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsTabIconState"
+/>
+
+### TabsPanelState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsPanelState"
+/>
+
+### TabsIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsIndicatorState"
+/>
+
+### TabsValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsValueChangeReason"
+/>
+
+### TabsController
+
+<ControllerTable
+  path="../../packages/core/src/components/tabs/tabs.ts"
+  name="TabsController"
+/>
+
+## Keyboard
+
+Tab enters the list at the selected tab and leaves it on the next Tab. Left and Right Arrow move between tabs and select them, or only move focus with `activation="manual"`, where Enter or Space selects. Up and Down Arrow do the same in a vertical list. Home and End move to the first and last tabs. The list reads `dir="rtl"` from the page or any ancestor, and Left and Right follow the reading direction, with no provider.
+
+## Tested Behavior
+
+<SpecList
+  spec="tabs"
+  only={[
+    "selection",
+    "keyboard navigation",
+    "manual activation",
+    "vertical",
+    "panels",
+  ]}
+/>
+
+<SpecList spec="tabs.enhancements" />
+
+<SpecList spec="tabs.sr" />

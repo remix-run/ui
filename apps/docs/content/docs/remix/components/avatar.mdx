@@ -1,0 +1,84 @@
+---
+title: Avatar
+description: Show an image with a fallback while it loads or if it fails.
+---
+
+Use an Avatar for a person or a team, like in a comment, a member list or an account menu. It shows initials or an icon until the image loads, and keeps showing them if the image fails.
+
+<ComponentExample
+  name="avatar/basic"
+  caption="The image replaces the initials once it loads. A screen reader can read the person's name in either state."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createAvatar` from `@ui-sdk/remix/avatar`. Call it once in setup with the component handle and the options below.
+
+Delay the initials so they do not flash while a cached photo loads.
+
+```ts
+const avatar = createAvatar(handle, {
+  onLoadingStatusChange: (status) => showStatus(status),
+})
+const initials = avatar.mix.fallback({ delay: 250 })
+```
+
+## Styling
+
+Set the root's size and let the image and fallback fill it. The image manages its own hidden styles until it loads; keep those styles intact when changing its element.
+
+Each part has a `data-slot`, such as `avatar-fallback`, and shows the loading status through the attributes listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Avatar [#data-attributes-avatar]
+
+<DataAttributes component="avatar" part="root" />
+
+### AvatarImage [#data-attributes-avatarimage]
+
+<DataAttributes component="avatar" part="image" />
+
+### AvatarFallback [#data-attributes-avatarfallback]
+
+<DataAttributes component="avatar" part="fallback" />
+
+## API Reference
+
+### AvatarOptions
+
+<TypeTable
+  path="../../packages/core/src/components/avatar/avatar.ts"
+  name="AvatarOptions"
+/>
+
+### AvatarFallbackProps
+
+<TypeTable
+  path="../../packages/core/src/components/avatar/avatar.ts"
+  name="AvatarFallbackProps"
+/>
+
+### AvatarState
+
+<StateTable
+  path="../../packages/core/src/components/avatar/avatar.ts"
+  name="AvatarState"
+/>
+
+### AvatarLoadingStatusChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/avatar/avatar.ts"
+  name="AvatarLoadingStatusChangeReason"
+/>
+
+## Tested Behavior
+
+<SpecList spec="avatar" />
