@@ -15,13 +15,22 @@ const leakFixture = readFileSync(
 )
 const docsFrameworks = [
   "react",
+  "remix",
   "vue",
   "svelte",
   "solid",
   "web-components",
   "angular",
 ]
-const fixtureFrameworks = ["react", "vue", "web", "solid", "svelte", "angular"]
+const fixtureFrameworks = [
+  "react",
+  "remix",
+  "vue",
+  "web",
+  "solid",
+  "svelte",
+  "angular",
+]
 
 const hasSpec = (name, kind) =>
   specs.has(kind ? `${name}.${kind}.spec.ts` : `${name}.spec.ts`)
