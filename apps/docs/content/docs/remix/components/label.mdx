@@ -1,0 +1,67 @@
+---
+title: Label
+description: Name any control with a label, and let a press on the label reach it.
+---
+
+A plain `<label>` only reaches inputs, buttons and selects. Label names any control by its `for`, including a radio group or a slider, and a press on the label moves focus into it.
+
+<ComponentExample
+  name="label/basic"
+  caption="Press Shipping speed. Focus moves to the checked option, and a screen reader names the group Shipping speed."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createLabel` from `@ui-sdk/remix/label`. Call it once in setup with the component handle and the options below.
+
+For a single element, pass `label(options)` directly to its `mix` prop. Use `createLabel` when you also need to read state or call its API.
+
+## Examples
+
+### Slider
+
+<ComponentExample
+  name="label/slider"
+  caption="Press Volume, then use the arrow keys. The thumb moves, and a screen reader reads it as Volume."
+/>
+
+### Switch
+
+<ComponentExample
+  name="label/switch"
+  caption="Press Email me product updates. The switch turns on."
+/>
+
+### Wrapping a Control
+
+<ComponentExample
+  name="label/wrap"
+  caption="Press Accept terms and conditions. The checkbox checks, and a double click doesn't select the text."
+/>
+
+## Styling
+
+The label is unstyled. It has a `data-slot` of `label`.
+
+A double click on the label doesn't select its text, so you don't need `user-select: none` for that.
+
+Label renders a `<label>`, and the browser passes its `:hover` and `:active` to an input or button it labels, like a checkbox. So the checkbox's own `:hover` styles follow the label. A label rendered as another element, like a `<span>`, doesn't pass them on. In that case, select the control from the label, like `[data-slot="label"]:hover [data-slot="checkbox"]`.
+
+## API Reference
+
+### LabelOptions
+
+<TypeTable
+  path="../../packages/core/src/components/label/label.ts"
+  name="LabelOptions"
+/>
+
+## Tested Behavior
+
+<SpecList spec="label" />

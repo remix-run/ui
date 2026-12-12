@@ -1,0 +1,211 @@
+---
+title: Alert Dialog
+description: Ask someone to confirm an action before you continue.
+---
+
+Use an alert dialog when someone needs to answer a question before an action continues, such as deleting a project.
+
+<ComponentExample
+  name="alert-dialog/basic"
+  caption="Open the dialog with Enter to start on Cancel. Tab stays inside, clicking outside leaves it open, and Escape closes it and returns focus to the trigger."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createAlertDialog` from `@ui-sdk/remix/alert-dialog`. Call it once in setup with the component handle and the options below.
+
+### Return Focus to the List
+
+If a confirmed action removes the original trigger, pass `finalFocus` to return focus to an element that survives. For an action that must be answered with one of the buttons, set `dismissible: false`. `onDismissAttempt` can explain why pressing Escape didn't close it.
+
+```ts
+const alertDialog = createAlertDialog(handle, {
+  dismissible: false,
+  onDismissAttempt: () => repeatDecisionPrompt(),
+  onPresent: () => handle.update(),
+})
+const content = { finalFocus: "#project-list" }
+const shortcutHint = alertDialog.shortcut.text
+```
+
+Use those options in `alertDialog.content(content)` and `alertDialog.mix.content(content)`. Read `alertDialog.shortcut.text` to reuse the platform's shortcut label outside the shortcut part.
+
+## Examples
+
+### Controlled
+
+<ComponentExample
+  name="alert-dialog/controlled"
+  caption="Choose Review Changes, then Keep Editing or Discard."
+/>
+
+### Shortcut
+
+<ComponentExample
+  name="alert-dialog/shortcut"
+  caption="Press Cmd+Shift+H (Ctrl+Shift+H on Windows and Linux) to open the dialog without clicking."
+/>
+
+### Animation
+
+<ComponentExample
+  name="alert-dialog/animation"
+  caption="Open and close the dialog. It slides up and fades in, and slides down and fades out before it unmounts."
+/>
+
+### Nested
+
+<ComponentExample
+  name="alert-dialog/nested"
+  caption="Choose Delete Workspace, then Delete. Press Escape to step back to the first question, or choose Delete Workspace to close both."
+/>
+
+### Async Action
+
+<ComponentExample
+  name="alert-dialog/async-action"
+  caption="Choose Delete Project, then Delete. The first attempt fails so you can try again. While Deleting… is shown, Cancel and Escape leave the dialog open. A successful retry closes it."
+/>
+
+### Confirm From Anywhere
+
+<ComponentExample
+  name="alert-dialog/confirm-anywhere"
+  caption="Choose Archive Project, then Archive or Cancel. The console shows the answer."
+/>
+
+### Confirm
+
+<ComponentExample
+  name="alert-dialog/confirm"
+  caption="Delete a project. Cancel or Escape keeps it; Delete removes it and focuses a neighboring row's button. Reset Projects brings the list back."
+/>
+
+### Queued Questions
+
+<ComponentExample
+  name="alert-dialog/queue"
+  caption="Choose Review Two Projects. Answer the Acme question, then the Globex question. The console shows both answers once the second one is in."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `alert-dialog-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes). [Styling and Animation](../styling-and-animation) covers state attributes and entry and exit transitions.
+
+### AlertDialogContent [#styling-alertdialogcontent]
+
+<CssVariables component="alert-dialog" part="content" />
+
+## Data Attributes
+
+### AlertDialogTrigger [#data-attributes-alertdialogtrigger]
+
+<DataAttributes component="alert-dialog" part="trigger" />
+
+### AlertDialogBackdrop [#data-attributes-alertdialogbackdrop]
+
+<DataAttributes component="alert-dialog" part="backdrop" />
+
+### AlertDialogContent [#data-attributes-alertdialogcontent]
+
+<DataAttributes component="alert-dialog" part="content" />
+
+### AlertDialogClose [#data-attributes-alertdialogclose]
+
+<DataAttributes component="alert-dialog" part="close" />
+
+## API Reference
+
+### AlertDialogOptions
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogOptions"
+/>
+
+### AlertDialogTriggerProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogTriggerProps"
+/>
+
+### AlertDialogContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogContentProps"
+/>
+
+### AlertDialogCloseProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogCloseProps"
+/>
+
+### AlertDialogShortcutProps
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogShortcutProps"
+/>
+
+### ConfirmOptions
+
+<TypeTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="ConfirmOptions"
+/>
+
+### AlertDialogContentState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogContentState"
+/>
+
+### AlertDialogCloseState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogCloseState"
+/>
+
+### AlertDialogShortcutState
+
+<StateTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogShortcutState"
+/>
+
+### AlertDialogOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogOpenChangeReason"
+/>
+
+### AlertDialogPayloadChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogPayloadChangeReason"
+/>
+
+### AlertDialogController
+
+<ControllerTable
+  path="../../packages/core/src/components/dialog/dialog.ts"
+  name="AlertDialogController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="dialog" only={["alert dialog"]} />

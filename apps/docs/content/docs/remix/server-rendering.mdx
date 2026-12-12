@@ -1,0 +1,31 @@
+---
+title: Server Rendering
+description: Keep server IDs, focus and edits intact when Remix starts.
+---
+
+Create the behavior inside the component with the handle Remix gives it. Use the same initial options, keys and part order on the server and in the browser. The adapter uses the handle's ID to connect labels, tabs and panels.
+
+## Render a Client Entry
+
+Mark the interactive component with `clientEntry`. The module identifier must match what the browser loads.
+
+```tsx
+import { clientEntry } from "@remix-run/component"
+import { renderToString } from "@remix-run/component/server"
+import { Settings } from "./settings"
+
+const Entry = clientEntry("/settings.js#Settings", Settings)
+const html = await renderToString(<Entry />)
+```
+
+Send the HTML in the page. In the browser, start Remix with `run`. This page has one entry, so its loader can return that component directly.
+
+```tsx
+import { run } from "@remix-run/component"
+import { Settings } from "./settings"
+
+const runtime = run({ loadModule: () => Settings })
+await runtime.ready()
+```
+
+For several entries, resolve each identifier to the matching export. Leave the server nodes in place. Replacing them can lose focus and text someone entered before JavaScript loaded.

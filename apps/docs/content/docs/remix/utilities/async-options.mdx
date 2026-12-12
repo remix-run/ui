@@ -1,0 +1,43 @@
+---
+title: Async Options
+description: Load options as someone types and cancel work when the field leaves.
+---
+
+Call `useAsyncOptions` from `@ui-sdk/remix/async-options` in setup. Forward the signal to the request so an old query can stop when a new one arrives.
+
+```tsx
+const options = useAsyncOptions<string>(handle, async (query, { signal }) => {
+  const response = await fetch("/cities?q=" + encodeURIComponent(query), {
+    signal,
+  })
+  return response.json()
+})
+
+return () => (
+  <>
+    <input
+      aria-label="City"
+      mix={on("input", (event) => options.setQuery(event.currentTarget.value))}
+    />
+    <output>{options.getState().items.join(", ")}</output>
+  </>
+)
+```
+
+Use `{ immediate: true }` as the third argument to load after mount. Read the status and items in render. Disposing the handle cancels the request.
+
+The package root also exports `asyncOptions` for loading options and `textMatch` for matching labels.
+
+## Search as You Type
+
+<ComponentExample
+  name="combobox/async"
+  caption="Change the movie search and wait for the results. Use the arrow keys to choose a movie, then press Enter."
+/>
+
+## Load the Next Page
+
+<ComponentExample
+  name="combobox/infinite"
+  caption="Open the movie list and scroll down, or use Arrow Down to reach the last result. The next page is added to the list."
+/>

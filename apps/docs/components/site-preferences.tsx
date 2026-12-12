@@ -43,6 +43,7 @@ function SitePreferences({ children }: { children: React.ReactNode }) {
 const savedCheck = {
   react:
     "[html[data-framework]:not([data-framework='']):not([data-framework=react])_&]:invisible",
+  remix: "invisible [html[data-framework=remix]_&]:visible",
   vue: "invisible [html[data-framework=vue]_&]:visible",
   svelte: "invisible [html[data-framework=svelte]_&]:visible",
   "web-components": "invisible [html[data-framework=web-components]_&]:visible",

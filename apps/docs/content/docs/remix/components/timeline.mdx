@@ -1,0 +1,154 @@
+---
+title: Timeline
+description: Show dated events in order, like an activity feed, a changelog or an order's progress, with arrow keys between them.
+---
+
+Use a Timeline for a list of things that happened, or will: a project's activity, an order's status history, a release's milestones. It's a list for screen readers, with one tab stop for keyboards, and the arrow keys move between events.
+
+<ComponentExample
+  name="timeline/demo"
+  caption="Tab into the activity, then use Up and Down to move between events. Home and End jump to the first and last."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTimeline` from `@ui-sdk/remix/timeline`. Call it once in setup with the component handle and the options below.
+
+## Examples
+
+### Horizontal
+
+<ComponentExample
+  name="timeline/horizontal"
+  caption="Tab into the roadmap and press Right to reach Launch. Right again stays there."
+/>
+
+### Status
+
+<ComponentExample
+  name="timeline/status"
+  caption="Tab into the order status. Focus starts on Shipped, the current step. Move away, then choose Go to Current Step."
+/>
+
+### Details
+
+<ComponentExample
+  name="timeline/details"
+  caption="Tab to What Changed under Version 2.4 and press Enter. Shift+Tab back to the event, then press Down for Version 2.3."
+/>
+
+### Feed
+
+<ComponentExample
+  name="timeline/feed"
+  caption="Tab into the updates and press Page Down. Choose Load More: the feed is busy until three more updates arrive. The console logs each load."
+/>
+
+## Styling
+
+The parts have no styles. Lay an item out as a grid, with the marker in its own column and the connector positioned along it. `data-orientation` on every part says which way the events run.
+
+Use `data-first` and `data-last` on items to hide the connector after the last event. They're written once the events are in the page; for markup rendered on the server, `:last-child` does the same before it hydrates.
+
+Each part has a `data-slot`, such as `timeline-marker`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+`Timeline` writes `--timeline-count`, how many events it holds, and each `TimelineItem` writes `--timeline-index`, its place from 0. Use them for a horizontal row's grid columns, or to stagger an animation.
+
+### Timeline [#styling-timeline]
+
+<CssVariables component="timeline" part="root" />
+
+### TimelineItem [#styling-timelineitem]
+
+<CssVariables component="timeline" part="item" />
+
+## Data Attributes
+
+### Timeline [#data-attributes-timeline]
+
+<DataAttributes component="timeline" part="root" />
+
+### TimelineItem [#data-attributes-timelineitem]
+
+<DataAttributes component="timeline" part="item" />
+
+### TimelineMarker [#data-attributes-timelinemarker]
+
+<DataAttributes component="timeline" part="marker" />
+
+### TimelineConnector [#data-attributes-timelineconnector]
+
+<DataAttributes component="timeline" part="connector" />
+
+### TimelineTime [#data-attributes-timelinetime]
+
+<DataAttributes component="timeline" part="time" />
+
+### TimelineTitle [#data-attributes-timelinetitle]
+
+<DataAttributes component="timeline" part="title" />
+
+### TimelineDescription [#data-attributes-timelinedescription]
+
+<DataAttributes component="timeline" part="description" />
+
+## API Reference
+
+### TimelineOptions
+
+<TypeTable
+  path="../../packages/core/src/components/timeline/timeline.ts"
+  name="TimelineOptions"
+/>
+
+### TimelineItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/timeline/timeline.ts"
+  name="TimelineItemProps"
+/>
+
+### TimelineState
+
+<StateTable
+  path="../../packages/core/src/components/timeline/timeline.ts"
+  name="TimelineState"
+/>
+
+### TimelineItemState
+
+<StateTable
+  path="../../packages/core/src/components/timeline/timeline.ts"
+  name="TimelineItemState"
+/>
+
+### TimelineController
+
+<ControllerTable
+  path="../../packages/core/src/components/timeline/timeline.ts"
+  name="TimelineController"
+/>
+
+## Keyboard
+
+The events have one tab stop, a roving focus. Tab enters on the current event, else the first, then returns to the event focused last. Markup rendered on the server holds the stop on the first event until it hydrates.
+
+| Key                        | Action                                                     |
+| -------------------------- | ---------------------------------------------------------- |
+| `ArrowDown` / `ArrowUp`    | Move focus between events in a vertical timeline           |
+| `ArrowRight` / `ArrowLeft` | Move focus between events in a horizontal timeline         |
+| `Home` / `End`             | Focus the first or last event                              |
+| `PageDown` / `PageUp`      | In a feed, focus the next or previous article, from inside |
+| `Tab`                      | Move from an event to the links and buttons inside it      |
+
+Arrow keys move only from an event itself, so controls inside keep them. In right-to-left text, Left and Right swap.
+
+## Tested Behavior
+
+<SpecList spec="timeline" />

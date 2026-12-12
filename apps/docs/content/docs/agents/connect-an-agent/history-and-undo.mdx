@@ -23,6 +23,16 @@ const history = createHistory(agent)
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { createHistory } from "@ui-sdk/remix/history"
+import { agent } from "./agent"
+
+const history = createHistory(agent)
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts
@@ -97,6 +107,15 @@ Use `describeEntry` when you want a short sentence for each entry:
 
 ```ts
 import { describeEntry } from "@ui-sdk/react/history"
+
+const labels = history.entries().map(describeEntry)
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { describeEntry } from "@ui-sdk/remix/history"
 
 const labels = history.entries().map(describeEntry)
 ```
@@ -235,6 +254,17 @@ Call `history.clear()` to forget every entry and keep the controls as they are. 
 
 ```ts
 import { stageChanges } from "@ui-sdk/react/history"
+
+const staged = await stageChanges(agent, [
+  { ref: "Region", value: "north-america" },
+])
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { stageChanges } from "@ui-sdk/remix/history"
 
 const staged = await stageChanges(agent, [
   { ref: "Region", value: "north-america" },

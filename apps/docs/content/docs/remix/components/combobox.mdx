@@ -1,0 +1,560 @@
+---
+title: Combobox
+description: Search a list of options and choose one or several values.
+---
+
+Use a Combobox when people need to find a choice by typing. Start with an input and a list, then add chips, server results, or the option to create something new as you need them.
+
+<ComponentExample
+  name="combobox/demo"
+  caption="Type “sv” to find SvelteKit. Press Down Arrow to highlight it, then Enter to choose it."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createCombobox` from `@ui-sdk/remix/combobox`. Call it once in setup with the component handle and the options below.
+
+### Use Objects as Values
+
+Use `itemToValue` for the stable string key, such as an ID. Use `itemToLabel` for the text people see. If a reload gives you new objects, compare their IDs with `isItemEqualToValue` so the selection survives.
+
+```ts
+type Person = { id: string; name: string }
+
+const combobox = createCombobox(handle, {
+  itemToValue: (person: Person) => person.id,
+  itemToLabel: (person: Person) => person.name,
+  isItemEqualToValue: (a: Person, b: Person) => a.id === b.id,
+  onHighlight: (_value, { index }) => {
+    if (index >= 0) scrollToRow(index)
+  },
+  announcement: (change) => {
+    return change.type === "results" ? `${change.count} people found` : null
+  },
+  onChange: () => handle.update(),
+})
+```
+
+`onHighlight` gives a virtualized list the index to bring into view. `announcement` supplies text for a screen reader in your application's language.
+
+## Examples
+
+### Disabled
+
+<ComponentExample
+  name="combobox/disabled"
+  caption="Billing country is disabled and Shipping from is read-only. Open Shipping to: arrow keys skip Denmark, which can't be chosen."
+/>
+
+### Clear and Trigger
+
+<ComponentExample
+  name="combobox/clear"
+  caption="Choose a framework, then press the clear button. The selection and text clear, focus stays in the input, and the console logs each change."
+/>
+
+### Auto Highlight
+
+<ComponentExample
+  name="combobox/auto-highlight"
+  caption="Type “sw” and press Enter. The first matching country is already highlighted."
+/>
+
+### Highlight Matches
+
+<ComponentExample
+  name="combobox/highlight"
+  caption="Type “an”. Matching letters are marked while each country keeps its original spelling."
+/>
+
+### Filter and Keywords
+
+<ComponentExample
+  name="combobox/filter"
+  caption="Type “an” and switch Filter between Contains and Starts with. Choose Fuzzy and type “swd” for Sweden, or type “deutschland” to find Germany through a keyword."
+/>
+
+### Groups
+
+<ComponentExample
+  name="combobox/groups"
+  caption="Type “chic”. Chicago remains in Americas; groups with no matches disappear."
+/>
+
+### Icons
+
+<ComponentExample
+  name="combobox/icons"
+  caption="Choose Done. Its icon appears next to the input as well as in the list."
+/>
+
+### Custom Items
+
+<ComponentExample
+  name="combobox/custom-items"
+  caption="Search for a person’s name or username. Choose a result to put that person’s name in the input."
+/>
+
+### Recent Items
+
+<ComponentExample
+  name="combobox/recent"
+  caption="Open the empty input to see Recent. Start typing to search all countries; clear the text to return to Recent."
+/>
+
+### Multiple
+
+<ComponentExample
+  name="combobox/multiple"
+  caption="Choose several frameworks. Remove one with its chip button, or press Backspace in the empty input to remove the last chip."
+/>
+
+### Select All
+
+<ComponentExample
+  name="combobox/select-all"
+  caption="Open the list and choose a group’s select-all option. Type to narrow the matches, then use the main select-all option on those results."
+/>
+
+### Chips That Collapse
+
+<ComponentExample
+  name="combobox/chips-overflow"
+  caption="Add or remove countries. Chips that no longer fit are replaced by an overflow count; the summary below lists the first two."
+/>
+
+### Max Selected
+
+<ComponentExample
+  name="combobox/max-selected"
+  caption="Choose a third label. Other unselected labels become unavailable until you remove one."
+/>
+
+### Create Option
+
+<ComponentExample
+  name="combobox/create"
+  caption="Type a new label and choose Create. It becomes a selected chip after saving; a label longer than 20 characters shows an error."
+/>
+
+### Custom Value
+
+<ComponentExample
+  name="combobox/custom-value"
+  caption="Type a job title that isn't suggested, then press Enter without a highlighted option or leave the field. The text becomes the value, and the console logs it."
+/>
+
+### Input in the Popup
+
+<ComponentExample
+  name="combobox/popup"
+  caption="Press Country to open the search field inside the popup. Choose a country; closing the popup returns focus to the button."
+/>
+
+### Async Search
+
+<ComponentExample
+  name="combobox/async"
+  caption="Replace “the” with another movie title. The status shows the pending search, then the latest results."
+/>
+
+### Load More
+
+<ComponentExample
+  name="combobox/infinite"
+  caption="Open the movies and scroll or arrow to the last result. Another page loads while the existing results stay available."
+/>
+
+### Virtualized
+
+<ComponentExample
+  name="combobox/virtualized"
+  caption="Search 10,000 items or move through them with the arrow keys. Only the nearby rows render."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="combobox/controlled"
+  caption="Type, choose, or use the buttons. The console logs each value, query and open change with its reason."
+/>
+
+### Controller
+
+<ComponentExample
+  name="combobox/controller"
+  caption="Use the buttons to drive the combobox from outside. Open and Wait logs how the list closed and what was chosen."
+/>
+
+### Positioning
+
+<ComponentExample
+  name="combobox/positioning"
+  caption="Pick a side and an alignment, then open the list. Check Anchor to the Box to place it against the box instead of the input."
+/>
+
+### Animation
+
+<ComponentExample
+  name="combobox/animation"
+  caption="Open and close the list. The console logs when each animation finishes."
+/>
+
+### Presentation
+
+<ComponentExample
+  name="combobox/presentation"
+  caption="Open the field to see a sheet. On touch, tap the search field in its header to bring up the keyboard, or swipe down to close it."
+/>
+
+### Forms
+
+<ComponentExample
+  name="combobox/form"
+  caption="Submit without a country to see the inline error. Choose one and submit; the console logs the values, and Reset restores the defaults."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="combobox/custom-rendering"
+  caption="Open the list and move through it. The chevron flips while it's open, the highlighted person shows Enter, and the chosen one shows a check."
+/>
+
+## Styling
+
+Each part has a `data-slot`, such as `combobox-content`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+Use `data-highlighted` for the active option and `data-selected` for chosen values. Because the keyboard highlight usually moves without focus leaving the input, use the content's `data-modality="keyboard"` to style it. Real focus can move into the list for touch screen readers or into the sheet.
+
+`--anchor-width` follows the input or chips. `--available-height` doesn't inherit: when a nested scroller needs it, copy it to a custom property on the content, such as `--list-height: var(--available-height)`, then use that property on the scroller.
+
+### ComboboxContent [#styling-comboboxcontent]
+
+<CssVariables component="combobox" part="content" />
+
+### Viewport [#styling-viewport]
+
+<CssVariables component="combobox" part="viewport" />
+
+## Data Attributes
+
+### ComboboxLabel [#data-attributes-comboboxlabel]
+
+<DataAttributes component="combobox" part="label" />
+
+### ComboboxInput [#data-attributes-comboboxinput]
+
+<DataAttributes component="combobox" part="input" />
+
+### ComboboxTrigger [#data-attributes-comboboxtrigger]
+
+<DataAttributes component="combobox" part="trigger" />
+
+### ComboboxClear [#data-attributes-comboboxclear]
+
+<DataAttributes component="combobox" part="clear" />
+
+### ComboboxChips [#data-attributes-comboboxchips]
+
+<DataAttributes component="combobox" part="chips" />
+
+### ComboboxContent [#data-attributes-comboboxcontent]
+
+<DataAttributes component="combobox" part="content" />
+
+### ComboboxItem [#data-attributes-comboboxitem]
+
+<DataAttributes component="combobox" part="item" />
+
+### ComboboxItemText [#data-attributes-comboboxitemtext]
+
+<DataAttributes component="combobox" part="item-text" />
+
+### ComboboxItemIndicator [#data-attributes-comboboxitemindicator]
+
+<DataAttributes component="combobox" part="item-indicator" />
+
+### ComboboxEmpty [#data-attributes-comboboxempty]
+
+<DataAttributes component="combobox" part="empty" />
+
+### ComboboxStatus [#data-attributes-comboboxstatus]
+
+<DataAttributes component="combobox" part="status" />
+
+### ComboboxArrow [#data-attributes-comboboxarrow]
+
+<DataAttributes component="combobox" part="arrow" />
+
+### ComboboxItemIcon [#data-attributes-comboboxitemicon]
+
+<DataAttributes component="combobox" part="item-icon" />
+
+### ComboboxChip [#data-attributes-comboboxchip]
+
+<DataAttributes component="combobox" part="chip" />
+
+### ComboboxChipRemove [#data-attributes-comboboxchipremove]
+
+<DataAttributes component="combobox" part="chip-remove" />
+
+### ComboboxSelectAll [#data-attributes-comboboxselectall]
+
+<DataAttributes component="combobox" part="select-all" />
+
+### ComboboxCreate [#data-attributes-comboboxcreate]
+
+<DataAttributes component="combobox" part="create" />
+
+## API Reference
+
+### ComboboxOptions
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxOptions"
+/>
+
+### ComboboxClearProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxClearProps"
+/>
+
+### ComboboxValueProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxValueProps"
+/>
+
+### ComboboxChipProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxChipProps"
+/>
+
+### ComboboxContentProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxContentProps"
+/>
+
+### ComboboxItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemProps"
+/>
+
+### ComboboxItemIconProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemIconProps"
+/>
+
+### ComboboxItemIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemIndicatorProps"
+/>
+
+### ComboboxCreateProps
+
+<TypeTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxCreateProps"
+/>
+
+### ListItem
+
+<TypeTable
+  path="../../packages/core/src/foundation/lists/listbox.ts"
+  name="ListItem"
+/>
+
+### ComboboxInputState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxInputState"
+/>
+
+### ComboboxTriggerState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxTriggerState"
+/>
+
+### ComboboxContentState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxContentState"
+/>
+
+### ComboboxItemState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemState"
+/>
+
+### ComboboxItemIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemIndicatorState"
+/>
+
+### ComboboxItemIconState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemIconState"
+/>
+
+### ComboboxCreateState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxCreateState"
+/>
+
+### ComboboxEmptyState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxEmptyState"
+/>
+
+### ComboboxStatusState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxStatusState"
+/>
+
+### ComboboxValueState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxValueState"
+/>
+
+### ComboboxChipState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxChipState"
+/>
+
+### ComboboxClearState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxClearState"
+/>
+
+### ComboboxArrowState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxArrowState"
+/>
+
+### ComboboxItemTextState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxItemTextState"
+/>
+
+### ComboboxSelectAllState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxSelectAllState"
+/>
+
+### ComboboxChipsOverflowState
+
+<StateTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxChipsOverflowState"
+/>
+
+### ComboboxValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxValueChangeReason"
+/>
+
+### ComboboxQueryChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxQueryChangeReason"
+/>
+
+### ComboboxOpenChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxOpenChangeReason"
+/>
+
+### ComboboxDismissReason
+
+<ReasonTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxDismissReason"
+/>
+
+### ComboboxController
+
+<ControllerTable
+  path="../../packages/core/src/components/combobox/combobox.ts"
+  name="ComboboxController"
+/>
+
+## Keyboard
+
+| Key                   | Does                                                                  |
+| --------------------- | --------------------------------------------------------------------- |
+| Typing                | Filters the options and opens the list                                |
+| ArrowDown, ArrowUp    | Opens the list, then moves the highlight. Wraps unless `loop={false}` |
+| Enter                 | Chooses the highlighted option                                        |
+| Escape                | Closes the list, then restores the selection's label                  |
+| Backspace             | In an empty input with chips, removes the last chip                   |
+| ArrowLeft, ArrowRight | Moves between chips, reversed in right-to-left text                   |
+
+## Tested Behavior
+
+<SpecList spec="combobox" />
+
+<SpecList spec="combobox.virtual" />
+
+<SpecList spec="combobox.enhancements" />
+
+<SpecList spec="list.rows" />
+
+<SpecList spec="list.highlight" />
+
+<SpecList spec="list.touch" />
+
+<SpecList spec="combobox.sr" />

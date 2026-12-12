@@ -1,0 +1,197 @@
+---
+title: Radio
+description: Choose one option, move the selection with arrow keys, and submit it with a form.
+---
+
+Use radios for a short list of choices where only one can be picked, like a shipping speed or a plan. The group keeps one value and gives the whole list a single tab stop.
+
+<ComponentExample
+  name="radio/basic"
+  caption="Choose Express, then use the arrow keys to move the selection between speeds."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createRadioGroup` from `@ui-sdk/remix/radio`. Call it once in setup with the component handle and the options below.
+
+Stop at the first and last choices and update the quote when the shipping method changes.
+
+```ts
+const shipping = createRadioGroup(handle, {
+  loop: false,
+  onValueChange: (method) => updateQuote(method),
+})
+```
+
+## Examples
+
+### Description
+
+<ComponentExample
+  name="radio/description"
+  caption="Choose Weekly digest by its label. Each radio is also described by the line under it."
+/>
+
+### Choice Card
+
+<ComponentExample
+  name="radio/choice-card"
+  caption="Click anywhere on the Pro card to choose it. Arrow keys move the selection between cards too."
+/>
+
+### Fieldset and Legend
+
+<ComponentExample
+  name="radio/legend"
+  caption="Choose Yearly. The legend and the line under it describe both billing periods."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="radio/disabled"
+  caption="The Theme group is disabled. In Backups, Hourly is disabled, so the arrow keys move between Daily and Weekly."
+/>
+
+### Read-Only
+
+<ComponentExample
+  name="radio/read-only"
+  caption="Click Team, or focus Pro and press the Down arrow. Pro stays checked."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="radio/controlled"
+  caption="Choose Starter, then press Choose Team. The console logs each change and its reason."
+/>
+
+### Form
+
+<ComponentExample
+  name="radio/form"
+  caption="Choose Express and press Continue. The console logs the submitted value, and Reset returns the choice to Standard."
+/>
+
+### Validation
+
+<ComponentExample
+  name="radio/invalid"
+  caption="Press Save without a choice to see the error. Choose SMS only and save again; the console logs the saved value."
+/>
+
+### Animation
+
+<ComponentExample
+  name="radio/indicator"
+  caption="Hover Light to preview its dot, then choose it. The dot scales in on Light and out of System."
+/>
+
+### Custom Rendering
+
+<ComponentExample
+  name="radio/render"
+  caption="Choose Nothing. Each radio renders a full-width button that shows a check from its state."
+/>
+
+## Styling
+
+Use `data-checked` and `data-unchecked` for the checked state, and `data-disabled`, `data-readonly` and `data-required` for the rest. The indicator gets the same state attributes as its radio, and the group gets `data-disabled`, `data-readonly` and `data-required`.
+
+Each part has a `data-slot`, such as `radio`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### RadioGroup [#data-attributes-radiogroup]
+
+<DataAttributes component="radio" part="group" />
+
+### Radio [#data-attributes-radio]
+
+<DataAttributes component="radio" part="root" />
+
+### RadioIndicator [#data-attributes-radioindicator]
+
+<DataAttributes component="radio" part="indicator" />
+
+## API Reference
+
+### RadioGroupOptions
+
+<TypeTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioGroupOptions"
+/>
+
+### RadioProps
+
+<TypeTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioProps"
+/>
+
+### RadioIndicatorProps
+
+<TypeTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioIndicatorProps"
+/>
+
+### RadioGroupState
+
+<StateTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioGroupState"
+/>
+
+### RadioState
+
+<StateTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioState"
+/>
+
+### RadioIndicatorState
+
+<StateTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioIndicatorState"
+/>
+
+### RadioGroupValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioGroupValueChangeReason"
+/>
+
+### RadioGroupController
+
+<ControllerTable
+  path="../../packages/core/src/components/radio/radio.ts"
+  name="RadioGroupController"
+/>
+
+## Keyboard
+
+| Key        | Does                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| Tab        | Moves into the group, onto the checked radio or the first enabled one   |
+| Arrow keys | Move to the next or previous radio and check it, skipping disabled ones |
+| Space      | Checks the focused radio                                                |
+| Enter      | Submits its form                                                        |
+
+## Tested Behavior
+
+<SpecList spec="radio" />
+
+<SpecList spec="radio.field" />
+
+<SpecList spec="forms.rtl" />

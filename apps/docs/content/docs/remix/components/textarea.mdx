@@ -1,0 +1,129 @@
+---
+title: Textarea
+description: Enter multiple lines of text, grow the field as you type, and connect it to a form.
+---
+
+A textarea is a native multi-line text field for messages, notes and descriptions. It works inside a field and a form, can grow with its text, and reports the same change reasons as Input.
+
+<ComponentExample
+  name="textarea/basic"
+  caption="Click Message to focus the textarea, then type. Press Enter to start a new line."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/remix @ui-sdk/core @remix-run/component
+```
+
+## Usage
+
+Import `createTextarea` from `@ui-sdk/remix/textarea`. Call it once in setup with the component handle and the options below.
+
+For a single element, pass `textarea(options)` directly to its `mix` prop. Use `createTextarea` when you also need to read state or call its API.
+
+Send the message with Command + Enter on a Mac or Control + Enter elsewhere. Enter alone still adds a line.
+
+```ts
+const message = createTextarea(handle, {
+  submitShortcut: "mod+enter",
+  onSubmit: (value) => sendMessage(value),
+})
+```
+
+## Examples
+
+### Field
+
+<ComponentExample
+  name="textarea/field"
+  caption="Click Feedback to focus the textarea. A screen reader reads the description with the field."
+/>
+
+### Auto Resize
+
+<ComponentExample
+  name="textarea/auto-resize"
+  caption="Type several lines in Notes. The textarea grows with each line until it reaches its maximum height, then scrolls. Delete the lines and it shrinks back."
+/>
+
+### Controlled
+
+<ComponentExample
+  name="textarea/controlled"
+  caption="Edit Bio and watch the character count under it. The textarea stops accepting text at 160 characters."
+/>
+
+### Form
+
+<ComponentExample
+  name="textarea/button"
+  caption="Type a message and press Send Message. The console logs it and the textarea clears. Pressing Send Message while it's empty is blocked."
+/>
+
+### Disabled
+
+<ComponentExample
+  name="textarea/disabled"
+  caption="Try to edit Reply or reach it with Tab. The disabled textarea keeps its value but can't be changed."
+/>
+
+### Invalid
+
+<ComponentExample
+  name="textarea/invalid"
+  caption="Focus Review. The textarea is marked invalid, and the error below says how long the review should be."
+/>
+
+## Styling
+
+Style the native textarea directly, with `data-filled`, `data-disabled`, `data-readonly` and `data-required` for its states. Inside a field it also receives the field's validation attributes, such as `data-invalid`. For `autoResize`, set `min-height` and `max-height` to bound its growth. Use logical spacing so the text follows the surrounding direction.
+
+The textarea has a `data-slot` of `textarea`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### Textarea [#data-attributes-textarea]
+
+<DataAttributes component="textarea" part="root" />
+
+## API Reference
+
+### TextareaOptions
+
+<TypeTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="TextareaOptions"
+/>
+
+### TextareaProps
+
+<TypeTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="TextareaProps"
+/>
+
+### TextareaState
+
+<StateTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="TextareaState"
+/>
+
+### InputValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputValueChangeReason"
+/>
+
+### InputController
+
+<ControllerTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputController"
+/>
+
+## Tested Behavior
+
+<SpecList spec="textarea" />
