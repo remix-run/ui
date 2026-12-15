@@ -66,9 +66,19 @@ function placeOf(node: Node) {
 // into a container: its own place, or one of a popup around it, is inside.
 function rendersInside(outer: Node, node: Node | null | undefined) {
   let at = node
+  let seen: Set<Node> | undefined
   while (at && !outer.contains(at)) {
-    const place = places.get(at)?.()
-    at = place?.isConnected ? place : (at.parentNode ?? (at as ShadowRoot).host)
+    const place = placeOf(at)
+    if (place) {
+      if (seen?.has(at)) {
+        return false
+      }
+      seen ??= new Set()
+      seen.add(at)
+      at = place
+    } else {
+      at = at.parentNode ?? (at as ShadowRoot).host
+    }
   }
   return !!at
 }
