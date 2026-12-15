@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createAutocompleteController,
   type AutocompleteController,
@@ -12,14 +13,6 @@ type Env = {
   controller?: AutocompleteController
   // Set for portaled variants.
   container?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one autocomplete per card.

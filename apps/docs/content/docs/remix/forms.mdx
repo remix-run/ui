@@ -1,0 +1,73 @@
+---
+title: Forms
+description: Submit values with native inputs and let the browser reset them.
+---
+
+A button can act as a checkbox, but a form needs an input to submit its value. Give the behavior a `name` and render `<behavior.FormInput />` inside the form.
+
+```tsx
+import type { Handle } from "remix/component"
+import { createCheckbox } from "@ui-sdk/remix/checkbox"
+
+function Updates(handle: Handle) {
+  const box = createCheckbox(handle, { name: "updates" })
+  return () => (
+    <form>
+      <button mix={box}>Email updates</button>
+      <box.FormInput />
+      <button type="reset">Reset</button>
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+Check the result with `new FormData(form)`. An unchecked checkbox has no entry. `<behavior.FormInput />` is available on every custom form control (`createCheckbox`, `createCheckboxGroup`, `createSwitch`, `createSelect`, `createCombobox`, `createListbox`, `createTokenInput`, `createDateInput`, `createTimeInput`, `createDatePicker`, `createNumberInput`, `createColorPicker`, `createSlider`, `createFileInput`, `createRating`, `createRadioGroup`, and `createSegmentedControl`) and manages its own hidden inputs for native submission, validation, and form reset. For `createRadioGroup` and `createSegmentedControl`, pass `values` (`<group.FormInput values={options} />`) with option strings or `{ value, disabled }` objects; `createRating` reads its `max` and `step` options automatically (`<rating.FormInput />`). For a text field, put the input mixin directly on the visible input. Inside a [Field](./components/field), wrap the label, control, and messages in `<field.Context>` so any `@ui-sdk/remix` control automatically wires `field.control()` and inherits `name` and `disabled` (use `mix={field.control()}` directly on plain native elements such as `<select>`).
+
+## Multi-Select Form Submission
+
+For a [Select](./components/select), [Listbox](./components/listbox), or [Combobox](./components/combobox) with `multiple: true`, `<select.FormInput />` renders the hidden `<textarea>` for native validation and form reset alongside one hidden `<input>` per selected value under the field's `name`.
+
+```tsx
+import type { Handle } from "remix/component"
+import { createSelect } from "@ui-sdk/remix/select"
+
+const topics = [
+  { value: "design", label: "Design" },
+  { value: "engineering", label: "Engineering" },
+  { value: "docs", label: "Docs" },
+]
+
+function TopicForm(handle: Handle) {
+  const select = createSelect(handle, {
+    name: "topics",
+    multiple: true,
+    defaultValue: ["design"],
+    items: topics,
+  })
+  const value = select.value()
+
+  return () => (
+    <form>
+      <button mix={select.trigger()}>
+        <span mix={value}>{value.state.labels.join(", ")}</span>
+      </button>
+      <select.FormInput />
+      <div mix={select.content()}>
+        {topics.map((topic) => (
+          <div
+            key={topic.value}
+            mix={select.item(topic.value, { label: topic.label })}
+          >
+            {topic.label}
+          </div>
+        ))}
+      </div>
+      <button type="reset">Reset</button>
+      <button type="submit">Save</button>
+    </form>
+  )
+}
+```
+
+`<select.FormInput />` works identically for single-value and multi-value selection, and subscribes only itself when the selection changes.

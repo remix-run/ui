@@ -11,9 +11,10 @@ const frameworks = [
   "web-components",
   "svelte",
   "solid",
+  "remix",
   "angular",
 ]
-const folders = ["react", "vue", "web", "svelte", "solid", "angular"]
+const folders = ["remix", "react", "vue", "web", "svelte", "solid", "angular"]
 const examplesIn = (folder: string) =>
   readdirSync(path.join(root, folder)).map((file) => file.replace(/\.\w+$/, ""))
 const examples = examplesIn("react")

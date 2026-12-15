@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import { expect, test } from "../fixtures"
 
 // Opens every menu of every menubar variant and moves through every toolbar.
@@ -7,10 +8,7 @@ test("every kitchen sink variant renders and responds", async ({
   page,
   framework,
 }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))

@@ -93,7 +93,7 @@ A phone picks its keyboard from the field: `inputmode` chooses the keys, like a 
 
 ### Pointer Kind
 
-`createPointerKind` reports whether the main pointer is a finger or a mouse and whether it can hover, from the `pointer` and `hover` media features, plus `anyPointer` and `anyHover` for every pointer attached, like a trackpad on a tablet. Read it like a preference, with `usePreference` in each framework:
+`createPointerKind` reports whether the main pointer is a finger or a mouse and whether it can hover, from the `pointer` and `hover` media features, plus `anyPointer` and `anyHover` for every pointer attached, like a trackpad on a tablet. Read it like a preference in your framework.
 
 <FrameworkContent value="react">
 
@@ -105,6 +105,28 @@ const pointerKind = createPointerKind()
 
 const { hover } = usePreference(pointerKind)
 // "hover" with a mouse, "none" on a phone, "unknown" on the server
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Call `bindPreference` in setup and read `current.state` in render.
+
+```tsx
+import type { Handle } from "remix/component"
+import { createPointerKind } from "@ui-sdk/core"
+import { bindPreference } from "@ui-sdk/remix/preferences"
+
+const pointerKind = createPointerKind()
+
+function PointerHint(handle: Handle) {
+  const current = bindPreference(handle, pointerKind)
+  return () => (
+    <span>
+      {current.state.hover === "hover" ? "Hover or click" : "Tap or click"}
+    </span>
+  )
+}
 ```
 
 </FrameworkContent>

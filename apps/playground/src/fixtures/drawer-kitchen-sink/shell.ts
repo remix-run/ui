@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createDrawerController,
   type DrawerController,
@@ -16,14 +17,6 @@ type Env = {
   id: string
   // Set for portaled variants.
   container?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // What every framework logs, worded the same.

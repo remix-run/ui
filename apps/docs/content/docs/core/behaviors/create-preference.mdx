@@ -74,6 +74,23 @@ export { App }
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import type { Handle, RemixNode } from "remix/component"
+import { Preferences } from "@ui-sdk/remix/preferences"
+import { skinTone } from "./preferences"
+
+function App(handle: Handle<{ children?: RemixNode }>) {
+  return () => (
+    <Preferences preferences={[skinTone]}>{handle.props.children}</Preferences>
+  )
+}
+
+export { App }
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue
@@ -174,6 +191,20 @@ import { skinTone } from "./preferences"
 function CurrentTone() {
   const { value } = usePreference(skinTone)
   return <span>Selected tone: {value}</span>
+}
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+import type { Handle } from "remix/component"
+import { bindPreference } from "@ui-sdk/remix/preferences"
+import { skinTone } from "./preferences"
+
+function CurrentTone(handle: Handle) {
+  const current = bindPreference(handle, skinTone)
+  return () => <span>Selected tone: {current.state.value}</span>
 }
 ```
 
@@ -321,6 +352,24 @@ function Sidebar() {
   const { value } = usePreference(sidebarPreference)
 
   return <aside hidden={value === "closed"}>Sidebar content</aside>
+}
+
+export { Sidebar }
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx title="sidebar.tsx"
+import type { Handle } from "remix/component"
+import { bindPreference } from "@ui-sdk/remix/preferences"
+import { sidebarPreference } from "./sidebar-preference"
+
+function Sidebar(handle: Handle) {
+  const current = bindPreference(handle, sidebarPreference)
+  return () => (
+    <aside hidden={current.state.value === "closed"}>Sidebar content</aside>
+  )
 }
 
 export { Sidebar }
@@ -578,7 +627,7 @@ The server can read cookies, but localStorage and sessionStorage are only availa
 | Colors, spacing, or fonts                     | Style the attribute in CSS.                |
 | A few versions of some content                | Render each version and show one with CSS. |
 | Formatted text or content throughout the page | Read a cookie on the server.               |
-| Content that can update after hydration       | Read the state with `usePreference`.       |
+| Content that can update after hydration       | Read the preference in render.             |
 
 ### Show a Preference Before Hydration
 
@@ -586,9 +635,9 @@ For a preference saved in localStorage or sessionStorage, pass it to `Preference
 
 1. The server renders using `defaultValue`.
 2. The script reads the saved choice and sets the preference's data attribute. CSS can use it immediately.
-3. After hydration, `usePreference` and `follow` pick up the saved value.
+3. After hydration, subscribers pick up the saved value.
 
-For example, if someone saved `"medium"`, CSS sees `data-skin-tone="medium"` on the first paint. A label rendered from `usePreference` still starts with `"default"` and updates after hydration.
+For example, if someone saved `"medium"`, CSS sees `data-skin-tone="medium"` on the first paint. A label that reads the preference still starts with `"default"` and updates after hydration.
 
 When your framework checks those attributes during hydration, [account for the script's changes](/docs/server-rendering#saved-preferences-and-storage). Pass `nonce` to `Preferences` if your Content Security Policy requires one for inline scripts.
 

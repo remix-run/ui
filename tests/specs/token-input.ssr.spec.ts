@@ -12,6 +12,17 @@ const hydrationErrors = (page: Page) =>
       (window as unknown as { __hydrationErrors: string[] }).__hydrationErrors
   )
 
+async function caretToEnd(page: Page) {
+  const editor = page.getByRole("textbox", { name: "Prompt" })
+  await editor.focus()
+  await page.keyboard.press("ControlOrMeta+End")
+  await editor.evaluate((el) => {
+    const selection = getSelection()!
+    selection.selectAllChildren(el)
+    selection.collapseToEnd()
+  })
+}
+
 test("a value with tokens shows in the server markup and hydrates without mismatches", async ({
   page,
   open,
@@ -24,8 +35,7 @@ test("a value with tokens shows in the server markup and hydrates without mismat
   await expect(page.locator("[data-slot='token-input-token']")).toHaveText([
     "a.ts ×",
   ])
-  await editor.focus()
-  await page.keyboard.press("ControlOrMeta+End")
+  await caretToEnd(page)
   await page.keyboard.type(" @b")
   await page.keyboard.press("Enter")
   await expect(page.locator("[data-slot='token-input-token']")).toHaveCount(2)
@@ -41,8 +51,7 @@ test("text typed before hydration stays, beside the tokens", async ({
     hydrate: "manual",
   })
   const editor = page.getByRole("textbox", { name: "Prompt" })
-  await editor.focus()
-  await page.keyboard.press("ControlOrMeta+End")
+  await caretToEnd(page)
   await page.keyboard.type(" please")
   await page.evaluate(() =>
     (window as unknown as { hydrate: () => void }).hydrate()

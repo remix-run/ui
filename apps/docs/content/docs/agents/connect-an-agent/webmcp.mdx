@@ -23,6 +23,18 @@ const unregister = registerTools(agent, {
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import { registerTools } from "@ui-sdk/remix/agent"
+import { agent } from "./agent"
+
+const unregister = registerTools(agent, {
+  allow: (step) => step.action !== "press" || confirm(`Press ${step.args[0]}?`),
+})
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts

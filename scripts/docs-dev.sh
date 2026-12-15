@@ -14,7 +14,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 docs="$root/apps/docs"
 examples="$root/examples"
 stamp="$docs/public/examples/.built"
-frameworks="react vue svelte solid web"
+frameworks="react remix vue svelte solid web"
 
 # Builds the named frameworks' examples, or every framework's. A failed build
 # leaves the stamp alone, so the next check tries again.
@@ -42,6 +42,7 @@ stale_frameworks() {
       case "${file#"$root"/}" in
         *.css) echo styles ;;
         examples/*/react/* | examples/components/*/react/* | examples/mount/react.ts | packages/react/*) echo react ;;
+        examples/*/remix/* | examples/components/*/remix/* | examples/mount/remix.ts | packages/remix/*) echo remix ;;
         examples/*/vue/* | examples/components/*/vue/* | examples/mount/vue.ts | packages/vue/*) echo vue ;;
         examples/*/svelte/* | examples/components/*/svelte/* | examples/mount/svelte.ts | packages/svelte/*) echo svelte ;;
         examples/*/solid/* | examples/components/*/solid/* | examples/mount/solid.ts | packages/solid/*) echo solid ;;

@@ -1,0 +1,70 @@
+---
+title: Rendering Primitives
+description: Use a core primitive on native Remix elements.
+---
+
+Pass a [core primitive](/docs/core) to `bindPrimitive` once at module scope. Call the returned `PrimitiveFactory` in setup so each component gets its own `PrimitiveBehavior`, then pass a root behavior or any `SlotView` directly to an element's `mix` prop (both implement Remix's `Mixable` protocol via `[toMixin]()`).
+
+```tsx
+import type { Handle } from "remix/component"
+import { toggle } from "@ui-sdk/core/toggle"
+import { bindPrimitive } from "@ui-sdk/remix/primitive"
+
+const createToggle = bindPrimitive(toggle)
+
+function Bold(handle: Handle) {
+  const bold = createToggle(handle)
+  return () => <button mix={bold}>Bold</button>
+}
+```
+
+For a built-in primitive, prefer the setup function from its Remix entry, such as `createTabs` from `@ui-sdk/remix/tabs` or `createButton` from `@ui-sdk/remix/button`. Every built-in primitive uses the same `create*` API and includes optional parts such as the tabs indicator. Calling `bindPrimitive(tabs)` alone omits those parts even though the core types list them.
+
+Slot names with hyphens become camel case, so a date input's `hidden-input` slot becomes `dateInput.hiddenInput()`. Controlled custom primitives work the same way as built-ins: call `behavior.setOptions({ value })` in render, update local state and call `handle.update()` in `onValueChange`, and attach plain DOM listeners with `mix={on("click", handler)}` from `remix/component`.
+
+## Pass Props to a Child Part
+
+Suppose you have a list of files. Each row has a status, and a badge inside the row shows it. Give the badge's `status` prop `from: "row"` so you only have to pass the status once.
+
+```tsx
+import type { Handle } from "remix/component"
+import { definePrimitive } from "@ui-sdk/core"
+import { bindPrimitive } from "@ui-sdk/remix/primitive"
+
+const files = definePrimitive({
+  name: "files",
+  state: () => ({}),
+  api: () => ({}),
+  slots: (slot) => ({
+    row: slot<{ status: string }>({
+      props: { status: "string" },
+    }),
+    badge: slot<{ status?: string }, { label: string }>({
+      props: { status: { kind: "string", from: "row", required: true } },
+      state: (_, { props }) => ({ label: props.status ?? "" }),
+    }),
+  }),
+})
+
+const createFiles = bindPrimitive(files)
+
+function File(handle: Handle) {
+  const list = createFiles(handle)
+  const row = list.row({ status: "Saved" })
+  const badge = row.part("badge")
+
+  return () => (
+    <div mix={row}>
+      Readme <span mix={badge}>{badge.state.label}</span>
+    </div>
+  )
+}
+```
+
+The badge shows **Saved**. Calling `row.part("badge")` tells the badge which row it belongs to. Putting the span inside the div in JSX alone can't do that. You can override the status with `row.part("badge", { status: "Saving" })`. Calling `list.badge()` without a row or a status throws because the schema marks the relationship as required.
+
+Use `from: "row.status"` when the child prop has a different name. You can also use `part` on the behavior itself. For example, `list.part("state")` looks up a slot named `state` on a primitive that defines one. `list.state` reads the behavior's state.
+
+Create a part once in setup if its state, presence, or a child needs its generated ID before the element mounts. If you recreate the part in render, keep its ID stable. Both `menu.item("copy")` and `menu.item({ value: "copy" })` use `"copy"` as the ID. If two items send the same value, give each a distinct ID with `menu.item({ id, value })`.
+
+`@ui-sdk/remix/primitive` also exports the types `SlotView`, `PrimitiveBehavior`, `PrimitiveFactory`, `LifecycleScope`, `UpdateHandle`, and `FactoryConfig`.

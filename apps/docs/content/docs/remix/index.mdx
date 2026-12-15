@@ -1,0 +1,20 @@
+---
+title: Introduction
+description: Build interfaces with Remix components and ui-sdk mixins.
+---
+
+These bindings use `remix/component`. A Remix component runs setup once with `handle: Handle`, then calls the render function you return. Create behaviors in setup, pass their parts directly to `mix`, and call `handle.update()` after changing local state that render reads.
+
+Attach DOM events with `on("click", handler)` imported from `remix/component` (never React `onClick` or `on={{ click }}`; use a block body `{ ... }` when calling methods that return a value, such as `controller.select("sent")`). Pass an array to `mix` to combine behaviors and events on one element, such as `mix={[toolbar.button(), tip.trigger(), on("click", save)]}`.
+
+The mixins handle keyboard input, focus and ARIA. You choose the elements, their content and their styles.
+
+## Quick Start
+
+<include>../../shared/setup-prompt/remix.mdx</include>
+
+## Set It Up Yourself
+
+Start with [Installation](./installation), then [build a set of tabs](./first-component). Browse the [components](./components) for live examples and the options each part accepts.
+
+To use your own primitive, see [Rendering](./rendering). For a component that reads one part's state, see [Custom Parts](./custom-parts).

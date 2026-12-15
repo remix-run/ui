@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "../fixtures"
 
@@ -8,10 +9,7 @@ import { expect, test } from "../fixtures"
 const many = "many"
 
 async function load(page: Page, framework: string) {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on(

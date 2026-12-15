@@ -1,0 +1,50 @@
+---
+title: State and Events
+description: Choose who owns a value and when Remix should render again.
+---
+
+Use `defaultValue` for the initial selection. The behavior then owns it. Use `onValueChange` to respond to a change. The second argument explains why it changed and lets you cancel it.
+
+```tsx
+const tabs = createTabs(handle, {
+  defaultValue: "draft",
+  onValueChange(next, details) {
+    if (next !== "draft" && hasUnsavedChanges()) {
+      details.cancel()
+    }
+  },
+})
+```
+
+## Control a Value
+
+Pass `value` when the app owns the selection. Pass initial options to `createTabs` in setup, call `tabs.setOptions(patch)` in render (or an event handler) with only the keys that changed (`setOptions` shallow-merges into previous options), and call `handle.update()` after mutating local state that render reads.
+
+```tsx
+let value: string | null = "inbox"
+const tabs = createTabs(handle, {
+  value,
+  onValueChange(next) {
+    value = next
+    handle.update()
+  },
+})
+
+return () => {
+  tabs.setOptions({ value })
+  return <div mix={tabs}>...</div>
+}
+```
+
+<ComponentExample
+  name="tabs/controlled"
+  caption="Choose a folder, then press Show Sent Mail. Both changes go through the same callback."
+/>
+
+## Update the Markup
+
+Passing `handle` to `createTabs` updates that component only on non-live state changes (`!liveOnly`). High-frequency live changes (highlight, hover, scroll, dragging) write DOM attributes directly without re-rendering.
+
+Reading `part.state` or `part.present` returns the current snapshot without adding a listener. To manage a behavior's lifetime without auto-updating its owner, pass `{ id: handle.id, signal: handle.signal }` as the scope instead of `handle`. When a child renders a part or reads live state such as `highlighted`, [call `tabs.tab(value).subscribe(handle)`](./custom-parts) once in the child's setup and use the same value as its JSX `key`.
+
+For imperative side effects outside render, prefer the primitive's change callbacks (`onValueChange`, `onOpenChange`), or subscribe directly to the underlying core instance via `tabs.instance.subscribe(listener)`.

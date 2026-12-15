@@ -356,6 +356,8 @@ async function pageMarkdown(
         return tables.map((table) => rows(table.rows)).join("\n\n")
       }
     )
+    // Show each shared example helper (such as icon.tsx) once per page.
+    const seenHelpers = new Set<string>()
     out = await replaceAsync(
       out,
       tag("ComponentExample"),
@@ -370,6 +372,17 @@ async function pageMarkdown(
         if (!sources) {
           return caption ?? ""
         }
+        const visible = sources.files.filter((file, index) => {
+          if (index === 0) {
+            return true
+          }
+          const key = `${file.name}\0${file.code}`
+          if (seenHelpers.has(key)) {
+            return false
+          }
+          seenHelpers.add(key)
+          return true
+        })
         const blocks = (
           files: { name: string; lang: string; code: string }[]
         ) =>
@@ -379,7 +392,7 @@ async function pageMarkdown(
                 `\`\`\`${file.lang} title="${file.name}"\n${styled ? file.code : unstyled(file.code)}\n\`\`\``
             )
             .join("\n\n")
-        const block = blocks(sources.files)
+        const block = blocks(visible)
         return [block, caption].filter(Boolean).join("\n\n")
       }
     )

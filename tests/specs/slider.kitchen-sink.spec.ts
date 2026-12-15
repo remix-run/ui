@@ -1,12 +1,10 @@
+import { hasKitchenSink } from "../fixtures/kitchen-sink"
 import { expect, test } from "../fixtures"
 
 // Uses every kitchen sink variant once. The page is for manual testing, so this
 // only proves every variant renders, responds and resets without errors.
 test("every slider kitchen sink variant works", async ({ page, framework }) => {
-  test.skip(
-    !["react", "vue", "web"].includes(framework),
-    "Composition frameworks only."
-  )
+  test.skip(!hasKitchenSink(framework), "Composition frameworks only.")
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))

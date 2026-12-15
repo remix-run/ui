@@ -1,0 +1,15 @@
+---
+title: Your First Component
+description: Wire two tabs to their panels and test the keyboard controls.
+---
+
+Create the tabs behavior in setup, give each tab and panel the same value, and name the tab list for screen readers.
+
+<ComponentExample
+  name="tabs/basic"
+  caption="Focus Account and press Right Arrow. Password becomes selected and its panel replaces the account details."
+/>
+
+`createTabs` owns the selection. Each part method returns a mixable view with `state` and `present`. Passing `handle` updates this component when the selection changes, and checking `panel.present` controls which panel renders.
+
+Try removing the check for `.present` on a panel that should stay in the DOM. If it holds a form, set `keepMounted` on the panel to preserve its fields while hidden.

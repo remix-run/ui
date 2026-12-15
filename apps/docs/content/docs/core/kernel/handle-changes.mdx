@@ -84,6 +84,33 @@ export { Example }
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx title="pages/index.tsx"
+import type { Handle } from "remix/component"
+import { bindPrimitive } from "@ui-sdk/remix/primitive"
+import { muteButton } from "@/lib/mute-button"
+
+const createMuteButton = bindPrimitive(muteButton)
+
+function Example(handle: Handle) {
+  let muted = false
+  const mute = createMuteButton(handle, {
+    muted,
+    onMutedChange(next) {
+      muted = next
+      mute.setOptions({ muted })
+      handle.update()
+    },
+  })
+
+  return () => <button mix={mute.root()}>{muted ? "Unmute" : "Mute"}</button>
+}
+
+export { Example }
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```vue title="pages/index.vue"

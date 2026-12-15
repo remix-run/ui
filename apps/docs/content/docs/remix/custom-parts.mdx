@@ -1,0 +1,46 @@
+---
+title: Custom Parts
+description: Update a child component when its part changes.
+---
+
+If a child renders its own text or markup based on a part's state, call `part.subscribe(handle)` once in the child's setup before returning the render function. Here `BoldButton` updates its label when `pressed` changes. The root mixin handles keyboard input and `aria-pressed`.
+
+```tsx
+import type { Handle } from "remix/component"
+import { createToggle } from "@ui-sdk/remix/toggle"
+
+function BoldToggle(handle: Handle) {
+  const toggle = createToggle(
+    { id: handle.id, signal: handle.signal },
+    { defaultPressed: true }
+  )
+  return () => <BoldButton toggle={toggle} />
+}
+
+function BoldButton(
+  handle: Handle<{ toggle: ReturnType<typeof createToggle> }>
+) {
+  const { toggle } = handle.props
+  const root = toggle.root()
+  root.subscribe(handle)
+
+  return () => (
+    <button mix={root} aria-label="Bold">
+      {root.state.pressed ? "On" : "Off"}
+    </button>
+  )
+}
+
+export { BoldToggle }
+```
+
+The parent passes `{ id: handle.id, signal: handle.signal }` so the toggle cleans up on unmount without re-rendering the parent. `root.subscribe(handle)` returns an unsubscribe function, updates the child on state (including live state) or presence changes, and cleans up when `handle.signal` aborts. Change the child's JSX `key` if you pass a different behavior.
+
+Pass field names (including `"present"` or live fields like `"highlighted"`) to update only when those fields change:
+
+```tsx
+const root = toggle.root()
+const stop = root.subscribe(handle, "pressed")
+```
+
+Subscribe related parts separately (for example, `item.indicator().subscribe(handle, "present")` in setup). When [part props change](./lists-and-menus#when-item-props-change), keep `subscribe(handle)` in setup and recreate the part in render with the same key and current props. If presence depends on changing props, subscribe to the whole behavior (`toggle.subscribe(handle)`) in setup instead.

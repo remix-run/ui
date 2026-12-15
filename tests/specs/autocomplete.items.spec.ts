@@ -168,8 +168,8 @@ test.describe("items that arrive while open", () => {
     framework,
   }) => {
     test.skip(
-      !framework.startsWith("react"),
-      "The ?late fixture is React only."
+      !["react", "remix"].includes(framework.split("-")[0]),
+      "This fixture needs support for late items."
     )
     await open("autocomplete", { late: "" })
     await page.getByRole("button", { name: "Show fruits" }).click()

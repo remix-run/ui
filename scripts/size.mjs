@@ -89,6 +89,14 @@ const perfPages = {
 
 const adapters = [
   {
+    name: "remix",
+    options: {
+      external: ["@remix-run/component", "@remix-run/component/*"],
+      jsx: "automatic",
+      jsxImportSource: "@remix-run/component",
+    },
+  },
+  {
     name: "react",
     options: { external: ["react", "react-dom", "react/*", "react-dom/*"] },
   },
@@ -229,7 +237,7 @@ const absent = {
   // A textarea follows `autoResize` without the narrowing selectors lists
   // use. Solid's and Svelte's adapters subscribe every part through them.
   ...Object.fromEntries(
-    ["react", "vue", "web", "angular"].map((name) => [
+    ["react", "remix", "vue", "web", "angular"].map((name) => [
       `@ui-sdk/${name}/textarea`,
       ["kernel/selects"],
     ])
@@ -385,6 +393,11 @@ function perfPagesEntry({ name, defines }) {
     const file = JSON.stringify(
       path.join(root, `packages/${name}`, adapterExports[`./${key}`])
     )
+    if (name === "remix") {
+      const exports =
+        key === "toast" ? "createToastRegion, toast" : `create${names[0]}`
+      return `export { ${exports} } from ${file}`
+    }
     return defines
       ? `import ${file}`
       : `export { ${names.join(", ")} } from ${file}`

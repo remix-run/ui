@@ -1,3 +1,5 @@
+import type { SliderOptions } from "@ui-sdk/core/slider"
+
 // Every scenario in the slider kitchen sink. Each framework renders the same
 // list into the same shell, each slider inside its own <form> with Save and
 // Reset, so submission and reset can be tried on every variant.
@@ -6,7 +8,7 @@ type Variant = {
   section: string
   title: string
   // Slider props that are plain values, so the web components take them as attributes.
-  options?: Record<string, unknown>
+  options?: SliderOptions
   // A named `format`, since functions and objects are properties on the web components.
   format?: keyof typeof formats
   // Where the slider sits: a disabled fieldset, right to left, outside its form,

@@ -42,6 +42,25 @@ const stacks = [
     ],
   },
   {
+    id: "remix",
+    name: "Remix",
+    pkg: "remix",
+    needs: "It needs Remix 3.4 or newer.",
+    quickStart: [
+      'Install remix. Set jsx to "react-jsx" and jsxImportSource to "remix/component" in tsconfig.json.',
+    ],
+    projects: [
+      {
+        id: "vite",
+        name: "Vite",
+        create: "npm create vite@latest . -- --template vanilla-ts",
+        steps: [
+          'Install remix. Set jsx to "react-jsx" and jsxImportSource to "remix/component" in tsconfig.json. Use a .tsx entry file.',
+        ],
+      },
+    ],
+  },
+  {
     id: "vue",
     name: "Vue",
     pkg: "vue",

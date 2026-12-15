@@ -14,6 +14,7 @@ const notPublic = ["./renderer"]
 const documentedPackages = [
   "core",
   "react",
+  "remix",
   "solid",
   "vue",
   "svelte",
@@ -57,7 +58,11 @@ function publicExports(root) {
         exported.flags & ts.SymbolFlags.Alias
           ? checker.getAliasedSymbol(exported)
           : exported
-      const declaration = symbol.declarations?.[0]
+      const alias = exported.declarations?.[0]
+      const declaration =
+        alias && ts.isNamespaceExport(alias)
+          ? alias.parent
+          : symbol.declarations?.[0]
       // Svelte components resolve to Svelte's own types, and are collected above.
       const file = declaration?.getSourceFile().fileName
       if (

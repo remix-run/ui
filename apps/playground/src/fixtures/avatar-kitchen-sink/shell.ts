@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import "./styles.css"
 import * as classes from "./classes"
 import { chipsOf, variants, type Variant } from "./variants"
@@ -6,14 +7,6 @@ type Env = {
   log: (message: string) => void
   // Buttons below the stage, like a controller's methods.
   controls: (buttons: [string, () => unknown][]) => void
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one variant per card.

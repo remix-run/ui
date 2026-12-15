@@ -60,8 +60,8 @@ test.describe("custom rendering", () => {
     framework,
   }) => {
     test.skip(
-      !framework.startsWith("react"),
-      "Class functions are React only. Vue uses slot state."
+      framework !== "remix" && !framework.startsWith("react"),
+      "This fixture reads state for its class."
     )
     const indicator = page.locator(".slider-indicator")
     await expect(indicator).toHaveClass(/is-idle/)

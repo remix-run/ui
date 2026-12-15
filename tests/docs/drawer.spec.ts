@@ -6,12 +6,13 @@ import path from "node:path"
 const frameworks = [
   "react",
   "solid",
+  "remix",
   "vue",
   "svelte",
   "web-components",
   "angular",
 ]
-const folders = ["react", "solid", "vue", "svelte", "web", "angular"]
+const folders = ["remix", "react", "solid", "vue", "svelte", "web", "angular"]
 const root = path.join(import.meta.dirname, "../../examples/components/drawer")
 const examplesIn = (folder: string) =>
   readdirSync(path.join(root, folder), { withFileTypes: true })

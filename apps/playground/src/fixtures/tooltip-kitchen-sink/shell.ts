@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createTooltipController,
   type TooltipController,
@@ -14,14 +15,6 @@ type Env = {
   container?: HTMLElement
   // Set for variants that position against something other than the trigger.
   anchor?: HTMLElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // ?delay=50 sets the delay of every variant that doesn't set its own, so a test needn't wait 600ms each.

@@ -1,0 +1,96 @@
+import { on, type Handle } from "remix/component"
+import { bindPrimitive } from "@ui-sdk/remix/primitive"
+
+import { createChange, definePrimitive, type ChangeDetails } from "@ui-sdk/core"
+
+type DisclosureOptions = {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (
+    open: boolean,
+    details: ChangeDetails<"trigger-press">
+  ) => void
+}
+
+type DisclosureState = { open: boolean }
+
+const disclosure = definePrimitive({
+  name: "disclosure",
+  options: {
+    open: "boolean",
+    defaultOpen: "boolean",
+    onOpenChange: "callback",
+  },
+  state: (options: DisclosureOptions): DisclosureState => ({
+    open: options.open ?? options.defaultOpen ?? false,
+  }),
+  sync: (options) => (options.open === undefined ? {} : { open: options.open }),
+  api: (context) => {
+    const change = createChange(context)
+    return {
+      toggle: (event?: Event) =>
+        change("open", !context.store.get().open, {
+          reason: "trigger-press",
+          event,
+        }),
+    }
+  },
+  slots: (slot) => ({
+    root: slot({}),
+    trigger: slot({
+      attrs: (state, { id }) => ({
+        type: "button",
+        "aria-expanded": String(state.open),
+        "aria-controls": `${id}-panel`,
+      }),
+      press: ({ api }, event) => api.toggle(event),
+    }),
+    panel: slot({
+      present: (state) => state.open,
+      attrs: (_state, { id }) => ({ id: `${id}-panel` }),
+    }),
+  }),
+})
+
+const createDisclosure = bindPrimitive(disclosure)
+
+function Example(handle: Handle) {
+  let open = false
+
+  function setOpen(next: boolean) {
+    open = next
+    handle.update()
+  }
+  const details = createDisclosure(handle, {
+    open,
+    onOpenChange: setOpen,
+  })
+  return () => {
+    details.setOptions({ open })
+    const panel = details.panel()
+    return (
+      <div data-slot="stack">
+        <div data-slot="controls">
+          <label data-slot="label">
+            <input
+              type="checkbox"
+              checked={open}
+              mix={on("change", (event) =>
+                setOpen(event.currentTarget.checked)
+              )}
+            />
+            Open from outside
+          </label>
+        </div>
+        <div mix={details}>
+          <button mix={details.trigger()}>Shipping details</button>
+          {panel.present && (
+            <div mix={panel}>Ships in two days, free over $50.</div>
+          )}
+        </div>
+      </div>
+    )
+  }
+}
+
+export { Example }

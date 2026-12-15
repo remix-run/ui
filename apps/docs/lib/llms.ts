@@ -5,6 +5,7 @@ import { pageMarkdown, type LinkTarget, type PageLinks } from "./page-markdown"
 import { docPages, frameworkGuides, type DocPage } from "./pages"
 import { utilitiesFolder } from "./sections"
 import { exampleFolder } from "./example-folder"
+import { repoRoot } from "./repo-root"
 
 // A framework's docs as one Markdown file for an agent's context, served at
 // /docs/<framework>/llms.txt and shipped as each package's docs/llms.txt:
@@ -15,6 +16,7 @@ import { exampleFolder } from "./example-folder"
 /** Each framework's package name, after `@ui-sdk/`. */
 const packageNames: Record<Framework, string> = {
   react: "react",
+  remix: "remix",
   vue: "vue",
   svelte: "svelte",
   solid: "solid",
@@ -67,6 +69,124 @@ function importsOf(component: string, framework: Framework) {
   )
 }
 
+const remixQuickRef = `## Quick Reference
+
+- **Component & context:** \`function App(handle: Handle) { /* create behaviors once */; return () => <... /> }\`. Call \`handle.update()\` after changing local state that render reads. Use zero-DOM \`.Context\` elements to connect related behaviors: \`<field.Context>\` (auto-wires \`field.control()\`, \`name\`, and \`disabled\` onto descendant controls), \`<dialog.Context>\` / popup \`.Context\` (links triggerless portaled nested popups across \`<Portal>\`), \`<toolbar.Context>\` (roving focus for child toggles, toggle groups, segmented controls, popup triggers, buttons, and inputs), \`<group.Context>\` (checkbox/toggle/radio groups), \`<bar.Context>\` / \`<menu.Context>\` (menubar menus & submenus), \`<nav.Context item="...">\` (nested navigation menus), and \`<input.Context>\` (token input editor for \`createTriggerMenu\`). Use \`popup.anchor()\` on positioned popups to anchor to another element, render \`<div mix={behavior.viewport()}><div mix={behavior.content()}>...</div></div>\` unconditionally for responsive sheets/dialog viewports, and use \`menu.editor(textFieldAdapter)\` on \`createTriggerMenu\` for custom editors. Render \`<behavior.FormInput />\` inside a \`<form>\` on all custom form controls (\`select\`, \`combobox\`, \`listbox\`, \`checkbox\`, \`checkboxGroup\`, \`switch\`, \`tokenInput\`, \`datePicker\`, \`dateInput\`, \`timeInput\`, \`numberInput\`, \`colorPicker\`, \`slider\`, \`fileInput\`, \`rating\`, plus \`<group.FormInput values={...} />\` on \`radioGroup\` and \`segmentedControl\`) for hidden form submission, validation, and reset. For app-specific sharing, use \`handle.context.set(behavior)\` and \`handle.context.get(Provider)\`.
+- **Events & composition:** Import \`on\` from \`remix/component\`. Attach DOM events with \`mix={on("click", () => { ... })}\` (never \`onClick\` or \`on={{ click }}\`; use a block body when calling methods that return a value). Pass root behaviors directly to \`mix\` (\`<div mix={tabs}>\`, \`<input mix={input} />\`, \`<button mix={button}>\`), or call \`.root()\` for \`state\`, \`subscribe()\`, or root props. Combine mixins in an array: \`mix={[toolbar.button(), tip.trigger(), on("click", save)]}\`.
+- **Controlled options:** Pass initial options to \`create*(handle, { value, onValueChange(next) { value = next; handle.update() } })\` in setup, then call \`behavior.setOptions({ value })\` in render. Controlled \`createInput\` / \`createTextarea\` sync \`el.value\` automatically.
+- **Presence & state:** Conditional parts (popup \`content\`, \`backdrop\`, \`panel\`, \`indicator\`, \`clear\`, \`empty\`, \`error\`) can be rendered directly—their mixin sets \`hidden\`, skips binding while \`present\` is \`false\`, and stays shown through exit animations. Guard with \`part.present\` when you need full unmounting (\`<Portal>\` wrappers, \`viewport.present ? ...\`, large lists, or dialogs whose child state should reset on close). Read snapshots via \`part.state\` (e.g. \`select.value().state.label\`).
+- **Common patterns:** \`menu.item("id", { onSelect() { ... } })\`; \`dialog.close({ value: "save" })\` with \`details.returnValue\` in \`onOpenChange\` (or \`mix={[dialog.close(), on("click", save)]}\`); \`slider.thumb({ index: 0 })\` with \`thumb.input()\`; \`accordion.item("id")\` with \`item.header()\`, \`item.trigger()\`, \`item.panel()\`; custom primitives use \`bindPrimitive(primitive)\` from \`@ui-sdk/remix/primitive\`.`
+
+const nonPartMethods = new Set([
+  "setOptions",
+  "subscribe",
+  "part",
+  "map",
+  "filter",
+  "find",
+  "forEach",
+  "slice",
+  "push",
+  "length",
+])
+
+function remixImportSummary(component: string, entry: string) {
+  const srcPath = path.join(repoRoot, "packages/remix/src", `${component}.ts`)
+  if (!existsSync(srcPath)) {
+    return ` Import from \`${entry}\`.`
+  }
+  const src = readFileSync(srcPath, "utf8")
+  const exports = [...src.matchAll(/export\s*\{([^}]+)\}/g)]
+    .flatMap((match) =>
+      match[1].split(",").map((name) =>
+        name
+          .trim()
+          .split(/\s+as\s+/)
+          .pop()!
+      )
+    )
+    .filter((name) => /^create[A-Z]/.test(name))
+  const factories = exports.filter((name) => !name.endsWith("Controller"))
+  if (!factories.length) {
+    return ` Import from \`${entry}\`.`
+  }
+
+  const methods = new Map<string, number>()
+  const dir = path.join(exampleFolder(component), "remix")
+  if (existsSync(dir)) {
+    const factoryCall = new RegExp(
+      `const\\s+(\\w+)\\s*=\\s*(?:${factories.join("|")})\\(`,
+      "g"
+    )
+    for (const file of readdirSync(dir).filter((name) =>
+      name.endsWith(".tsx")
+    )) {
+      const code = readFileSync(path.join(dir, file), "utf8")
+      for (const [, variable] of code.matchAll(factoryCall)) {
+        const calls = new RegExp(`\\b${variable}\\.([a-z][a-zA-Z0-9]*)\\(`, "g")
+        for (const [, method] of code.matchAll(calls)) {
+          if (!nonPartMethods.has(method)) {
+            methods.set(method, (methods.get(method) ?? 0) + 1)
+          }
+        }
+      }
+    }
+  }
+
+  const mdxPath = path.join(
+    repoRoot,
+    "apps/docs/content/docs/remix/components",
+    `${component}.mdx`
+  )
+  if (existsSync(mdxPath)) {
+    const mdx = readFileSync(mdxPath, "utf8")
+    for (const [, heading] of mdx.matchAll(
+      /^### `([^`]+)` \[#data-attributes-/gm
+    )) {
+      const name = heading.replace(/^[^.]+\./, "").replace(/\(\)$/, "")
+      if (name && !nonPartMethods.has(name) && !methods.has(name)) {
+        methods.set(name, name === "label" ? 999 : 0)
+      }
+    }
+  }
+
+  const nested: string[] = []
+  const block = src.match(/children\s*[:=]\s*\{([\s\S]*?)\n\s*\}/)?.[1] ?? src
+  for (const [, parent, body] of block.matchAll(
+    /\b([a-z][a-zA-Z]*)\s*:\s*\{([^{}]+)\}/g
+  )) {
+    if (parent === "parts" || parent === "features" || parent === "children") {
+      continue
+    }
+    const keys = [...body.matchAll(/([a-z][a-zA-Z]*)\s*:/g)].map(
+      (match) => match[1]
+    )
+    if (
+      keys.length &&
+      !keys.includes("idFrom") &&
+      !keys.includes("kind") &&
+      !keys.includes("props")
+    ) {
+      const item = `${parent}→${keys.join("/")}`
+      if (!nested.includes(item)) {
+        nested.push(item)
+      }
+    }
+  }
+
+  const parts = [...methods.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name)
+    .slice(0, 10)
+  const detail = [
+    parts.length ? `\`${parts.join(", ")}\`` : "",
+    nested.length ? `\`${nested.join(", ")}\`` : "",
+  ]
+    .filter(Boolean)
+    .join("; ")
+  return ` Import \`${exports.join("`, `")}\` from \`${entry}\`${detail ? ` (${detail})` : ""}.`
+}
+
 // A component's line in the index: what it does, where it's imported from,
 // and its page.
 function componentLine(
@@ -77,10 +197,15 @@ function componentLine(
 ) {
   const slug = page.slugs[2]
   const [entry] = withImport ? importsOf(slug, framework) : []
-  const from = entry
+  const resolvedEntry =
+    entry ??
+    (withImport && framework === "remix" ? `@ui-sdk/remix/${slug}` : undefined)
+  const from = resolvedEntry
     ? framework === "web-components"
-      ? ` Defined by \`import "${entry}"\`.`
-      : ` Import from \`${entry}\`.`
+      ? ` Defined by \`import "${resolvedEntry}"\`.`
+      : framework === "remix"
+        ? remixImportSummary(slug, resolvedEntry)
+        : ` Import from \`${resolvedEntry}\`.`
     : ""
   return `- [${page.title}](${to({ slugs: [framework, "components", slug] })}): ${page.description ?? ""}${from}`
 }
@@ -129,10 +254,14 @@ async function frameworkLlms(
     (page) => !site || page.slugs.length > 1
   )
   const guides = await Promise.all(
-    pages.map(
-      async (page) =>
-        `## ${page.title}\n\n${demote(bodyOf(await pageMarkdown(page.file, framework, link)), 1).trim()}`
-    )
+    pages.map(async (page) => {
+      const compact =
+        framework === "remix" && page.slugs[1] === "state-and-events"
+      const body = bodyOf(
+        await pageMarkdown(page.file, framework, link, { compact })
+      )
+      return `## ${page.title}\n\n${demote(body, 1).trim()}`
+    })
   )
   const to = (target: LinkTarget) =>
     link(target) ?? `/docs/${target.slugs.join("/")}`
@@ -167,7 +296,7 @@ This file is the context an agent needs to build with ${name}: how ${label} rend
   return `${intro}
 
 - [Core](${to({ slugs: ["core"] })}): build a component, compose behaviors, and explore the foundations, from defining a primitive to working with state, the browser and text.
-- [Agents](${to({ slugs: ["agents"] })}): letting an agent operate a page, and WebMCP.
+- [Agents](${to({ slugs: ["agents"] })}): letting an agent operate a page, and WebMCP.${framework === "remix" ? `\n\n${remixQuickRef}` : ""}
 
 ${guides.join("\n\n")}
 

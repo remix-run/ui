@@ -61,7 +61,15 @@ const engineWeight = 2
 const shardMinutes = 6
 const maxShards = 12
 
-const frameworks = ["react", "vue", "web", "solid", "svelte", "angular"]
+const frameworks = [
+  "react",
+  "vue",
+  "web",
+  "solid",
+  "svelte",
+  "angular",
+  "remix",
+]
 // `BROWSERS` drops an engine's projects from the Playwright config, so it does here too.
 const engineProjects = ["webkit", "firefox"]
   .filter(
@@ -76,8 +84,8 @@ function chromiumProjects(framework) {
   if (framework !== "web") {
     projects.push(`${framework}-ssr`)
   }
-  if (framework === "react") {
-    projects.push("react-portal")
+  if (framework === "react" || framework === "remix") {
+    projects.push(`${framework}-portal`)
   }
   return projects
 }
@@ -133,17 +141,18 @@ function frameworksOf(file) {
     return [parts[1]]
   }
   if (file.startsWith("apps/playground/src/fixtures/")) {
-    const name = parts[5] ?? ""
+    const fileName = parts[5] ?? ""
+    const name = fileName.split(".")[0]
     const own = frameworks.find(
       (framework) => name === framework || name.startsWith(`${framework}-`)
     )
     if (own) {
       return [own]
     }
-    if (name.endsWith(".vue")) {
+    if (fileName.endsWith(".vue")) {
       return ["vue"]
     }
-    if (name.endsWith(".svelte")) {
+    if (fileName.endsWith(".svelte")) {
       return ["svelte"]
     }
   }

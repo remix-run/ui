@@ -1,3 +1,4 @@
+import { hasKitchenSink } from "./fixtures/kitchen-sink"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
@@ -26,7 +27,7 @@ function hasFixture(fixture: string, framework: string) {
  * the composition frameworks, so they're listed too, except for those.
  */
 function specsThatSkip(framework: string) {
-  const composition = ["react", "vue", "web"].includes(framework)
+  const composition = hasKitchenSink(framework)
   return specFixtures().flatMap(({ file, fixtures }) => {
     if (file.endsWith(".kitchen-sink.spec.ts")) {
       return composition ? [] : [file]

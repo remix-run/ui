@@ -1,0 +1,101 @@
+---
+title: Parts and Composition
+description: Choose an element for each part and combine mixins.
+---
+
+Call a behavior's part method once for each element you render and pass the returned part directly to the element's `mix` prop. Behaviors with a root slot (such as `tabs`, `field`, `switch`, `button`, and `input`) also implement Remix's `Mixable` protocol directly, so you can write `<div mix={tabs}>` or `<input mix={input} />` without calling `.root()`. Call `.root()` when you need `state`, `subscribe(handle)`, or root-specific props such as `input.root({ required: true })`. Put HTML attributes such as `href`, `class`, and `aria-label` on the element itself.
+
+```tsx
+const settings = menu.item("settings")
+
+return () => (
+  <a href="/settings" mix={settings}>
+    Settings
+  </a>
+)
+```
+
+Use an array to add another mixin. Here a click saves the form, and the tooltip describes the same button.
+
+```tsx
+import { on } from "remix/component"
+
+return () => <button mix={[tip.trigger(), on("click", save)]}>Save</button>
+```
+
+## Read the State
+
+Read a part's current state through `part.state`. The handle you passed to `createTabs` controls which component updates on non-live state changes. For a tab, read `tab.state.selected`. For the selection across all tabs, read `tabs.state.value`. Conditional parts—including popup content, backdrops, panels, indicators, and clear buttons—can be rendered unconditionally; their mixin sets `hidden`, skips binding while `present` is `false`, and keeps them shown through exit animations. Guard with `part.present` when you want full unmounting while hidden (such as hidden form `<input>` parts, `<Portal>` wrappers, large lists, or dialogs whose child state should reset on close).
+
+Call a child's method on its parent. Here the parent is a combobox item. The indicator uses the item's value, so both parts stay connected when the list is filtered or reordered.
+
+```tsx
+const item = combobox.item({ value, label })
+
+return () => (
+  <div mix={item}>
+    {label}
+    <span mix={item.indicator()}>✓</span>
+  </div>
+)
+```
+
+Each child inherits its parent's identity. For example, use `item.trigger()` and `item.panel()` in an accordion, `chip.remove()` in a combobox, or `link.icon()` on a navigation menu link.
+
+Give a labeled group an ID with `const group = select.group({ id: "cities" })`. Create its label with `group.label()` and its options with `group.item("paris", { label: "Paris" })` or `group.item({ value: "paris", label: "Paris" })`. Child methods support the same value shorthand as top-level part methods, so `group.item("copy", { label })` works identically to `menu.item("copy", { label })`.
+
+For a slider, create the thumb with `const thumb = slider.thumb({ index })` and its input with `thumb.input()`.
+
+For a calendar, use `calendar.grid()` for the first month or `calendar.grid({ offset })` for another month. The grid supplies the month for `grid.day({ value: cell.date })` and the row IDs for `grid.week({ index })`. Mix `grid.weekdays()` into the header row and call `grid.weekday({ index })` for each column in `grid.state.weekdays`.
+
+For a select, listbox, combobox, checkbox, switch, or other custom form control, render `<behavior.FormInput />` inside the form to handle hidden form submission, validation, and reset; see [Forms](./forms).
+
+When a parent passes a behavior to a child, [subscribe the part to the child's handle](./custom-parts). For a color or border change, use [a data attribute](./styling-and-animation).
+
+## Connect Related Behaviors Through Context
+
+Related primitives expose a zero-DOM `.Context` element that connects descendant behaviors and controls without prop-drilling or wrapper markup:
+
+- `<field.Context>`: form controls inside automatically wire `field.control()` (`id`, `aria-labelledby`, `aria-describedby`, `aria-invalid`) and inherit the field's `name` and `disabled` options.
+- `<dialog.Context>` _(and every popup behavior)_: nested portaled popups without a trigger automatically nest above the parent popup across `<Portal>`.
+- `<toolbar.Context>`: descendant toggles, toggle groups, segmented controls, popup triggers (`menu.trigger()`, `select.trigger()`, `popover.trigger()`), buttons, and inputs (`input`, `numberInput.control()`) join the toolbar's roving focus automatically (pass `disabled` for a disabled group).
+- `<group.Context>` _(on `createCheckboxGroup`, `createToggleGroup`, and `createRadioGroup`)_: descendant checkboxes and toggles join the group automatically, and group items won't steal the group's field control.
+- `<bar.Context>` and `<menu.Context>`: descendant `createMenu` components join the menubar or nest as submenus automatically.
+- `<menu.Context item="…">` _(on `createNavigationMenu`)_: descendant nested `createNavigationMenu` components automatically receive `parent: { api, item }`.
+- `<input.Context>` _(on `createTokenInput`)_: descendant `createTriggerMenu` components inherit `input.api.editor`. For other custom editors on `createTriggerMenu`, mix `menu.editor(createAdapter)` (for example, `menu.editor(textFieldAdapter)`) directly onto the editor element; it manages adapter attachment and joins any surrounding `<field.Context>`.
+
+Here `FormField` renders `<field.Context>`, so any `TextInput` inside it links to the field's label, description, errors, `name`, and `disabled` state without knowing `FormField` exists:
+
+```tsx
+import type { Handle, Props, RemixNode } from "remix/component"
+import { createField } from "@ui-sdk/remix/field"
+import { createInput } from "@ui-sdk/remix/input"
+
+type FormFieldProps = {
+  label: string
+  name?: string
+  children?: RemixNode
+}
+
+function FormField(handle: Handle<FormFieldProps>) {
+  const field = createField(handle, { name: handle.props.name })
+  return () => (
+    <div mix={field}>
+      <field.Context>
+        <label mix={field.label()}>{handle.props.label}</label>
+        {handle.props.children}
+      </field.Context>
+    </div>
+  )
+}
+
+function TextInput(handle: Handle<Props<"input">>) {
+  const input = createInput(handle)
+  return () => {
+    const { mix, ...rest } = handle.props
+    return <input {...rest} mix={[input, mix]} />
+  }
+}
+```
+
+`TextInput` works both inside `FormField` and on its own. To share an app-specific behavior (such as letting a child footer call `dialog.api.close()`), use Remix's built-in `handle.context.set(behavior)` and `handle.context.get(Provider)`—your component function is the context key. If a child reads reactive state or presence from that behavior, pass `{ id: handle.id, signal: handle.signal }` to `create*` in the parent and [subscribe the child's part](./custom-parts) so only the child re-renders.

@@ -14,6 +14,13 @@ const react = [
   "examples/components/*/react/**/*.tsx",
   "apps/playground/src/fixtures/**/react*.tsx",
 ]
+const remix = [
+  "packages/remix/{src,test}/**/*.{ts,tsx}",
+  "examples/*/remix/**/*.tsx",
+  "examples/components/*/remix/**/*.tsx",
+  "apps/playground/src/fixtures/**/remix*.tsx",
+  "scripts/package-consumers/remix/**/*.tsx",
+]
 const solidFiles = [
   "packages/solid/src/**/*.{ts,tsx}",
   "examples/*/solid/**/*.tsx",
@@ -36,10 +43,24 @@ const svelteFiles = [
 const config = [
   { ignores: ["**/dist/**", "**/node_modules/**", "**/.svelte-kit/**"] },
   {
-    files: [...react, ...solidFiles],
+    files: [...react, ...remix, ...solidFiles],
     languageOptions: { parser: tseslint.parser },
   },
   { ...reactHooks.configs.flat.recommended, files: react },
+  {
+    files: remix,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ReturnStatement > :matches(ArrowFunctionExpression, FunctionExpression) CallExpression[callee.property.name='subscribe'][arguments.0.name='handle']",
+          message:
+            "Call subscribe(handle) in setup, before returning the render function.",
+        },
+      ],
+    },
+  },
   { ...solid, files: solidFiles },
   ...vue.configs["flat/recommended"].map((block) => ({
     ...block,

@@ -8,6 +8,7 @@ const frameworks = [
   "vue",
   "svelte",
   "solid",
+  "remix",
   "web-components",
   "angular",
 ]
@@ -16,7 +17,7 @@ const root = path.join(
   import.meta.dirname,
   "../../examples/components/accordion"
 )
-const folders = ["react", "vue", "svelte", "solid", "web", "angular"]
+const folders = ["remix", "react", "vue", "svelte", "solid", "web", "angular"]
 const examplesIn = (folder: string) =>
   readdirSync(path.join(root, folder), { withFileTypes: true })
     .filter((file) => file.isFile())

@@ -11,6 +11,7 @@ const withMDX = createMDX()
 
 const frameworks = [
   "react",
+  "remix",
   "vue",
   "svelte",
   "web-components",

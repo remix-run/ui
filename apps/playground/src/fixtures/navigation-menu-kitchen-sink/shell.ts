@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import {
   createNavigationMenuController,
   type NavigationMenuController,
@@ -17,14 +18,6 @@ type Env = {
   container?: HTMLElement
   // Set for controlled variants: the select outside the menu that shares its value.
   select?: HTMLSelectElement
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // Builds the page in plain DOM and asks the framework to mount one navigation menu per card.

@@ -27,6 +27,22 @@ const stop = agent.subscribe((change) => {
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```ts
+import type { ObservedChange } from "@ui-sdk/remix/observe"
+import { agent } from "./agent"
+
+const changes: ObservedChange[] = []
+
+const stop = agent.subscribe((change) => {
+  if (change.source !== "agent") {
+    changes.push(change)
+  }
+})
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```ts

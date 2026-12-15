@@ -1,16 +1,18 @@
 import { expect } from "@playwright/test"
 import { test } from "./docs-test"
 
-// The lists of tests on each page say where those tests run: the playground
-// runs React, Vue and web components.
-
 test("a spec list says which frameworks its tests run in", async ({ page }) => {
   await page.goto("/docs/react/components/combobox")
   await expect(
-    page.getByText("Runs in React, Vue and web components.").first()
+    page
+      .getByText(
+        "Runs in React, Remix, Vue, Svelte, Solid, Angular and web components."
+      )
+      .first()
   ).toBeVisible()
-  // The virtual list has a React fixture only.
-  await expect(page.getByText("Runs in React.", { exact: true })).toBeVisible()
+  await expect(
+    page.getByText("Runs in React, Remix and Solid.", { exact: true })
+  ).toBeVisible()
 })
 
 test("a test that skips some frameworks says where it runs", async ({

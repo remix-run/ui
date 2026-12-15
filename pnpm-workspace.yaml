@@ -10,8 +10,10 @@ allowBuilds:
 minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 # @angular/compiler-cli needs @babel/core, whose semver@6.3.1 has no provenance.
+# svelte-check@4.7.6 depends on chokidar@4.0.3, which has no provenance.
 trustPolicyExclude:
   - semver@6.3.1
+  - chokidar@4.0.3
 blockExoticSubdeps: true
 
 catalog:
@@ -25,6 +27,7 @@ catalog:
   "@vitejs/plugin-vue": ^6.0.9
   react: 19.2.3
   react-dom: 19.2.3
+  remix: ^3.5.0
   solid-js: 2.0.0
   svelte: ^5.57.2
   svelte-check: ^4.7.6

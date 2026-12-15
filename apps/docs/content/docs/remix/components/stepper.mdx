@@ -1,0 +1,228 @@
+---
+title: Stepper
+description: Lead people through a task in steps, like a checkout or an onboarding, with each step a button and the arrow keys between them.
+---
+
+Use a Stepper for a task split into steps, like a checkout, a sign up or a setup wizard. The steps are a list of buttons with one tab stop. The current step has `aria-current="step"`, and Next and Back move one step at a time.
+
+<ComponentExample
+  name="stepper/demo"
+  caption="Payment is out of reach until Shipping is current. Choose Next, then Tab to the steps and press Left and Enter to go back to Address."
+/>
+
+## Installation
+
+```bash
+npm install remix @ui-sdk/remix @ui-sdk/core
+```
+
+## Usage
+
+Import `createStepper` from `@ui-sdk/remix/stepper`. Call it once in setup with the component handle and options, then attach each part with `mix`:
+
+```tsx
+import type { Handle } from "remix/component"
+import { createStepper } from "@ui-sdk/remix/stepper"
+
+function Example(handle: Handle) {
+  const stepper = createStepper(handle)
+
+  return () => {
+    const address = stepper.item("address")
+    const payment = stepper.item("payment")
+
+    return (
+      <div aria-label="Checkout" mix={stepper}>
+        <ol mix={stepper.list()}>
+          <li mix={address}>
+            <button mix={address.trigger()}>
+              <span mix={address.indicator()}>1</span>
+            </button>
+            <div mix={address.title()}>Address</div>
+            <div mix={address.description()}>Where it ships</div>
+            <div mix={address.separator()} />
+          </li>
+          <li mix={payment}>
+            <button mix={payment.trigger()}>
+              <span mix={payment.indicator()}>2</span>
+            </button>
+            <div mix={payment.title()}>Payment</div>
+          </li>
+        </ol>
+        <div mix={stepper.panel("address")}>Enter the shipping address.</div>
+        <div mix={stepper.panel("payment")}>Add a card.</div>
+        <button mix={stepper.previous()}>Back</button>
+        <button mix={stepper.next()}>Next</button>
+      </div>
+    )
+  }
+}
+
+export { Example }
+```
+
+Pass `stepper` on the root element, `stepper.list()` on an `<ol>`, and each `stepper.item(value)` on an `<li>`. Call `item.trigger()`, `item.indicator()`, `item.title()`, `item.description()` and `item.separator()` from that item so every part inherits its `value`. Set `keepMounted: true` on `stepper.panel(value, { keepMounted: true })` to keep a panel in the page, hidden, so what people typed in it stays.
+
+Put `stepper.previous()` and `stepper.next()` after the list. On the server, parts before the list don't know the steps yet, so they render as if there were none.
+
+### Checking a Step
+
+Every change goes through `onValueChange` first, with a `reason`: `item-press`, `next-press`, `previous-press`, `item-removed` when the current step leaves the page, or `imperative`. To keep people on a step until its fields are valid, call `details.cancel()`:
+
+```ts
+const stepper = createStepper(handle, {
+  onValueChange(value, details) {
+    if (details.reason === "next-press" && !addressValid) {
+      details.cancel()
+    }
+  },
+})
+```
+
+## Linear
+
+A stepper is linear by default: people reach the steps before the current one and the next one, but not the steps further ahead. A step out of reach gets `aria-disabled` and stays focusable, so people still hear what's ahead. Mark an item `completed: true` to let people jump past it, and `disabled: true` to keep it out of reach.
+
+Create a controller with `createStepperController` and pass it to `controller`. Its `setValue()` moves to a step people can reach, and `next()` and `previous()` move like the buttons.
+
+<ComponentExample
+  name="stepper/vertical"
+  caption="Choose Skip to Invite: Workspace is completed, so Invite is in reach. Billing is disabled, so Next stops at Invite."
+/>
+
+Set `orientation: "vertical"` for a column of steps. Up and Down move between them instead of Left and Right. Set `loop: false` to stop at either end.
+
+## Non-Linear
+
+Set `linear: false` to let people choose any step, in any order. Disabled steps stay out of reach.
+
+<ComponentExample
+  name="stepper/free"
+  caption="Tab to the steps, press Right twice and Enter to open Publish."
+/>
+
+## Styling
+
+Parts have no styles. Every part of a step shows its status with `data-complete`, `data-current` or `data-upcoming`, so the indicator, the title and the separator can each follow it. `data-orientation` on every part says which way the steps run.
+
+Each part has a `data-slot`, such as `stepper-indicator`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### `stepper.root()` [#data-attributes-stepper]
+
+<DataAttributes component="stepper" part="root" />
+
+### `stepper.list()` [#data-attributes-stepperlist]
+
+<DataAttributes component="stepper" part="list" />
+
+### `stepper.item()` [#data-attributes-stepperitem]
+
+<DataAttributes component="stepper" part="item" />
+
+### `stepper.trigger()` [#data-attributes-steppertrigger]
+
+<DataAttributes component="stepper" part="trigger" />
+
+### `stepper.indicator()` [#data-attributes-stepperindicator]
+
+<DataAttributes component="stepper" part="indicator" />
+
+### `stepper.separator()` [#data-attributes-stepperseparator]
+
+<DataAttributes component="stepper" part="separator" />
+
+### `stepper.title()` [#data-attributes-steppertitle]
+
+<DataAttributes component="stepper" part="title" />
+
+### `stepper.description()` [#data-attributes-stepperdescription]
+
+<DataAttributes component="stepper" part="description" />
+
+### `stepper.panel()` [#data-attributes-stepperpanel]
+
+<DataAttributes component="stepper" part="panel" />
+
+### `stepper.previous()` [#data-attributes-stepperprevious]
+
+<DataAttributes component="stepper" part="previous" />
+
+### `stepper.next()` [#data-attributes-steppernext]
+
+<DataAttributes component="stepper" part="next" />
+
+## API Reference
+
+### StepperOptions
+
+<TypeTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperOptions"
+/>
+
+### StepperItemProps
+
+<TypeTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperItemProps"
+/>
+
+### StepperPanelProps
+
+<TypeTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperPanelProps"
+/>
+
+### StepperState
+
+<StateTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperState"
+/>
+
+### StepperItemState
+
+<StateTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperItemState"
+/>
+
+### StepperValueChangeReason
+
+<ReasonTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperValueChangeReason"
+/>
+
+### StepperController
+
+<ControllerTable
+  path="../../packages/core/src/components/stepper/stepper.ts"
+  name="StepperController"
+/>
+
+## Accessibility
+
+The stepper is a `group`, named with `aria-label`. Its steps are a `list` of `listitem`s, each holding a button. Each step's button is named by its title through `aria-labelledby` and described by its description through `aria-describedby`. The current step has `aria-current="step"`, and its panel is labelled by the step's title. Steps out of reach, and Previous or Next with no step to move to, have `aria-disabled="true"`.
+
+### Keyboard
+
+The steps have one tab stop, a roving focus. Tab enters on the current step.
+
+| Key                        | Action                                           |
+| -------------------------- | ------------------------------------------------ |
+| `ArrowRight` / `ArrowLeft` | Move focus between steps in a horizontal stepper |
+| `ArrowDown` / `ArrowUp`    | Move focus between steps in a vertical stepper   |
+| `Home` / `End`             | Focus the first or last step                     |
+| `Enter` / `Space`          | Make the focused step current, if it's in reach  |
+
+In right-to-left text, Left and Right swap.
+
+### Tested Behavior
+
+Every line below is an automated test.
+
+<SpecList spec="stepper" />

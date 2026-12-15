@@ -69,6 +69,13 @@ npm add @ui-sdk/react
 ```
 
 </FrameworkContent>
+<FrameworkContent value="remix">
+
+```bash
+npm add remix @ui-sdk/remix
+```
+
+</FrameworkContent>
 <FrameworkContent value="vue">
 
 ```bash
@@ -127,6 +134,40 @@ import { MuteButton } from "@/components/ui/mute-button"
 
 function Example() {
   return <MuteButton>Mute</MuteButton>
+}
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+Create a factory from the primitive. In setup, pass the component handle to the factory. Pass `mute.root()` to the button's `mix` prop to connect it to the primitive.
+
+```tsx title="components/ui/mute-button.tsx"
+import type { Handle, RemixNode } from "remix/component"
+import { bindPrimitive } from "@ui-sdk/remix/primitive"
+import { muteButton } from "@/lib/mute-button"
+
+const createMuteButton = bindPrimitive(muteButton)
+
+function MuteButton(handle: Handle<{ class?: string; children?: RemixNode }>) {
+  const mute = createMuteButton(handle)
+  return () => (
+    <button class={handle.props.class} mix={mute.root()}>
+      {handle.props.children}
+    </button>
+  )
+}
+
+export { MuteButton }
+```
+
+Import the component where you want to use it.
+
+```tsx title="pages/index.tsx"
+import { MuteButton } from "@/components/ui/mute-button"
+
+function Example() {
+  return () => <MuteButton>Mute</MuteButton>
 }
 ```
 
@@ -296,6 +337,15 @@ Parts render without styles. Here's a complete look for the button, with hover, 
 
 ```tsx
 <MuteButton className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 aria-pressed:bg-neutral-900 aria-pressed:text-white">
+  Mute
+</MuteButton>
+```
+
+</FrameworkContent>
+<FrameworkContent value="remix">
+
+```tsx
+<MuteButton class="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 aria-pressed:bg-neutral-900 aria-pressed:text-white">
   Mute
 </MuteButton>
 ```

@@ -1,0 +1,62 @@
+---
+title: Lists and Menus
+description: Keep item identity stable through filtering and reordering.
+---
+
+Use the same stable value for the Remix key and the item part. The key keeps the DOM node with its item. The value lets the behavior identify the item even when its position changes.
+
+```tsx
+<div mix={menu.content()}>
+  {files.map((file) => (
+    <div key={file.id} mix={menu.item(file.id, { disabled: file.disabled })}>
+      {file.name}
+    </div>
+  ))}
+</div>
+```
+
+## When Item Props Change
+
+Suppose a file can become unavailable while the menu is open. Pass the current `disabled` flag to `menu.item` in render. If the parent renders the list, that's all you need. The parent owning `createMenu(handle, ...)` doesn't re-render on live `highlighted` changes.
+
+If a child also shows an arrow when the menu highlights its item, subscribe to the item once in the child's setup. Put `key={file.id}` on `<FileItem>` so Remix keeps the same child when the list reorders.
+
+```tsx
+import type { Handle } from "remix/component"
+import type { createMenu } from "@ui-sdk/remix/menu"
+
+function FileItem(
+  handle: Handle<{
+    menu: ReturnType<typeof createMenu>
+    file: { id: string; name: string; disabled?: boolean }
+  }>
+) {
+  const { menu } = handle.props
+  const { id } = handle.props.file
+  menu.item(id).subscribe(handle, "highlighted")
+
+  return () => {
+    const { name, disabled } = handle.props.file
+    const item = menu.item(id, { label: name, disabled })
+
+    return (
+      <div mix={item}>
+        {item.state.highlighted && "→ "}
+        {name}
+      </div>
+    )
+  }
+}
+```
+
+The two calls to `menu.item` have different jobs. In setup, `.subscribe(handle, "highlighted")` tells Remix to render this child when the item's highlight changes (pass only `handle` to track all state and presence). In render, `menu.item(id, { label: name, disabled })` supplies the latest props for the same item without adding another subscription.
+
+Read app data like `name` and `disabled` from `handle.props`. Read menu state like `highlighted` from the item you pass to `mix`. Change the child's key if you switch menus or replace the item so Remix runs setup again.
+
+## Item IDs and Labels
+
+For two items with the same value, give each a distinct `id` with `menu.item({ id: file.id, value })`. For [combobox objects](./components/combobox#use-objects-as-values), use `itemToValue` to derive a stable string ID and use that same ID as the JSX key.
+
+Inside a group, `group.item("copy", { label })` accepts the same value shorthand as `select.item("copy", { label })` and `menu.item("copy", { label })`.
+
+Keep the label available when the visible text includes an icon or a shortcut. For Select, pass `select.item(id, { label })`. Read state from the item part when its children depend on it. Use [Custom Parts](./custom-parts) to read state in a child component. For search results from a server, see [Async Options](./utilities/async-options).

@@ -525,8 +525,7 @@ test.describe("submit", () => {
       "Only Chromium can drive an input method."
     )
     await open("token-input", { value: "Hi [@a.ts](file:src/a.ts) " })
-    await editor(page).focus()
-    await page.keyboard.press("Control+End")
+    await caretToEnd(page)
     await page.keyboard.press("Backspace")
     const session = await page.context().newCDPSession(page)
     for (const text of ["に", "にほ"]) {

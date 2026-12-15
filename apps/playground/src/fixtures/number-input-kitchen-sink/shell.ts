@@ -1,3 +1,4 @@
+import { frameworks, type Framework } from "tests/fixtures/kitchen-sink.ts"
 import "./styles.css"
 import { variants, type Variant } from "./variants"
 
@@ -6,14 +7,6 @@ type Log = {
   change: (text: string) => void
   // The last commit and its reason.
   commit: (text: string) => void
-}
-
-type Framework = "react" | "vue" | "web"
-
-const frameworks: Record<Framework, string> = {
-  react: "React",
-  vue: "Vue",
-  web: "Web Components",
 }
 
 // The framework-neutral page: a card per variant with its props, a slot for

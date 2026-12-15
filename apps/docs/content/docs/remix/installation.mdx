@@ -1,0 +1,35 @@
+---
+title: Installation
+description: Set up TSX and mount a Remix component.
+---
+
+If you use Node.js, Remix 3.5 requires version 24.3.0 or newer.
+
+Install Remix, ui-sdk core, and the Remix adapter.
+
+```bash
+npm install remix @ui-sdk/remix @ui-sdk/core
+```
+
+Set the JSX runtime in `tsconfig.json`. The TypeScript mode is called `react-jsx`. The import source tells the compiler to use Remix for JSX.
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix/component"
+  }
+}
+```
+
+For a client-only page, put `<div id="app"></div>` in the HTML and mount the [Settings component](./first-component) in your entry file.
+
+```tsx
+import { createRoot } from "remix/component"
+import { Settings } from "./settings"
+
+const root = createRoot(document.getElementById("app")!)
+root.render(<Settings />)
+```
+
+Call `root.dispose()` when the app leaves the page. If the server already sent the component's HTML, follow [Server Rendering](./server-rendering) instead.
