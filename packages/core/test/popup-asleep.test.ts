@@ -16,7 +16,10 @@ import {
 } from "../src/foundation/kernel/part"
 import { afterBind, runBindWrites } from "../src/foundation/kernel/after-bind"
 import type { Part } from "../src/foundation/kernel/primitive-types"
-import { setPlatform } from "../src/foundation/platform/platform"
+import {
+  formatShortcut,
+  setPlatform,
+} from "../src/foundation/platform/platform"
 
 Element.prototype.getAnimations ??= () => []
 
@@ -191,6 +194,19 @@ describe("closed popups stay asleep until used", () => {
     keys.innerHTML = 'Save <kbd aria-hidden="true">S</kbd>'
     bind(tooltip({ id: "tip-keys" }).part("content"), keys)
     expect(keys.getAttribute("aria-label")).toBe("Save")
+  })
+
+  test("a shortcut inherits its keys when the trigger binds or connects after it", () => {
+    const instance = dialog({ id: "cmd" })
+    const button = document.createElement("button")
+    const kbd = button.appendChild(document.createElement("kbd"))
+    const trigger = instance.part("trigger", { id: "t", shortcut: "mod+k" })
+    bind(instance.part("shortcut"), kbd)
+    bind(trigger, button)
+    document.body.append(button)
+    runBindWrites()
+    expect(kbd.textContent).toBe(formatShortcut("mod+k", false))
+    expect(asleep(trigger)).toBe(true)
   })
 
   test("a shortcut part inherits its trigger's shortcut while asleep", () => {

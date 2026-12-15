@@ -334,7 +334,9 @@ function disabledItems(entry: Entry, instance: PrimitiveInstance) {
   const disabled = new Set<string>()
   dataOf(entry, instance, disabled)
   const parts = bound(instance)
-  const items = new Set(parts.filter(isItem).map((part) => part.key))
+  const items = new Set(
+    parts.filter((part) => isItem(entry, part)).map((part) => part.key)
+  )
   for (const part of parts) {
     if (
       items.has(part.key) &&
@@ -458,9 +460,10 @@ const leftPage = () =>
 const reachable = (el: HTMLElement) =>
   isShown(el) || !!el.closest("[hidden]")?.matches('[data-slot$="-content"]')
 
-const isItem = (part: Bound) =>
+// A rating star can hold several scores; its key only identifies the star.
+const isItem = (entry: Entry, part: Bound) =>
   !!part.key &&
-  (part.slot === "item" ||
+  ((part.slot === "item" && entry.component !== "rating") ||
     part.slot === "tab" ||
     (part.slot === "root" && part.el.getAttribute("role") === "radio"))
 
@@ -477,7 +480,7 @@ function itemValue(part: Bound, label: string) {
 
 // The items on the page, named by their trigger when they have one, like an
 // accordion's sections, else by their text.
-function renderedItems(parts: Bound[]) {
+function renderedItems(entry: Entry, parts: Bound[]) {
   const triggers = new Map(
     parts
       .filter((part) => part.slot === "trigger")
@@ -489,7 +492,7 @@ function renderedItems(parts: Bound[]) {
   const items = inDocumentOrder(
     parts.filter(
       (part) =>
-        isItem(part) &&
+        isItem(entry, part) &&
         reachable(part.el) &&
         (triggers.has(part.key) ||
           !links.some((link) => part.el.contains(link.el)))
@@ -514,7 +517,10 @@ function withPageLabels(
     return data
   }
   const shown = new Map(
-    unnamed(entry, renderedItems(parts)).map((item) => [item.value, item.label])
+    unnamed(entry, renderedItems(entry, parts)).map((item) => [
+      item.value,
+      item.label,
+    ])
   )
   return data.map((item) => ({
     ...item,
@@ -1082,7 +1088,7 @@ function describe(entry: Entry, instance: PrimitiveInstance, parts: Bound[]) {
     )
     const rendered = opens
       ? []
-      : unnamed(entry, renderedItems(parts)).map((item) => ({
+      : unnamed(entry, renderedItems(entry, parts)).map((item) => ({
           ...item,
           label: labels.get(item.value) || item.label,
         }))
@@ -2920,7 +2926,7 @@ function createAgent(
             ? await listItems(entry, instance, askToOpen, seeOpen)
             : data?.length
               ? withPageLabels(entry, data, bound(instance))
-              : unnamed(entry, renderedItems(bound(instance)))
+              : unnamed(entry, renderedItems(entry, bound(instance)))
         const keyed = items.find((item) => item.value === args[0])
         if (keyed && !isItemValue && action !== "setQuery") {
           warnIfLabel(args[0], keyed, items)
@@ -3186,7 +3192,7 @@ function createAgent(
             return
           }
           const items =
-            dataOf(entry, instance) ?? renderedItems(bound(instance))
+            dataOf(entry, instance) ?? renderedItems(entry, bound(instance))
           const label =
             items.find((item) => item.value === blocked)?.label || blocked
           throw new Error(
@@ -3598,7 +3604,7 @@ function createAgent(
     const data = dataOf(entry, instance, undefined, known)
     let items = data
       ? withPageLabels(entry, data, bound(instance))
-      : unnamed(entry, renderedItems(bound(instance)))
+      : unnamed(entry, renderedItems(entry, bound(instance)))
     // Data says what the items are, not what the page marked on them: a mark,
     // like `data-agent-confirm`, is on an item's element. So a chosen item
     // with no element in the page is looked for by opening the list too.
@@ -3627,7 +3633,7 @@ function createAgent(
       const elements = bound(instance).map((part) => part.el)
       await withoutFocus(elements, async () => {
         asAgent(() => api.setOpen!(true))
-        let shown = renderedItems(bound(instance))
+        let shown = renderedItems(entry, bound(instance))
         const open = () => (instance.get() as { open?: boolean }).open
         // Items that load can take a while. Ones the data already lists mount
         // with the list, and a list that didn't open shows none.
@@ -3639,7 +3645,7 @@ function createAgent(
           tries++
         ) {
           await frames()
-          shown = renderedItems(bound(instance))
+          shown = renderedItems(entry, bound(instance))
         }
         if (shown.length) {
           whileOpen?.(disabledItems(entry, instance), bound(instance))
@@ -3890,7 +3896,8 @@ function createAgent(
       } else if (text) {
         // A list whose items match, from its data or the page, without opening it.
         const items = matching(
-          dataOf(entry, instance) ?? unnamed(entry, renderedItems(parts)),
+          dataOf(entry, instance) ??
+            unnamed(entry, renderedItems(entry, parts)),
           text
         )
         if (items.length) {
