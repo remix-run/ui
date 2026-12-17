@@ -45,7 +45,10 @@ export default function Layout({ children }: LayoutProps<"/">) {
         without relaying out the whole page as a new `<style>` does. */}
         <meta property="csp-nonce" />
       </head>
-      <body className="flex min-h-dvh flex-col bg-canvas font-sans text-foreground">
+      <body
+        data-1p-ignore
+        className="flex min-h-dvh flex-col bg-canvas font-sans text-foreground"
+      >
         <SitePreferences>
           <SiteHeader urls={urls} />
           {children}
